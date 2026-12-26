@@ -65,7 +65,9 @@ public final class DrugSearchTest {
 
     /** [cases, inTop60/أو اتطابق, rank1, top3, avgMs] */
     static int[] measure(DrugIndex idx, List<Row> pool, int cases, Random rnd, boolean lineMode) {
-        int inSet = 0, rank1 = 0, rank3 = 0, tried = 0, brandTop = 0;
+        int inSet = 0, rank1 = 0, rank3 = 0, tried = 0, brandTop = 0, gateOk = 0, gateWrong = 0;
+        DrugIndex.Hit gated = null;
+        boolean gatedIn = false;
         long totalNs = 0;
         System.out.println(lineMode ? "\n== ocr-line queries ==" : "\n== typed noisy queries ==");
         for (int i = 0; i < cases && i < pool.size(); i++) {
@@ -75,9 +77,12 @@ public final class DrugSearchTest {
             long s0 = System.nanoTime();
             List<DrugIndex.Hit> hits;
             if (lineMode) {
-                DrugIndex.Hit h = idx.searchLine(noisy, 1.0f);
-                hits = new ArrayList<DrugIndex.Hit>();
-                if (h != null) hits.add(h);
+                // بنقيس المطابقة نفسها من غير بوابة الثقة، عشان نعرف المشكلة في الترتيب ولا في البوابة
+                hits = idx.search(noisy, 10);
+                java.util.List<DrugIndex.Hit> gl = idx.searchLineList(noisy, 1.6f, 3);
+                gated = gl.isEmpty() ? null : gl.get(0);
+                gatedIn = false;
+                for (int k = 0; k < gl.size(); k++) if (gl.get(k).id == r.id) gatedIn = true;
             } else {
                 hits = idx.search(noisy, 60);
             }
@@ -92,10 +97,13 @@ public final class DrugSearchTest {
             if (rank > 0) inSet++;
             if (rank == 1) rank1++;
             if (rank > 0 && rank <= 3) rank3++;
-            System.out.println(pad("" + (i + 1), 3) + " [" + rank + "] " + pad(noisy, 40) + " -> " + original
+            if (lineMode) {
+                if (gated == null) { } else if (gatedIn) gateOk++; else gateWrong++;
+            }
+            System.out.println(pad("" + (i + 1), 3) + " [" + rank + "]" + (lineMode ? " gate=" + (gated == null ? "لا" : (gatedIn ? "صح" : "غلط")) : "") + " " + pad(noisy, 40) + " -> " + original
                     + (hits.isEmpty() ? "   (مفيش)" : "   top=" + idx.display(hits.get(0).id)));
         }
-        System.out.println("   brandInTop5=" + brandTop);
+        System.out.println("   brandInTop5=" + brandTop + (lineMode ? ("  gateOk=" + gateOk + " gateWrong=" + gateWrong) : ""));
         return new int[]{tried, inSet, rank1, rank3, (int) (totalNs / Math.max(1, tried) / 1000000), brandTop};
     }
 

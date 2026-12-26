@@ -154,12 +154,25 @@ final class DrugIndex {
         ArrayList<Hit> hits = run(line, 3, true);
         if (hits.isEmpty()) return null;
         Hit h = hits.get(0);
-        if (h.abs < minAbs) return null;
-        if (hits.size() > 1) {
-            Hit second = hits.get(1);
-            if (second.abs > 0 && h.abs < second.abs * 1.12f && !h.nameHit) return null; // مش متأكد
-        }
+        // البوابة: لازم المطابقة تبقى في الاسم، ومجموع الوزن يكفي. مفيش تخمين.
+        if (!h.nameHit || h.abs < minAbs) return null;
         return h;
+    }
+
+    /** نفس سطر الـOCR بس بيرجّع لحد N مرشحين (الاسم التجاري وأشكاله المختلفة). */
+    ArrayList<Hit> searchLineList(String line, float minAbs, int max) {
+        ArrayList<Hit> hits = run(line, Math.max(3, max * 3), true);
+        ArrayList<Hit> out = new ArrayList<Hit>();
+        if (hits.isEmpty()) return out;
+        Hit best = hits.get(0);
+        if (!best.nameHit || best.abs < minAbs) return out;
+        for (int i = 0; i < hits.size() && out.size() < max; i++) {
+            Hit h = hits.get(i);
+            if (!h.nameHit) continue;
+            if (h.abs < best.abs * 0.72f) continue;
+            out.add(h);
+        }
+        return out;
     }
 
     private ArrayList<Hit> run(String rawQuery, int limit, boolean lineMode) {

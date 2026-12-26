@@ -245,19 +245,19 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             for (int i = 0; i < lines.length; i++) {
                                 String line = lines[i].trim();
                                 if (line.length() < 3) continue;
-                                DrugIndex.Hit h = ix.searchLine(line, 1.6f);
-                                if (h == null) {
+                                java.util.List<DrugIndex.Hit> hits = ix.searchLineList(line, 1.6f, 3);
+                                if (hits.isEmpty()) {
                                     // السطر طويل ومخلوط: جرّب كل كلمة لوحدها
                                     String[] words = line.split("\\s+");
-                                    for (int k = 0; k < words.length; k++) {
+                                    for (int k = 0; k < words.length && hits.isEmpty(); k++) {
                                         if (words[k].length() < 4) continue;
-                                        DrugIndex.Hit hw = ix.searchLine(words[k], 2.2f);
-                                        if (hw != null && hw.nameHit) { h = hw; break; }
+                                        hits = ix.searchLineList(words[k], 2.2f, 3);
                                     }
                                 }
-                                if (h != null && h.nameHit) {
-                                    DrugDb.Drug d = Pharmacy.db(CameraActivity.this).byId(h.id);
+                                for (int k = 0; k < hits.size(); k++) {
+                                    DrugDb.Drug d = Pharmacy.db(CameraActivity.this).byId(hits.get(k).id);
                                     if (d != null && !has(found, d.id)) found.add(d);
+                                    if (found.size() >= 12) break;
                                 }
                                 if (found.size() >= 8) break;
                             }
