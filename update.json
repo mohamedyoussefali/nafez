@@ -1,7 +1,7 @@
 {
-  "versionCode": 95,
-  "versionName": "0.11.79",
+  "versionCode": 96,
+  "versionName": "0.11.80",
   "minSupported": 12,
-  "generatedAt": "2026-12-26T23:42:05Z",
-  "apk": {"name": "nafez-0.11.79.apk", "size": 12512554, "sha256": "4cbf84305b3967813297683e72edd222926f7058b8187eeade9b76d9695650f4"}
+  "generatedAt": "2026-12-26T23:48:21Z",
+  "apk": {"name": "nafez-0.11.80.apk", "size": 12512557, "sha256": "d33750eb4631b61df5eb76a67f5b675ff402348813aa835ae7febba4f51d5291"}
 }
