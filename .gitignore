@@ -17,7 +17,12 @@ android-sdk/
 key/
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.jceks
+*.bks
 keystore-password.txt
+*.jks.decrypted
 
 # local noise
 .idea/
