@@ -12,3 +12,8 @@
 -keepclassmembers class * extends android.app.Activity { public void *(android.view.View); }
 -keepattributes SourceFile,LineNumberTable
 -dontwarn **
+
+# Tesseract4Android: الكلاسات بتتنادى من الـnative، فلازم تفضل بأسمائها
+-keep class com.googlecode.tesseract.android.** { *; }
+-keep class com.googlecode.leptonica.android.** { *; }
+-keepclassmembers class * { native <methods>; }

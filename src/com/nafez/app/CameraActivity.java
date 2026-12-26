@@ -1,0 +1,362 @@
+package com.nafez.app;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.drawable.GradientDrawable;
+import android.hardware.Camera;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * شاشة الكاميرا: صورة واحدة -> باركود (لو موجود) -> OCR للإطار كامل -> مطابقة كل سطر.
+ * كذا علبة في صورة واحدة = كذا نتيجة، كل واحدة بسعرها.
+ */
+public final class CameraActivity extends Activity implements SurfaceHolder.Callback {
+
+    static final String EXTRA_BARCODE_ONLY = "barcode_only";
+    private static final int REQ_CAM = 7101;
+
+    private Camera camera;
+    private SurfaceView preview;
+    private FrameLayout root;
+    private LinearLayout results;
+    private TextView status;
+    private ProgressBar busy;
+    private Button shoot, close;
+    private boolean barcodeOnly = false;
+    private boolean shooting = false;
+
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        barcodeOnly = getIntent() != null && getIntent().getBooleanExtra(EXTRA_BARCODE_ONLY, false);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF000000);
+        setContentView(root);
+
+        preview = new SurfaceView(this);
+        preview.getHolder().addCallback(this);
+        root.addView(preview, new FrameLayout.LayoutParams(-1, -1));
+
+        // شريط علوي
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setBackgroundColor(0xCC000000);
+        top.setPadding(dp(12), dp(10), dp(12), dp(10));
+        top.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        close = new Button(this);
+        close.setText("إلغاء");
+        close.setAllCaps(false);
+        close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { finish(); } });
+        top.addView(close);
+        status = new TextView(this);
+        status.setText(barcodeOnly ? "وجّه الكاميرا ناحية الباركود" : "قرّب الكاميرا من اسم الدوا على العلبة");
+        status.setTextColor(Color.WHITE);
+        status.setTextSize(15);
+        status.setPadding(dp(12), 0, 0, 0);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, -2, 1f);
+        top.addView(status, slp);
+        root.addView(top, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
+
+        // زرار التصوير + النتائج
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setOrientation(LinearLayout.VERTICAL);
+        bottom.setBackgroundColor(0xCC000000);
+        bottom.setPadding(dp(12), dp(10), dp(12), dp(14));
+        bottom.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+
+        busy = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        busy.setIndeterminate(true);
+        busy.setVisibility(View.GONE);
+        bottom.addView(busy, new LinearLayout.LayoutParams(-1, dp(4)));
+
+        shoot = new Button(this);
+        shoot.setText("صوّر");
+        shoot.setAllCaps(false);
+        shoot.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { capture(); } });
+        bottom.addView(shoot, new LinearLayout.LayoutParams(-1, dp(52)));
+
+        results = new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        results.setVisibility(View.GONE);
+        bottom.addView(results);
+
+        root.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+    }
+
+    private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
+
+    // ---------- الكاميرا ----------
+    public void surfaceCreated(SurfaceHolder h) { openCamera(h); }
+
+    public void surfaceChanged(SurfaceHolder h, int f, int w, int ht) {
+        if (camera != null) {
+            try { camera.stopPreview(); } catch (Throwable ignored) { }
+            try { camera.setPreviewDisplay(h); camera.startPreview(); } catch (Throwable ignored) { }
+        }
+    }
+
+    public void surfaceDestroyed(SurfaceHolder h) { releaseCamera(); }
+
+    private void openCamera(SurfaceHolder h) {
+        try {
+            camera = Camera.open();
+        } catch (Throwable e) {
+            status.setText("مش قادرين نفتح الكاميرا: " + e.getClass().getSimpleName());
+            return;
+        }
+        try {
+            Camera.Parameters p = camera.getParameters();
+            List<String> focus = p.getSupportedFocusModes();
+            if (focus != null && focus.contains(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE))
+                p.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_PICTURE);
+            else if (focus != null && focus.contains(Camera.Parameters.FOCUS_MODE_AUTO))
+                p.setFocusMode(Camera.Parameters.FOCUS_MODE_AUTO);
+            Camera.Size best = null;
+            List<Camera.Size> sizes = p.getSupportedPictureSizes();
+            if (sizes != null) {
+                for (int i = 0; i < sizes.size(); i++) {
+                    Camera.Size s = sizes.get(i);
+                    int px = s.width * s.height;
+                    if (px <= 1600 * 1200 && (best == null || px > best.width * best.height)) best = s;
+                }
+                if (best != null) p.setPictureSize(best.width, best.height);
+            }
+            camera.setParameters(p);
+        } catch (Throwable ignored) { }
+        try {
+            camera.setPreviewDisplay(h);
+            camera.startPreview();
+        } catch (Throwable e) {
+            status.setText("مش قادرين نعرض الصورة: " + e.getClass().getSimpleName());
+        }
+    }
+
+    private void releaseCamera() {
+        if (camera != null) {
+            try { camera.stopPreview(); } catch (Throwable ignored) { }
+            try { camera.release(); } catch (Throwable ignored) { }
+            camera = null;
+        }
+    }
+
+    protected void onResume() {
+        super.onResume();
+        if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAM);
+        }
+    }
+
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == REQ_CAM) {
+            if (res.length > 0 && res[0] != PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "التطبيق محتاج إذن الكاميرا عشان يقرا اسم الدوا.", Toast.LENGTH_LONG).show();
+                finish();
+            }
+        }
+    }
+
+    protected void onPause() { super.onPause(); releaseCamera(); }
+
+    // ---------- التصوير ----------
+    private void capture() {
+        if (camera == null || shooting) return;
+        shooting = true;
+        busy.setVisibility(View.VISIBLE);
+        shoot.setEnabled(false);
+        status.setText("بنقرا الصورة…");
+        try {
+            camera.takePicture(null, null, new Camera.PictureCallback() {
+                public void onPictureTaken(byte[] data, Camera cam) {
+                    releaseCamera();
+                    recognise(data);
+                }
+            });
+        } catch (Throwable e) {
+            shooting = false;
+            busy.setVisibility(View.GONE);
+            shoot.setEnabled(true);
+            status.setText("التصوير ماحصلش: " + e.getClass().getSimpleName());
+        }
+    }
+
+    private void recognise(final byte[] jpeg) {
+        new Thread(new Runnable() {
+            public void run() {
+                final ArrayList<DrugDb.Drug> found = new ArrayList<DrugDb.Drug>();
+                String note = "";
+                String ocrText = "";
+                try {
+                    Bitmap bmp = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+                    if (bmp == null) throw new IllegalStateException("الصورة مش مقروءة");
+                    bmp = scale(bmp, 1600);
+
+                    // 1) الباركود الأول لو موجود
+                    String code = Barcode.read(bmp);
+                    if (code.length() > 0) {
+                        DrugDb db = Pharmacy.db(CameraActivity.this);
+                        String[] vs = Barcode.variants(code);
+                        for (int i = 0; i < vs.length && found.isEmpty(); i++) {
+                            DrugDb.Drug d = db.byBarcode(vs[i]);
+                            if (d != null) found.add(d);
+                        }
+                        if (found.isEmpty()) note = "الباركود " + code + " مش موجود في القاعدة";
+                    }
+                    if (barcodeOnly && !found.isEmpty()) {
+                        show(found, note, "");
+                        return;
+                    }
+                    if (found.isEmpty()) {
+                        // 2) OCR للإطار كامل
+                        Ocr ocr = new Ocr();
+                        if (!ocr.init(CameraActivity.this)) {
+                            note = "محرك القراءة مش جاهز: " + ocr.error();
+                            show(found, note, "");
+                            return;
+                        }
+                        Ocr.Result r = ocr.read(bmp);
+                        ocrText = r.text;
+                        DrugIndex ix = Pharmacy.index();
+                        if (ix == null) {
+                            note = "قاعدة الأدوية لسه بتتجهز — جرّب بعد شوية";
+                        } else if (r.text.trim().length() < 3 || r.conf < 25) {
+                            note = "الصورة مش واضحة — قرّب الكاميرا من الاسم وخد صورة تانية";
+                        } else {
+                            String[] lines = r.text.split("\n");
+                            for (int i = 0; i < lines.length; i++) {
+                                String line = lines[i].trim();
+                                if (line.length() < 3) continue;
+                                DrugIndex.Hit h = ix.searchLine(line, 1.6f);
+                                if (h == null) {
+                                    // السطر طويل ومخلوط: جرّب كل كلمة لوحدها
+                                    String[] words = line.split("\\s+");
+                                    for (int k = 0; k < words.length; k++) {
+                                        if (words[k].length() < 4) continue;
+                                        DrugIndex.Hit hw = ix.searchLine(words[k], 2.2f);
+                                        if (hw != null && hw.nameHit) { h = hw; break; }
+                                    }
+                                }
+                                if (h != null && h.nameHit) {
+                                    DrugDb.Drug d = Pharmacy.db(CameraActivity.this).byId(h.id);
+                                    if (d != null && !has(found, d.id)) found.add(d);
+                                }
+                                if (found.size() >= 8) break;
+                            }
+                            if (found.isEmpty()) note = "مفيش دوا بالاسم ده في القاعدة";
+                        }
+                    }
+                } catch (Throwable e) {
+                    note = "حصلت مشكلة: " + e.getClass().getSimpleName();
+                }
+                show(found, note, ocrText);
+            }
+        }).start();
+    }
+
+    private static boolean has(List<DrugDb.Drug> l, int id) {
+        for (int i = 0; i < l.size(); i++) if (l.get(i).id == id) return true;
+        return false;
+    }
+
+    private static Bitmap scale(Bitmap b, int max) {
+        int w = b.getWidth(), h = b.getHeight();
+        int big = Math.max(w, h);
+        if (big <= max) return b;
+        float k = (float) max / big;
+        Bitmap out = Bitmap.createScaledBitmap(b, Math.max(1, (int) (w * k)), Math.max(1, (int) (h * k)), true);
+        if (out != b) b.recycle();
+        return out;
+    }
+
+    private void show(final List<DrugDb.Drug> found, final String note, final String ocrText) {
+        runOnUiThread(new Runnable() {
+            public void run() {
+                shooting = false;
+                busy.setVisibility(View.GONE);
+                results.removeAllViews();
+                results.setVisibility(View.VISIBLE);
+                if (found.isEmpty()) {
+                    status.setText(note.length() > 0 ? note : "مفيش نتيجة");
+                    shoot.setText("صوّر تاني");
+                    shoot.setEnabled(true);
+                    addText(ocrText.length() > 0 ? "النص اللي اتقرا: " + shorten(ocrText) : "", 11, 0xFFAAAAAA);
+                    return;
+                }
+                status.setText(found.size() == 1 ? "لاقينا الدوا" : "لاقينا " + found.size() + " أدوية");
+                for (int i = 0; i < found.size(); i++) {
+                    final DrugDb.Drug d = found.get(i);
+                    LinearLayout row = new LinearLayout(CameraActivity.this);
+                    row.setOrientation(LinearLayout.VERTICAL);
+                    row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+                    row.setPadding(dp(8), dp(8), dp(8), dp(8));
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setColor(0xFF151515);
+                    bg.setCornerRadius(dp(12));
+                    row.setBackground(bg);
+                    TextView name = new TextView(CameraActivity.this);
+                    name.setText(d.title());
+                    name.setTextColor(Color.WHITE);
+                    name.setTextSize(16);
+                    row.addView(name);
+                    TextView price = new TextView(CameraActivity.this);
+                    price.setText(d.price.length() > 0 ? d.price + " ج.م" : "");
+                    price.setTextColor(0xFFFFC857);
+                    price.setTextSize(16);
+                    row.addView(price);
+                    row.setOnClickListener(new View.OnClickListener() {
+                        public void onClick(View v) {
+                            Intent i = new Intent(CameraActivity.this, MainActivity.class);
+                            i.putExtra("drug_id", d.id);
+                            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                            startActivity(i);
+                            finish();
+                        }
+                    });
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+                    lp.bottomMargin = dp(6);
+                    results.addView(row, lp);
+                }
+                Button again = new Button(CameraActivity.this);
+                again.setText("صوّر تاني");
+                again.setAllCaps(false);
+                again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { recreate(); } });
+                results.addView(again, new LinearLayout.LayoutParams(-1, dp(48)));
+                if (note.length() > 0) addText(note, 12, 0xFFFFB4B4);
+            }
+        });
+    }
+
+    private void addText(String s, int size, int color) {
+        if (s.length() == 0) return;
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(size);
+        t.setTextColor(color);
+        t.setPadding(0, dp(6), 0, dp(6));
+        results.addView(t);
+    }
+
+    private static String shorten(String s) {
+        String t = s.replace("\n", " · ");
+        return t.length() > 220 ? t.substring(0, 220) + "…" : t;
+    }
+}

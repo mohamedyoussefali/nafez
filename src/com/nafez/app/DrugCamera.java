@@ -1,16 +1,19 @@
 package com.nafez.app;
 
-import android.widget.Toast;
+import android.content.Intent;
 
-/**
- * الكاميرا: OCR عربي/إنجليزي على إطار كامل + باركود.
- * (الشاشة الحقيقية بتتبني في المرحلة الجاية — لحد ساعتها مفيش إطلاق نسخة فيها المكان ده.)
- */
+/** فتح شاشة الكاميرا (باركود أو OCR). */
 final class DrugCamera {
 
     private DrugCamera() {}
 
     static void open(MainActivity a, boolean barcodeOnly) {
-        Toast.makeText(a, "الكاميرا بتتبني دلوقتي — هتنزل في النسخة الجاية.", Toast.LENGTH_LONG).show();
+        try {
+            Intent i = new Intent(a, CameraActivity.class);
+            i.putExtra(CameraActivity.EXTRA_BARCODE_ONLY, barcodeOnly);
+            a.startActivity(i);
+        } catch (Throwable e) {
+            android.widget.Toast.makeText(a, "مش قادرين نفتح الكاميرا: " + e.getClass().getSimpleName(), android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 }

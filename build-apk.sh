@@ -63,8 +63,12 @@ python3 "$ROOT/shrink-res.py" res "$W/res-shrunk"
 "$AAPT2" link -o "$W/base.apk" -I "$AJ" --manifest "$W/AndroidManifest.xml" -A assets \
   --min-sdk-version 24 --target-sdk-version 34 -R "$W/res.zip" --auto-add-overlay --java "$W/gen"
 
+LIBDIR="${NAFEZ_LIB:-$ROOT/tools/libs}"
+[ -d "$LIBDIR" ] || die "missing third-party libs folder: $LIBDIR (tesseract4android classes.jar, zxing core.jar)"
+
 say "2/5 java"
-if ! "$JC" -encoding UTF-8 -nowarn -source 8 -target 8 -bootclasspath "$AJ" -cp "$AJ" -d "$W/cls" \
+CP="$AJ"; for j in "$LIBDIR"/*.jar; do CP="$CP:$j"; done
+if ! "$JC" -encoding UTF-8 -nowarn -source 8 -target 8 -bootclasspath "$AJ" -cp "$CP" -d "$W/cls" \
   "$W"/*.java "$W"/gen/com/nafez/app/R.java > "$W/javac.log" 2>&1; then
   grep -v '^Note:' "$W/javac.log" || true
   die "javac failed, the APK was not built"
@@ -77,8 +81,19 @@ say "3/5 dex (R8: minify + shrink + optimize)"
 "$JDIR/bin/java" -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 \
   --release --min-api 24 --lib "$AJ" --output "$W/dex" \
   --pg-conf "$ROOT/proguard-rules.pro" \
-  --pg-map-output "$W/mapping.txt" "$W/classes.jar"
+  --pg-map-output "$W/mapping.txt" "$W/classes.jar" "$LIBDIR"/*.jar
 (cd "$W/dex" && "$JAR" ufM "$W/base.apk" classes.dex)
+
+# مكتبات Tesseract الأصلية: arm64-v8a وarmeabi-v7a بس (x86 للإيموليتور مش محتاجينه)
+JNI="${NAFEZ_JNI:-$ROOT/tools/jni}"
+if [ -d "$JNI" ]; then
+  for abi in arm64-v8a armeabi-v7a; do
+    [ -d "$JNI/$abi" ] || continue
+    mkdir -p "$W/lib/$abi"
+    cp "$JNI/$abi"/*.so "$W/lib/$abi/"
+    (cd "$W" && "$JAR" ufM base.apk lib/$abi/*.so)
+  done
+fi
 
 say "4/5 align"
 "$ZALIGN" -f -p 4 "$W/base.apk" "$W/aligned.apk"

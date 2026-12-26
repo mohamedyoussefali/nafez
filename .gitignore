@@ -38,3 +38,9 @@ github-token.txt
 *token*.txt
 *.pem
 .env
+
+# مكتبات خارجية بتتنزّل بـtools/fetch-deps.sh، مش بتتحفظ في المستودع
+tools/libs/
+tools/jni/
+dist/
+key/

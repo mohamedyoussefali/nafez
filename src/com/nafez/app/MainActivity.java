@@ -332,6 +332,7 @@ public class MainActivity extends Activity {
         try { if (getIntent() != null && getIntent().getBooleanExtra("open_update", false)) guardedCheck(); } catch (Throwable ig) { }
         try { FeedCheck.run(this); } catch (Throwable ig) { }
         openFromNotification(getIntent());
+        openDrug(getIntent());
         beacon("شاشة البداية");
         step("شاشة البداية", new Runnable() { public void run() { showSplash(); } });
         beacon("الرئيسية");
@@ -369,6 +370,13 @@ public class MainActivity extends Activity {
     }
 
     // a feed notification carries the site or product it is about; open it inside the app
+    private void openDrug(android.content.Intent it) {
+        if (it == null) return;
+        int id = it.getIntExtra("drug_id", 0);
+        if (id <= 0) return;
+        try { Pharmacy.showDrug(this, id); } catch (Throwable ig) { }
+    }
+
     private void openFromNotification(android.content.Intent it) {
         if (it == null) return;
         final String url = it.getStringExtra("open_url");
