@@ -271,7 +271,33 @@ final class Pharmacy {
                 }
                 new Thread(new Runnable() {
                     public void run() {
-                        final List<DrugIndex.Hit> out = ix.search(text, 80);
+                        final List<DrugIndex.Hit> out = new ArrayList<DrugIndex.Hit>(ix.search(text, 80));
+                        // لو البحث بالاسم جاب نتائج قليلة، بندوّر كمان في الاستخدام/الوصف
+                        if (out.size() < 5) {
+                            String[] toks = Arabic.tokens(Arabic.norm(text));
+                            String longest = "";
+                            for (int i = 0; i < toks.length; i++) if (toks[i].length() > longest.length()) longest = toks[i];
+                            if (longest.length() >= 4) {
+                                // بنجرّب الكلمة المطبّعة والكلمة زي ما اتكتبت، لأن نص الاستخدام في القاعدة خام
+                                String raw = longest;
+                                String[] words = text.trim().split("\\s+");
+                                for (int i = 0; i < words.length; i++) if (words[i].length() > raw.length()) raw = words[i];
+                                int[] ids1 = db(a).byUses(longest, 40);
+                                int[] ids2 = raw.equals(longest) ? new int[0] : db(a).byUses(raw, 40);
+                                int[] ids = new int[ids1.length + ids2.length];
+                                System.arraycopy(ids1, 0, ids, 0, ids1.length);
+                                System.arraycopy(ids2, 0, ids, ids1.length, ids2.length);
+                                for (int i = 0; i < ids.length && out.size() < 60; i++) {
+                                    boolean dup = false;
+                                    for (int k = 0; k < out.size(); k++) if (out.get(k).id == ids[i]) { dup = true; break; }
+                                    if (dup) continue;
+                                    DrugIndex.Hit h = new DrugIndex.Hit();
+                                    h.id = ids[i];
+                                    h.score = 0.1f;
+                                    out.add(h);
+                                }
+                            }
+                        }
                         a.runOnUiThread(new Runnable() {
                             public void run() {
                                 hits.clear();

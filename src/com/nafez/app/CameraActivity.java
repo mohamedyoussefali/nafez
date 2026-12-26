@@ -242,9 +242,12 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             note = "الصورة مش واضحة — قرّب الكاميرا من الاسم وخد صورة تانية";
                         } else {
                             String[] lines = r.text.split("\n");
-                            for (int i = 0; i < lines.length; i++) {
+                            int used = 0;
+                            for (int i = 0; i < lines.length && used < 12; i++) {
                                 String line = lines[i].trim();
-                                if (line.length() < 3) continue;
+                                if (line.length() < 4) continue;
+                                if (mostlyDigits(line)) continue;
+                                used++;
                                 java.util.List<DrugIndex.Hit> hits = ix.searchLineList(line, 1.6f, 3);
                                 if (hits.isEmpty()) {
                                     // السطر طويل ومخلوط: جرّب كل كلمة لوحدها
@@ -270,6 +273,18 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 show(found, note, ocrText);
             }
         }).start();
+    }
+
+    /** سطر أرقام وأسعار مش اسم دوا */
+    private static boolean mostlyDigits(String s) {
+        int d = 0, t = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == ' ') continue;
+            t++;
+            if ((c >= '0' && c <= '9') || (c >= 0x0660 && c <= 0x0669)) d++;
+        }
+        return t > 0 && d * 2 > t;
     }
 
     private static boolean has(List<DrugDb.Drug> l, int id) {

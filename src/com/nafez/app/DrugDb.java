@@ -5,6 +5,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteStatement;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -24,6 +25,12 @@ final class DrugDb extends SQLiteOpenHelper {
     static final int VER = 1;
 
     static final String COLS = "id,name,arabic,active,company,price,oldprice,barcode,barcode_valid,slug,units,description,uses,image,price_source,image_source,source,source_date,dwa_id,dwa_url";
+    static final String[] COLS_ARRAY = COLS.split(",");
+    static final String COLS_DDL =
+            "id INTEGER PRIMARY KEY, name TEXT, arabic TEXT, active TEXT, company TEXT, price TEXT, " +
+            "oldprice TEXT, barcode TEXT, barcode_valid TEXT, slug TEXT, units TEXT, description TEXT, " +
+            "uses TEXT, image TEXT, price_source TEXT, image_source TEXT, source TEXT, source_date TEXT, " +
+            "dwa_id TEXT, dwa_url TEXT";
 
     interface Progress { void progress(int done, int total, String phase); }
 
@@ -41,11 +48,7 @@ final class DrugDb extends SQLiteOpenHelper {
     }
 
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE drugs(" +
-                "id INTEGER PRIMARY KEY, name TEXT, arabic TEXT, active TEXT, company TEXT, price TEXT, " +
-                "oldprice TEXT, barcode TEXT, barcode_valid TEXT, slug TEXT, units TEXT, description TEXT, " +
-                "uses TEXT, image TEXT, price_source TEXT, image_source TEXT, source TEXT, source_date TEXT, " +
-                "dwa_id TEXT, dwa_url TEXT)");
+        db.execSQL("CREATE TABLE drugs(" + COLS_DDL + ")");
         db.execSQL("CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT)");
         db.execSQL("CREATE INDEX idx_drugs_barcode ON drugs(barcode)");
         db.execSQL("CREATE INDEX idx_drugs_name ON drugs(name)");
@@ -127,19 +130,18 @@ final class DrugDb extends SQLiteOpenHelper {
         long t0 = System.currentTimeMillis();
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
+        SQLiteStatement st = null;
         try {
             db.execSQL("DROP TABLE IF EXISTS drugs_new");
-            db.execSQL("CREATE TABLE drugs_new(" +
-                    "id INTEGER PRIMARY KEY, name TEXT, arabic TEXT, active TEXT, company TEXT, price TEXT, " +
-                    "oldprice TEXT, barcode TEXT, barcode_valid TEXT, slug TEXT, units TEXT, description TEXT, " +
-                    "uses TEXT, image TEXT, price_source TEXT, image_source TEXT, source TEXT, source_date TEXT, " +
-                    "dwa_id TEXT, dwa_url TEXT)");
+            db.execSQL("CREATE TABLE drugs_new(" + COLS_DDL + ")");
+            st = db.compileStatement("INSERT OR REPLACE INTO drugs_new VALUES " +
+                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+            final SQLiteStatement ins = st;
             final String[] header = {null};
+            final int[][] map = {null};
             final int[] done = {0};
             final long[] lastTick = {0};
-            ContentValues cv = new ContentValues();
-            final SQLiteDatabase fdb = db;
-            final ContentValues fcv = cv;
+            final String[] vals = new String[20];
             Csv.parse(rd, new Csv.Row() {
                 public void row(String[] f) {
                     if (header[0] == null) {
@@ -151,42 +153,38 @@ final class DrugDb extends SQLiteOpenHelper {
                             sb.append(h.trim());
                         }
                         header[0] = sb.toString();
+                        String[] hs = header[0].split(",", -1);
+                        int[] m = new int[COLS_ARRAY.length];
+                        for (int i = 0; i < m.length; i++) m[i] = -1;
+                        for (int i = 0; i < hs.length; i++) {
+                            for (int c = 0; c < COLS_ARRAY.length; c++) {
+                                if (COLS_ARRAY[c].equals(hs[i])) { m[c] = i; break; }
+                            }
+                        }
+                        map[0] = m;
                         return;
                     }
-                    String[] h = header[0].split(",", -1);
-                    fcv.clear();
-                    int id = 0;
-                    for (int i = 0; i < h.length && i < f.length; i++) {
-                        String k = h[i];
-                        String v = f[i];
-                        if ("id".equals(k)) {
-                            try { id = Integer.parseInt(v.trim()); } catch (Exception e) { id = done[0] + 1; }
-                            fcv.put("id", id);
-                        } else if ("name".equals(k)) fcv.put("name", v);
-                        else if ("arabic".equals(k)) fcv.put("arabic", v);
-                        else if ("active".equals(k)) fcv.put("active", v);
-                        else if ("company".equals(k)) fcv.put("company", v);
-                        else if ("price".equals(k)) fcv.put("price", v);
-                        else if ("oldprice".equals(k)) fcv.put("oldprice", v);
-                        else if ("barcode".equals(k)) fcv.put("barcode", v);
-                        else if ("barcode_valid".equals(k)) fcv.put("barcode_valid", v);
-                        else if ("slug".equals(k)) fcv.put("slug", v);
-                        else if ("units".equals(k)) fcv.put("units", v);
-                        else if ("description".equals(k)) fcv.put("description", v);
-                        else if ("uses".equals(k)) fcv.put("uses", v);
-                        else if ("image".equals(k)) fcv.put("image", v);
-                        else if ("price_source".equals(k)) fcv.put("price_source", v);
-                        else if ("image_source".equals(k)) fcv.put("image_source", v);
-                        else if ("source".equals(k)) fcv.put("source", v);
-                        else if ("source_date".equals(k)) fcv.put("source_date", v);
-                        else if ("dwa_id".equals(k)) fcv.put("dwa_id", v);
-                        else if ("dwa_url".equals(k)) fcv.put("dwa_url", v);
+                    int[] m = map[0];
+                    if (m == null) return;
+                    for (int c = 0; c < m.length; c++) {
+                        int at = m[c];
+                        vals[c] = (at >= 0 && at < f.length) ? f[at] : null;
                     }
-                    if (id <= 0) return;
-                    fdb.insertWithOnConflict("drugs_new", null, fcv, SQLiteDatabase.CONFLICT_REPLACE);
+                    // id لازم يبقى رقم
+                    int id = 0;
+                    try { id = Integer.parseInt(vals[0] == null ? "" : vals[0].trim()); } catch (Throwable e) { id = 0; }
+                    if (id <= 0) id = done[0] + 1;
+                    ins.clearBindings();
+                    ins.bindLong(1, id);
+                    for (int c = 1; c < m.length; c++) {
+                        String v = vals[c];
+                        if (v == null) ins.bindNull(c + 1);
+                        else ins.bindString(c + 1, v);
+                    }
+                    ins.executeInsert();
                     done[0]++;
                     long now = System.currentTimeMillis();
-                    if (p != null && now - lastTick[0] > 250) {
+                    if (p != null && now - lastTick[0] > 300) {
                         lastTick[0] = now;
                         p.progress(done[0], 0, "import");
                     }
@@ -201,26 +199,30 @@ final class DrugDb extends SQLiteOpenHelper {
             Cursor c = db.rawQuery("SELECT source, source_date FROM drugs LIMIT 1", null);
             if (c.moveToFirst()) { src = c.getString(0) == null ? "" : c.getString(0); date = c.getString(1) == null ? "" : c.getString(1); }
             c.close();
-            ContentValues m1 = new ContentValues(); m1.put("k", "rows"); m1.put("v", "" + done[0]);
-            db.insertWithOnConflict("meta", null, m1, SQLiteDatabase.CONFLICT_REPLACE);
-            ContentValues m2 = new ContentValues(); m2.put("k", "imported_at"); m2.put("v", "" + System.currentTimeMillis());
-            db.insertWithOnConflict("meta", null, m2, SQLiteDatabase.CONFLICT_REPLACE);
-            ContentValues m3 = new ContentValues(); m3.put("k", "source"); m3.put("v", src);
-            db.insertWithOnConflict("meta", null, m3, SQLiteDatabase.CONFLICT_REPLACE);
-            ContentValues m4 = new ContentValues(); m4.put("k", "source_date"); m4.put("v", date);
-            db.insertWithOnConflict("meta", null, m4, SQLiteDatabase.CONFLICT_REPLACE);
+            putMeta(db, "rows", "" + done[0]);
+            putMeta(db, "imported_at", "" + System.currentTimeMillis());
+            putMeta(db, "source", src);
+            putMeta(db, "source_date", date);
             db.setTransactionSuccessful();
             res.rows = done[0];
             res.source = src;
             res.date = date;
         } catch (Throwable e) {
             res.error = e.getClass().getSimpleName() + ": " + e.getMessage();
-            db.execSQL("DROP TABLE IF EXISTS drugs_new");
+            try { db.execSQL("DROP TABLE IF EXISTS drugs_new"); } catch (Throwable ignored) { }
         } finally {
+            if (st != null) { try { st.close(); } catch (Throwable ignored) { } }
             db.endTransaction();
             res.ms = System.currentTimeMillis() - t0;
         }
         return res;
+    }
+
+    private static void putMeta(SQLiteDatabase db, String k, String v) {
+        ContentValues cv = new ContentValues();
+        cv.put("k", k);
+        cv.put("v", v);
+        db.insertWithOnConflict("meta", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
     }
 
     // ---------- قراءة ----------

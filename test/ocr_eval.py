@@ -4,7 +4,7 @@ csv.field_size_limit(10**9)
 rows=[]
 with open('/downloads/nafez-drugs-2026-12-21.csv',newline='',encoding='utf-8-sig') as f:
     for k,d in enumerate(csv.DictReader(f), start=1):
-        try: d['iid']=d['iid']
+        try: d['iid']=int(d['id'])
         except: d['iid']=k
         if len(d['arabic'].strip())>6 and len(d['arabic'])<46: rows.append(d)
 random.seed(11)
