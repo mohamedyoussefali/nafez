@@ -382,14 +382,15 @@ final class DrugIndex {
         if (len == tn && regionEquals(hay, s, tok)) return 1.0f;
         int diff = Math.abs(len - tn);
         if (diff <= 3 && Math.min(len, tn) >= 3) {
-            if (len < tn) { if (startsWith(tok, hay, s, len)) return 0.90f; }
-            else { if (startsWith(hay, s, tok)) return 0.90f; }
+            // اللي بيكتب بادئة من الاسم (بنادول -> بندو) أقرب من اسم الدوا أقصر من اللي اتكتب
+            if (len < tn) { if (startsWith(tok, hay, s, len)) return 0.78f; }
+            else { if (startsWith(hay, s, tok)) return 0.92f; }
         }
-        int max = tn <= 4 ? 1 : (tn <= 7 ? 1 : 2);
+        int max = tn <= 4 ? 1 : (tn <= 7 ? 2 : 2);
         if (diff <= max) {
             int d = Arabic.dist(hay, s, len, tok, 0, tn, max);
             if (d == 1) return 0.80f;
-            if (d == 2) return 0.62f;
+            if (d == 2) return 0.66f;
         }
         if (cheap) return 0f;
         if (tokSkel != null && tokSkel.length() >= 2 && tokArabic != hayArabic) {

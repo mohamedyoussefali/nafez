@@ -59,13 +59,13 @@ public final class DrugSearchTest {
         int[] line = measure(idx, pool, cases, rnd, true);
 
         System.out.println("\n=== RESULT ===");
-        System.out.println("typed (1-2 أخطاء): cases=" + typed[0] + " inTop60=" + typed[1] + " rank1=" + typed[2] + " top3=" + typed[3] + " avg=" + typed[4] + "ms");
-        System.out.println("ocr line (أخطاء + كلمات تغليف): cases=" + line[0] + " matched=" + line[1] + " rank1=" + line[2] + " top3=" + line[3] + " avg=" + line[4] + "ms");
+        System.out.println("typed (1-2 أخطاء): cases=" + typed[0] + " inTop60=" + typed[1] + " rank1=" + typed[2] + " top3=" + typed[3] + " brandInTop5=" + typed[5] + " avg=" + typed[4] + "ms");
+        System.out.println("ocr line (أخطاء + كلمات تغليف): cases=" + line[0] + " matched=" + line[1] + " rank1=" + line[2] + " brandInTop5=" + line[5] + " avg=" + line[4] + "ms");
     }
 
     /** [cases, inTop60/أو اتطابق, rank1, top3, avgMs] */
     static int[] measure(DrugIndex idx, List<Row> pool, int cases, Random rnd, boolean lineMode) {
-        int inSet = 0, rank1 = 0, rank3 = 0, tried = 0;
+        int inSet = 0, rank1 = 0, rank3 = 0, tried = 0, brandTop = 0;
         long totalNs = 0;
         System.out.println(lineMode ? "\n== ocr-line queries ==" : "\n== typed noisy queries ==");
         for (int i = 0; i < cases && i < pool.size(); i++) {
@@ -85,13 +85,18 @@ public final class DrugSearchTest {
             tried++;
             int rank = -1;
             for (int k = 0; k < hits.size(); k++) if (hits.get(k).id == r.id) { rank = k + 1; break; }
+            String brand = original.split("\\s+")[0];
+            boolean brandHit = false;
+            for (int k = 0; k < Math.min(5, hits.size()); k++) if (idx.display(hits.get(k).id).startsWith(brand)) { brandHit = true; break; }
+            if (brandHit) brandTop++;
             if (rank > 0) inSet++;
             if (rank == 1) rank1++;
             if (rank > 0 && rank <= 3) rank3++;
             System.out.println(pad("" + (i + 1), 3) + " [" + rank + "] " + pad(noisy, 40) + " -> " + original
                     + (hits.isEmpty() ? "   (مفيش)" : "   top=" + idx.display(hits.get(0).id)));
         }
-        return new int[]{tried, inSet, rank1, rank3, (int) (totalNs / Math.max(1, tried) / 1000000)};
+        System.out.println("   brandInTop5=" + brandTop);
+        return new int[]{tried, inSet, rank1, rank3, (int) (totalNs / Math.max(1, tried) / 1000000), brandTop};
     }
 
     static String pad(String s, int n) {
