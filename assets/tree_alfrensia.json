@@ -1,0 +1,750 @@
+{
+ "app_name": "نفذ",
+ "tagline": "تكنولوجيا • لابتوب • موبايل",
+ "sections": [
+  {
+   "title": "إكسسوارات",
+   "subtitle": "3442 منتج",
+   "handle": "107",
+   "title_en": "Accessories"
+  },
+  {
+   "title": "كيسات",
+   "subtitle": "815 منتج",
+   "handle": "102",
+   "title_en": "Cases"
+  },
+  {
+   "title": "تبريد هوائي ومائي",
+   "subtitle": "789 منتج",
+   "handle": "104",
+   "title_en": "AIR & LIQUID COOLING"
+  },
+  {
+   "title": "كرت شاشة",
+   "subtitle": "705 منتج",
+   "handle": "101",
+   "title_en": "GRAPHICS CARD"
+  },
+  {
+   "title": "لوحة أم",
+   "subtitle": "679 منتج",
+   "handle": "94",
+   "title_en": "MOTHERBOARD"
+  },
+  {
+   "title": "ماوس",
+   "subtitle": "662 منتج",
+   "handle": "8028",
+   "title_en": "MOUSE"
+  },
+  {
+   "title": "شاشات",
+   "subtitle": "637 منتج",
+   "handle": "105",
+   "title_en": "Monitors"
+  },
+  {
+   "title": "كيبورد",
+   "subtitle": "602 منتج",
+   "handle": "108",
+   "title_en": "KEYBOARD"
+  },
+  {
+   "title": "هيدسيت",
+   "subtitle": "493 منتج",
+   "handle": "109",
+   "title_en": "HEADSET"
+  },
+  {
+   "title": "كرت شاشة إنفيديا",
+   "subtitle": "492 منتج",
+   "handle": "8042",
+   "title_en": "Nvidia Graphics Card"
+  },
+  {
+   "title": "رامات",
+   "subtitle": "459 منتج",
+   "handle": "95",
+   "title_en": "Ram"
+  },
+  {
+   "title": "تبريد مائي",
+   "subtitle": "408 منتج",
+   "handle": "24676",
+   "title_en": "Liquid Cooler"
+  },
+  {
+   "title": "رامات كمبيوتر",
+   "subtitle": "391 منتج",
+   "handle": "8035",
+   "title_en": "Desktop Ram"
+  },
+  {
+   "title": "لابتوبات",
+   "subtitle": "384 منتج",
+   "handle": "106",
+   "title_en": "LAPTOPS"
+  },
+  {
+   "title": "مزود طاقة",
+   "subtitle": "378 منتج",
+   "handle": "103",
+   "title_en": "Power Supply"
+  },
+  {
+   "title": "لوحات أم إنتل",
+   "subtitle": "362 منتج",
+   "handle": "8033",
+   "title_en": "Intel Motherboards"
+  },
+  {
+   "title": "مراوح كيسات",
+   "subtitle": "344 منتج",
+   "handle": "8029",
+   "title_en": "Case Fans"
+  },
+  {
+   "title": "لوحات أم إيه إم دي",
+   "subtitle": "296 منتج",
+   "handle": "8034",
+   "title_en": "AMD Motherboards"
+  },
+  {
+   "title": "معالج",
+   "subtitle": "269 منتج",
+   "handle": "93",
+   "title_en": "PROCESSOR"
+  },
+  {
+   "title": "تبريد هوائي",
+   "subtitle": "163 منتج",
+   "handle": "24675",
+   "title_en": "Air Cooler"
+  },
+  {
+   "title": "شبكات",
+   "subtitle": "159 منتج",
+   "handle": "123",
+   "title_en": "NETWORK"
+  },
+  {
+   "title": "ميكروفونات",
+   "subtitle": "137 منتج",
+   "handle": "111",
+   "title_en": "MICROPHONES"
+  },
+  {
+   "title": "باندلات",
+   "subtitle": "120 منتج",
+   "handle": "92",
+   "title_en": "BUNDLES"
+  },
+  {
+   "title": "كراسي جيمنج",
+   "subtitle": "94 منتج",
+   "handle": "116",
+   "title_en": "Gaming Chairs"
+  },
+  {
+   "title": "فلاش ميموري",
+   "subtitle": "80 منتج",
+   "handle": "99",
+   "title_en": "FLASH MEMORY"
+  },
+  {
+   "title": "رامات لابتوب",
+   "subtitle": "59 منتج",
+   "handle": "8036",
+   "title_en": "Laptop Ram"
+  },
+  {
+   "title": "كرت شاشة إيه إم دي",
+   "subtitle": "55 منتج",
+   "handle": "8041",
+   "title_en": "AMD Graphics Card"
+  },
+  {
+   "title": "راوترات",
+   "subtitle": "36 منتج",
+   "handle": "53069",
+   "title_en": "Routers"
+  },
+  {
+   "title": "بطاريات متنقلة",
+   "subtitle": "33 منتج",
+   "handle": "24407",
+   "title_en": "Power Banks"
+  },
+  {
+   "title": "بروجيكتورات",
+   "subtitle": "5 منتج",
+   "handle": "5203",
+   "title_en": "Projectors"
+  },
+  {
+   "title": "كمبيوتر الكل في واحد",
+   "subtitle": "2 منتج",
+   "handle": "55703",
+   "title_en": "All-in-One PCs"
+  },
+  {
+   "title": "كرت شاشة إنتل",
+   "subtitle": "2 منتج",
+   "handle": "10661",
+   "title_en": "INTEL Graphics Card"
+  },
+  {
+   "title": "طابعة",
+   "subtitle": "2 منتج",
+   "handle": "23523",
+   "title_en": "Printer"
+  },
+  {
+   "title": "أطقم إكسسوارات وباندلات",
+   "title_en": "Accessory Kits &amp; Bundles",
+   "subtitle": "قسم من المتجر",
+   "handle": "58611"
+  },
+  {
+   "title": "محولات",
+   "title_en": "Adapters &amp; Converters",
+   "subtitle": "قسم من المتجر",
+   "handle": "58852"
+  },
+  {
+   "title": "تبريد هوائي ومائي",
+   "title_en": "AIR &amp; LIQUID COOLING",
+   "subtitle": "قسم من المتجر",
+   "handle": "104"
+  },
+  {
+   "title": "معالج إيه إم دي",
+   "title_en": "AMD Processor",
+   "subtitle": "قسم من المتجر",
+   "handle": "8031"
+  },
+  {
+   "title": "كابلات ومحولات صوت",
+   "title_en": "Audio Cables &amp; Adapters",
+   "subtitle": "قسم من المتجر",
+   "handle": "58810"
+  },
+  {
+   "title": "شنط",
+   "title_en": "BAG",
+   "subtitle": "قسم من المتجر",
+   "handle": "121"
+  },
+  {
+   "title": "بصمة وحضور وتحكم دخول",
+   "title_en": "Biometric Attendance &amp; Access Control",
+   "subtitle": "قسم من المتجر",
+   "handle": "127"
+  },
+  {
+   "title": "محولات بلوتوث",
+   "title_en": "Bluetooth Adapters",
+   "subtitle": "قسم من المتجر",
+   "handle": "58644"
+  },
+  {
+   "title": "كابلات ومحولات ووصلات",
+   "title_en": "Cables, Adapters &amp; Connectors",
+   "subtitle": "قسم من المتجر",
+   "handle": "115"
+  },
+  {
+   "title": "كروت كابتشر",
+   "title_en": "Capture Cards",
+   "subtitle": "قسم من المتجر",
+   "handle": "58683"
+  },
+  {
+   "title": "قارئات كروت",
+   "title_en": "Card Readers",
+   "subtitle": "قسم من المتجر",
+   "handle": "58603"
+  },
+  {
+   "title": "شواحن وإكسسوارات شحن",
+   "title_en": "Chargers &amp; Charging Accessories",
+   "subtitle": "قسم من المتجر",
+   "handle": "13524"
+  },
+  {
+   "title": "شاشات كروما وخضراء",
+   "title_en": "Chroma Key Screens &amp; Green Screens",
+   "subtitle": "قسم من المتجر",
+   "handle": "11259"
+  },
+  {
+   "title": "حوامل وإطارات معالجات",
+   "title_en": "CPU Mounting Brackets &amp; Contact Frames",
+   "subtitle": "قسم من المتجر",
+   "handle": "25462"
+  },
+  {
+   "title": "كلابات وستاندات مكتب",
+   "title_en": "Desk Clamps &amp; Mounts",
+   "subtitle": "قسم من المتجر",
+   "handle": "11257"
+  },
+  {
+   "title": "كابلات DisplayPort وVGA وDVI",
+   "title_en": "DisplayPort, VGA &amp; DVI Cables",
+   "subtitle": "قسم من المتجر",
+   "handle": "58759"
+  },
+  {
+   "title": "دوكات",
+   "title_en": "Docking Stations",
+   "subtitle": "قسم من المتجر",
+   "handle": "58600"
+  },
+  {
+   "title": "حوامل ومسامير هاردات",
+   "title_en": "Drive Caddies &amp; Mounting Brackets",
+   "subtitle": "قسم من المتجر",
+   "handle": "58605"
+  },
+  {
+   "title": "إيرفونات",
+   "title_en": "Earphones",
+   "subtitle": "قسم من المتجر",
+   "handle": "42019"
+  },
+  {
+   "title": "طاقة كهربائية",
+   "title_en": "Electric Power",
+   "subtitle": "قسم من المتجر",
+   "handle": "126"
+  },
+  {
+   "title": "حلول إلكترونية",
+   "title_en": "Electronic Solutions",
+   "subtitle": "قسم من المتجر",
+   "handle": "122"
+  },
+  {
+   "title": "علب ودوكات هارد خارجي",
+   "title_en": "External Drive Enclosures &amp; Docks",
+   "subtitle": "قسم من المتجر",
+   "handle": "6320"
+  },
+  {
+   "title": "مشغلات DVD وأقراص",
+   "title_en": "External DVD &amp; Optical Drives",
+   "subtitle": "قسم من المتجر",
+   "handle": "132"
+  },
+  {
+   "title": "وحدات تحكم مراوح وRGB",
+   "title_en": "Fan &amp; RGB Controllers",
+   "subtitle": "قسم من المتجر",
+   "handle": "49212"
+  },
+  {
+   "title": "دراعات وأذرع تحكم",
+   "title_en": "Gamepads &amp; Controllers",
+   "subtitle": "قسم من المتجر",
+   "handle": "113"
+  },
+  {
+   "title": "كونسولات ألعاب",
+   "title_en": "Gaming Consoles",
+   "subtitle": "قسم من المتجر",
+   "handle": "5022"
+  },
+  {
+   "title": "مكاتب جيمنج",
+   "title_en": "Gaming Desks",
+   "subtitle": "قسم من المتجر",
+   "handle": "117"
+  },
+  {
+   "title": "كمبيوتر جيمنج",
+   "title_en": "GAMING DESKTOP",
+   "subtitle": "قسم من المتجر",
+   "handle": "5204"
+  },
+  {
+   "title": "Graphics Card إكسسوارات",
+   "title_en": "Graphics Card Accessories",
+   "subtitle": "قسم من المتجر",
+   "handle": "49150"
+  },
+  {
+   "title": "تابلت رسم",
+   "title_en": "Graphics Tablets",
+   "subtitle": "قسم من المتجر",
+   "handle": "57706"
+  },
+  {
+   "title": "أدوات يد",
+   "title_en": "HAND TOOLS",
+   "subtitle": "قسم من المتجر",
+   "handle": "12167"
+  },
+  {
+   "title": "هاردات HDD",
+   "title_en": "HDD",
+   "subtitle": "قسم من المتجر",
+   "handle": "97"
+  },
+  {
+   "title": "HDMI كابلات",
+   "title_en": "HDMI Cables",
+   "subtitle": "قسم من المتجر",
+   "handle": "57668"
+  },
+  {
+   "title": "حوامل",
+   "title_en": "HOLDERS",
+   "subtitle": "قسم من المتجر",
+   "handle": "118"
+  },
+  {
+   "title": "معالج إنتل",
+   "title_en": "Intel Processor",
+   "subtitle": "قسم من المتجر",
+   "handle": "8030"
+  },
+  {
+   "title": "أقلام آيباد",
+   "title_en": "iPad Stylus Pens",
+   "subtitle": "قسم من المتجر",
+   "handle": "57756"
+  },
+  {
+   "title": "كيبوردات وماوسات",
+   "title_en": "Keyboard &amp; Mouse Combos",
+   "subtitle": "قسم من المتجر",
+   "handle": "21948"
+  },
+  {
+   "title": "كيب كابس",
+   "title_en": "Keycaps",
+   "subtitle": "قسم من المتجر",
+   "handle": "40524"
+  },
+  {
+   "title": "سويتشات KVM ومشاركة أجهزة",
+   "title_en": "KVM &amp; Peripheral Sharing Switches",
+   "subtitle": "قسم من المتجر",
+   "handle": "58601"
+  },
+  {
+   "title": "إضاءة وليدات للبث",
+   "title_en": "Lighting &amp; Streaming Lights",
+   "subtitle": "قسم من المتجر",
+   "handle": "11258"
+  },
+  {
+   "title": "ميموري كارد",
+   "title_en": "MEMORY CARD",
+   "subtitle": "قسم من المتجر",
+   "handle": "100"
+  },
+  {
+   "title": "كمبيوتر ميني",
+   "title_en": "Mini PCs",
+   "subtitle": "قسم من المتجر",
+   "handle": "55704"
+  },
+  {
+   "title": "شاشة دراع",
+   "title_en": "Monitor Arm",
+   "subtitle": "قسم من المتجر",
+   "handle": "16577"
+  },
+  {
+   "title": "بَد ماوس",
+   "title_en": "Mouse Pads",
+   "subtitle": "قسم من المتجر",
+   "handle": "114"
+  },
+  {
+   "title": "هاردات My Book",
+   "title_en": "My BOOK",
+   "subtitle": "قسم من المتجر",
+   "handle": "5252"
+  },
+  {
+   "title": "هاردات My Cloud",
+   "title_en": "My CLOUD",
+   "subtitle": "قسم من المتجر",
+   "handle": "3973"
+  },
+  {
+   "title": "أنظمة NAS",
+   "title_en": "NAS Systems",
+   "subtitle": "قسم من المتجر",
+   "handle": "58646"
+  },
+  {
+   "title": "كابلات شبكة",
+   "title_en": "Network Cables",
+   "subtitle": "قسم من المتجر",
+   "handle": "44441"
+  },
+  {
+   "title": "سويتشات شبكة",
+   "title_en": "Network Switches",
+   "subtitle": "قسم من المتجر",
+   "handle": "58606"
+  },
+  {
+   "title": "أدوات واختبارات شبكات",
+   "title_en": "Network Tools &amp; Testers",
+   "subtitle": "قسم من المتجر",
+   "handle": "58655"
+  },
+  {
+   "title": "مبرد لابتوب",
+   "title_en": "NOTEBOOK COOLER",
+   "subtitle": "قسم من المتجر",
+   "handle": "133"
+  },
+  {
+   "title": "عروض الأوبن بوكس",
+   "title_en": "OPEN BOX DEALS",
+   "subtitle": "قسم من المتجر",
+   "handle": "6950"
+  },
+  {
+   "title": "تجميع كمبيوتر",
+   "title_en": "PC BUILDER",
+   "subtitle": "قسم من المتجر",
+   "handle": "8027"
+  },
+  {
+   "title": "شاشات LCD للكيسات",
+   "title_en": "PC Case LCD Screens",
+   "subtitle": "قسم من المتجر",
+   "handle": "48730"
+  },
+  {
+   "title": "كمبيوتر ORIGINAL",
+   "title_en": "PC ORIGINAL",
+   "subtitle": "قسم من المتجر",
+   "handle": "56466"
+  },
+  {
+   "title": "كابلات ووصلات باور",
+   "title_en": "PC Power Cables &amp; Extensions",
+   "subtitle": "قسم من المتجر",
+   "handle": "58843"
+  },
+  {
+   "title": "كابلات PCIe رايزر",
+   "title_en": "PCIe Riser Cables",
+   "subtitle": "قسم من المتجر",
+   "handle": "48831"
+  },
+  {
+   "title": "شاشات رسم",
+   "title_en": "Pen Displays",
+   "subtitle": "قسم من المتجر",
+   "handle": "57729"
+  },
+  {
+   "title": "انجكتورات PoE",
+   "title_en": "PoE Injectors",
+   "subtitle": "قسم من المتجر",
+   "handle": "58654"
+  },
+  {
+   "title": "مبردات أجهزة محمولة",
+   "title_en": "Portable Device Coolers",
+   "subtitle": "قسم من المتجر",
+   "handle": "56406"
+  },
+  {
+   "title": "باور باي أسوس",
+   "title_en": "Powered By Asus",
+   "subtitle": "قسم من المتجر",
+   "handle": "15595"
+  },
+  {
+   "title": "كمبيوتر مجمّع",
+   "title_en": "PRE-BUILD PC",
+   "subtitle": "قسم من المتجر",
+   "handle": "13523"
+  },
+  {
+   "title": "أجهزة بريزنتر",
+   "title_en": "PRESENTERS",
+   "subtitle": "قسم من المتجر",
+   "handle": "119"
+  },
+  {
+   "title": "كابلات طابعات",
+   "title_en": "Printer Cables",
+   "subtitle": "قسم من المتجر",
+   "handle": "57669"
+  },
+  {
+   "title": "دركسونات وأذرع طيران",
+   "title_en": "Racing Wheels &amp; Flight Controls",
+   "subtitle": "قسم من المتجر",
+   "handle": "120"
+  },
+  {
+   "title": "كمبيوتر مكتبي جاهز",
+   "title_en": "Ready Desktops",
+   "subtitle": "قسم من المتجر",
+   "handle": "56467"
+  },
+  {
+   "title": "كابلات SATA وتخزين",
+   "title_en": "SATA &amp; Storage Cables",
+   "subtitle": "قسم من المتجر",
+   "handle": "58845"
+  },
+  {
+   "title": "كابلات ووصلات كاميرات أمن",
+   "title_en": "Security Camera Cables &amp; Connectors",
+   "subtitle": "قسم من المتجر",
+   "handle": "58707"
+  },
+  {
+   "title": "كاميرات أمن",
+   "title_en": "SECURITY CAMERAS",
+   "subtitle": "قسم من المتجر",
+   "handle": "124"
+  },
+  {
+   "title": "سيرفرات",
+   "title_en": "Servers",
+   "subtitle": "قسم من المتجر",
+   "handle": "58645"
+  },
+  {
+   "title": "ساعات ذكية",
+   "title_en": "Smartwatches",
+   "subtitle": "قسم من المتجر",
+   "handle": "58602"
+  },
+  {
+   "title": "برامج",
+   "title_en": "SOFTWARE",
+   "subtitle": "قسم من المتجر",
+   "handle": "128"
+  },
+  {
+   "title": "سبيكرات",
+   "title_en": "Speakers",
+   "subtitle": "قسم من المتجر",
+   "handle": "110"
+  },
+  {
+   "title": "هاردات SSD",
+   "title_en": "SSD",
+   "subtitle": "قسم من المتجر",
+   "handle": "98"
+  },
+  {
+   "title": "تابلت رسم مستقل",
+   "title_en": "Standalone Drawing Tablets",
+   "subtitle": "قسم من المتجر",
+   "handle": "57755"
+  },
+  {
+   "title": "تخزين",
+   "title_en": "STORAGE",
+   "subtitle": "قسم من المتجر",
+   "handle": "96"
+  },
+  {
+   "title": "إكسسوارات تخزين",
+   "title_en": "Storage Accessories",
+   "subtitle": "قسم من المتجر",
+   "handle": "58684"
+  },
+  {
+   "title": "Studio Control",
+   "title_en": "Studio Control",
+   "subtitle": "قسم من المتجر",
+   "handle": "11256"
+  },
+  {
+   "title": "أقلام ستايلس",
+   "title_en": "Stylus Pens",
+   "subtitle": "قسم من المتجر",
+   "handle": "57670"
+  },
+  {
+   "title": "بادات حرارية",
+   "title_en": "Thermal Pads",
+   "subtitle": "قسم من المتجر",
+   "handle": "25458"
+  },
+  {
+   "title": "معجون حراري",
+   "title_en": "Thermal Paste",
+   "subtitle": "قسم من المتجر",
+   "handle": "23348"
+  },
+  {
+   "title": "أجهزة تتبع",
+   "title_en": "Trackers &amp; Item Finders",
+   "subtitle": "قسم من المتجر",
+   "handle": "58610"
+  },
+  {
+   "title": "أقلام ستايلس",
+   "title_en": "Universal Stylus Pens",
+   "subtitle": "قسم من المتجر",
+   "handle": "57757"
+  },
+  {
+   "title": "يو بي إس",
+   "title_en": "UPS",
+   "subtitle": "قسم من المتجر",
+   "handle": "125"
+  },
+  {
+   "title": "كابلات USB وUSB-C",
+   "title_en": "USB &amp; USB-C Cables",
+   "subtitle": "قسم من المتجر",
+   "handle": "58708"
+  },
+  {
+   "title": "موزعات USB",
+   "title_en": "USB HUBS",
+   "subtitle": "قسم من المتجر",
+   "handle": "131"
+  },
+  {
+   "title": "كاميرات ويب",
+   "title_en": "WEBCAM",
+   "subtitle": "قسم من المتجر",
+   "handle": "112"
+  },
+  {
+   "title": "مقويات واي فاي",
+   "title_en": "Wi-Fi Range Extenders",
+   "subtitle": "قسم من المتجر",
+   "handle": "58608"
+  },
+  {
+   "title": "محولات شبكة سلكية",
+   "title_en": "Wired Network Adapters",
+   "subtitle": "قسم من المتجر",
+   "handle": "58643"
+  },
+  {
+   "title": "أكسس بوينت لاسلكي",
+   "title_en": "Wireless Access Points",
+   "subtitle": "قسم من المتجر",
+   "handle": "58607"
+  },
+  {
+   "title": "محولات لاسلكية",
+   "title_en": "Wireless Adapters",
+   "subtitle": "قسم من المتجر",
+   "handle": "48909"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "app_name": "نفذ",
+ "tagline": "باركود وكاشير",
+ "sections": [
+  {
+   "title": "ستيكر باركود",
+   "subtitle": "Barcode Stickers",
+   "handle": "باركود-ستيكر"
+  },
+  {
+   "title": "طابعات الباركود",
+   "subtitle": "Barcode Printers",
+   "handle": "طابعات-الباركود"
+  },
+  {
+   "title": "قارئ الباركود",
+   "subtitle": "Barcode Readers",
+   "handle": "قارئ-الباركود"
+  },
+  {
+   "title": "طابعات الكاشير",
+   "subtitle": "Receipt Printers",
+   "handle": "طابعات-الكاشير"
+  },
+  {
+   "title": "أجهزة الحضور والإنصراف",
+   "subtitle": "أجهزة الحضور والإنصراف",
+   "handle": "time_attendance"
+  }
+ ]
+}

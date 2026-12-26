@@ -1,0 +1,206 @@
+{
+ "app_name": "نفذ",
+ "tagline": "لابتوبات أعمال وووركستيشن — مدينة نصر",
+ "sections": [
+  {
+   "title": "لابتوبات",
+   "subtitle": "كل اللابتوبات",
+   "handle": "all-laptops",
+   "children": [
+    {
+     "title": "ووركستيشن",
+     "subtitle": "Workstations",
+     "handle": "workstations"
+    },
+    {
+     "title": "لابتوبات أعمال",
+     "subtitle": "Business",
+     "handle": "business"
+    },
+    {
+     "title": "مستعمل",
+     "subtitle": "Pre-Owned",
+     "handle": "pre-owned-laptops"
+    },
+    {
+     "title": "جديد في الكرتونة",
+     "subtitle": "NEW & BOX",
+     "handle": "new-box"
+    },
+    {
+     "title": "2 في 1",
+     "subtitle": "قابل للفصل واللمس",
+     "handle": "2-in-1"
+    },
+    {
+     "title": "جيمنج",
+     "subtitle": "Gaming",
+     "handle": "gaming-laptops"
+    },
+    {
+     "title": "لابتوبات عليها خصم",
+     "subtitle": "On Sale",
+     "handle": "laptops-on-sale"
+    }
+   ]
+  },
+  {
+   "title": "الماركات",
+   "subtitle": "حسب الشركة",
+   "children": [
+    {
+     "title": "Dell",
+     "subtitle": "307 منتج",
+     "handle": "dell"
+    },
+    {
+     "title": "HP",
+     "subtitle": "185 منتج",
+     "handle": "hp"
+    },
+    {
+     "title": "Lenovo",
+     "subtitle": "89 منتج",
+     "handle": "lenovo"
+    },
+    {
+     "title": "Apple",
+     "subtitle": "41 منتج",
+     "handle": "apple"
+    },
+    {
+     "title": "Alienware",
+     "subtitle": "14 منتج",
+     "handle": "alienware"
+    },
+    {
+     "title": "Asus",
+     "subtitle": "8 منتجات",
+     "handle": "asus"
+    },
+    {
+     "title": "Acer",
+     "subtitle": "4 منتجات",
+     "handle": "acer"
+    },
+    {
+     "title": "Microsoft Surface",
+     "subtitle": "9 منتجات",
+     "handle": "microsoft-surface"
+    },
+    {
+     "title": "Huawei",
+     "subtitle": "9 منتجات",
+     "handle": "huawei-matebook-laptops-egypt"
+    }
+   ]
+  },
+  {
+   "title": "محطات عمل",
+   "subtitle": "Precision و XPS و Tower",
+   "children": [
+    {
+     "title": "Dell Precision",
+     "subtitle": "70 منتج",
+     "handle": "dell-precision"
+    },
+    {
+     "title": "Dell XPS",
+     "subtitle": "22 منتج",
+     "handle": "dell-xps"
+    },
+    {
+     "title": "XPS أو Precision",
+     "subtitle": "93 منتج",
+     "handle": "xps-or-precision-workstation"
+    },
+    {
+     "title": "ووركستيشن Tower",
+     "subtitle": "5 منتجات",
+     "handle": "workstation-towers"
+    },
+    {
+     "title": "ThinkPad P Series",
+     "subtitle": "19 منتج",
+     "handle": "thinkpad-p-series-محطات-عمل-احترافية"
+    }
+   ]
+  },
+  {
+   "title": "كمبيوتر مكتبي",
+   "subtitle": "Desktop و All-in-One",
+   "children": [
+    {
+     "title": "كمبيوتر مكتبي",
+     "subtitle": "35 منتج",
+     "handle": "desktop-pcs-1"
+    },
+    {
+     "title": "All In One",
+     "subtitle": "18 منتج",
+     "handle": "all-in-one"
+    },
+    {
+     "title": "باندل كمبيوتر كامل",
+     "subtitle": "8 منتجات",
+     "handle": "pc-bundles-all-in-one"
+    },
+    {
+     "title": "كمبيوتر للمكتب والشركات",
+     "subtitle": "9 منتجات",
+     "handle": "office-desktop-pcs"
+    }
+   ]
+  },
+  {
+   "title": "شاشات",
+   "subtitle": "Monitors",
+   "handle": "monitors"
+  },
+  {
+   "title": "كيبورد وماوس",
+   "subtitle": "Keyboard & Mouse",
+   "handle": "keyboards-mice-accessories"
+  },
+  {
+   "title": "رامات وتخزين",
+   "subtitle": "RAM & Storage",
+   "handle": "ram-storage"
+  },
+  {
+   "title": "شواحن",
+   "subtitle": "Chargers",
+   "handle": "chargers"
+  },
+  {
+   "title": "كابلات ومحولات",
+   "subtitle": "Cables",
+   "handle": "cables"
+  },
+  {
+   "title": "دوكينج وهاب",
+   "subtitle": "Docking & HUB",
+   "handle": "docking-station"
+  },
+  {
+   "title": "شنط لابتوب",
+   "subtitle": "Bags",
+   "handle": "bags"
+  },
+  {
+   "title": "سماعات",
+   "subtitle": "Speaker & Headphone",
+   "handle": "speaker"
+  },
+  {
+   "title": "شبكات",
+   "subtitle": "Networks",
+   "handle": "networks"
+  },
+  {
+   "title": "طابعات",
+   "subtitle": "Printers",
+   "handle": "printer"
+  }
+ ]
+}

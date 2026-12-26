@@ -1,0 +1,21 @@
+{
+ "app_name": "نفذ",
+ "tagline": "شاشات وأجهزة منزلية",
+ "sections": [
+  {
+   "title": "تلفزيونات",
+   "subtitle": "كل المقاسات",
+   "handle": "televisions"
+  },
+  {
+   "title": "حوامل حائط",
+   "subtitle": "تركيب الشاشة",
+   "handle": "wall-mount"
+  },
+  {
+   "title": "صوت المنزل",
+   "subtitle": "سبيكرات وأجهزة صوت",
+   "handle": "home-audio-appliances"
+  }
+ ]
+}

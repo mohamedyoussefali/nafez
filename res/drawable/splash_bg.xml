@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- plain colour only: a <bitmap> item cannot point at the adaptive icon xml,
+     which is what @mipmap/ic_launcher resolves to on Android 8 and newer -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_bg" />
+</layer-list>

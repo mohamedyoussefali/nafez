@@ -1,0 +1,66 @@
+{
+ "app_name": "نفذ",
+ "tagline": "برنترات وأحبار وسكانر",
+ "sections": [
+  {
+   "title": "كل البرنترات والسكانر",
+   "subtitle": "Printers and Scanners",
+   "handle": "printers-and-scanners-en"
+  },
+  {
+   "title": "HP",
+   "subtitle": "برنترات HP",
+   "handle": "hp-printers-en"
+  },
+  {
+   "title": "Epson",
+   "subtitle": "برنترات Epson",
+   "handle": "epson-printers-en"
+  },
+  {
+   "title": "Canon",
+   "subtitle": "برنترات Canon",
+   "handle": "canon-printers-en"
+  },
+  {
+   "title": "إنك تانك",
+   "subtitle": "Ink Tank",
+   "handle": "ink-tank-printers-en"
+  },
+  {
+   "title": "ليزر أبيض وأسود",
+   "subtitle": "Black and White Laser",
+   "handle": "black-and-white-laser-printers-en"
+  },
+  {
+   "title": "قارئات باركود",
+   "subtitle": "Barcode Scanners",
+   "handle": "barcode-scanners-en"
+  },
+  {
+   "title": "طابعات ليبل وباركود",
+   "subtitle": "Label and Barcode Printers",
+   "handle": "label-and-barcode-printers-en"
+  },
+  {
+   "title": "سكانر",
+   "subtitle": "Scanners",
+   "handle": "scanners-en"
+  },
+  {
+   "title": "تونر HP",
+   "subtitle": "HP Toner",
+   "handle": "hp-toner-en"
+  },
+  {
+   "title": "حبر HP",
+   "subtitle": "HP Ink",
+   "handle": "hp-ink-en"
+  },
+  {
+   "title": "تونر Canon",
+   "subtitle": "Canon Toner",
+   "handle": "canon-toner-en"
+  }
+ ]
+}

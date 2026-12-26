@@ -1,0 +1,684 @@
+{
+ "app_name": "نفذ",
+ "tagline": "تكنولوجيا • لابتوب • موبايل",
+ "sections": [
+  {
+   "title": "عروض",
+   "subtitle": "304 منتج",
+   "handle": "offers",
+   "title_en": "Offers"
+  },
+  {
+   "title": "تبريد وإكسسوارات",
+   "subtitle": "256 منتج",
+   "handle": "cooling",
+   "title_en": "Cooling & accessories"
+  },
+  {
+   "title": "شاشات",
+   "subtitle": "153 منتج",
+   "handle": "monitors",
+   "title_en": "Monitors"
+  },
+  {
+   "title": "مكونات",
+   "subtitle": "138 منتج",
+   "handle": "pc-components",
+   "title_en": "Components"
+  },
+  {
+   "title": "إكسسوارات جيمنج",
+   "subtitle": "137 منتج",
+   "handle": "gaming-gears",
+   "title_en": "Gaming Gears"
+  },
+  {
+   "title": "شاشات جيمنج",
+   "subtitle": "121 منتج",
+   "handle": "gaming-monitors",
+   "title_en": "Gaming monitors"
+  },
+  {
+   "title": "شاشات IPS",
+   "subtitle": "109 منتج",
+   "handle": "ips",
+   "title_en": "IPS Monitors in Egypt"
+  },
+  {
+   "title": "شاشات أخرى",
+   "subtitle": "107 منتج",
+   "handle": "other-monitors",
+   "title_en": "Other monitors"
+  },
+  {
+   "title": "لوحات أم",
+   "subtitle": "105 منتج",
+   "handle": "motherboards",
+   "title_en": "Motherboards"
+  },
+  {
+   "title": "شاشات مونتاج",
+   "subtitle": "99 منتج",
+   "handle": "content-creation-monitors",
+   "title_en": "Content creation monitors"
+  },
+  {
+   "title": "لابتوبات",
+   "subtitle": "92 منتج",
+   "handle": "laptops",
+   "title_en": "Laptops"
+  },
+  {
+   "title": "شاشات 27 بوصة",
+   "subtitle": "85 منتج",
+   "handle": "27-inch",
+   "title_en": "27 Inch Monitors in Egypt"
+  },
+  {
+   "title": "كروت شاشة",
+   "subtitle": "77 منتج",
+   "handle": "graphics-cards",
+   "title_en": "Graphics Cards"
+  },
+  {
+   "title": "شاشات 144-240 هرتز",
+   "subtitle": "76 منتج",
+   "handle": "144hz-165hz",
+   "title_en": "144Hz-240Hz Monitors"
+  },
+  {
+   "title": "معالجات",
+   "subtitle": "76 منتج",
+   "handle": "processors",
+   "title_en": "Processors"
+  },
+  {
+   "title": "إنفيديا",
+   "subtitle": "69 منتج",
+   "handle": "nvidia",
+   "title_en": "Nvidia"
+  },
+  {
+   "title": "تخزين",
+   "subtitle": "61 منتج",
+   "handle": "storage",
+   "title_en": "Storage"
+  },
+  {
+   "title": "رامات",
+   "subtitle": "55 منتج",
+   "handle": "ram",
+   "title_en": "Ram"
+  },
+  {
+   "title": "لوحات أم إيه إم دي",
+   "subtitle": "54 منتج",
+   "handle": "amd-motherboards",
+   "title_en": "AMD Motherboards"
+  },
+  {
+   "title": "إنتل",
+   "subtitle": "49 منتج",
+   "handle": "intel-1",
+   "title_en": "Intel"
+  },
+  {
+   "title": "شاشة أسوس",
+   "subtitle": "41 منتج",
+   "handle": "asus-monitor",
+   "title_en": "ASUS Monitor"
+  },
+  {
+   "title": "مزود طاقة",
+   "subtitle": "40 منتج",
+   "handle": "power-supply",
+   "title_en": "Power Supply"
+  },
+  {
+   "title": "شاشة إم إس آي",
+   "subtitle": "35 منتج",
+   "handle": "msi-monitor",
+   "title_en": "MSI Monitor"
+  },
+  {
+   "title": "هاردات SSD",
+   "subtitle": "35 منتج",
+   "handle": "ssd",
+   "title_en": "SSD"
+  },
+  {
+   "title": "شاشات 24 بوصة",
+   "subtitle": "30 منتج",
+   "handle": "24-inch",
+   "title_en": "24 Inch Monitors in Egypt"
+  },
+  {
+   "title": "شاشة بنكيو",
+   "subtitle": "27 منتج",
+   "handle": "benq-monitor",
+   "title_en": "BenQ Monitor"
+  },
+  {
+   "title": "شاشة سامسونج",
+   "subtitle": "27 منتج",
+   "handle": "samsung-monitor",
+   "title_en": "Samsung Monitor"
+  },
+  {
+   "title": "شاشات 100-120 هرتز",
+   "subtitle": "24 منتج",
+   "handle": "100hz-120hz",
+   "title_en": "100Hz-120Hz Monitors"
+  },
+  {
+   "title": "ماوس",
+   "subtitle": "23 منتج",
+   "handle": "mouse",
+   "title_en": "Mouse"
+  },
+  {
+   "title": "شبكات",
+   "subtitle": "12 منتج",
+   "handle": "network",
+   "title_en": "Network"
+  },
+  {
+   "title": "شاشة إيه أو سي",
+   "subtitle": "9 منتج",
+   "handle": "aoc-monitor",
+   "title_en": "AOC Monitor"
+  },
+  {
+   "title": "شاشة جيجابايت",
+   "subtitle": "9 منتج",
+   "handle": "gigabyte-monitor",
+   "title_en": "Gigabyte Monitor"
+  },
+  {
+   "title": "كيبورد",
+   "subtitle": "9 منتج",
+   "handle": "keyboard-1",
+   "title_en": "Keyboard"
+  },
+  {
+   "title": "كروت شاشة إيه إم دي",
+   "subtitle": "7 منتج",
+   "handle": "amd-graphics-cards",
+   "title_en": "AMD Graphics Cards"
+  },
+  {
+   "title": "هيدسيت",
+   "subtitle": "7 منتج",
+   "handle": "headset",
+   "title_en": "Headset"
+  },
+  {
+   "title": "شاشات 22 بوصة",
+   "subtitle": "4 منتج",
+   "handle": "22-inch",
+   "title_en": "22 Inch Monitors in Egypt"
+  },
+  {
+   "title": "مراوح",
+   "subtitle": "2 منتج",
+   "handle": "fans",
+   "title_en": "Fans"
+  },
+  {
+   "title": "إكسسوارات",
+   "subtitle": "1 منتج",
+   "handle": "accessories",
+   "title_en": "ACCESSORIES"
+  },
+  {
+   "title": "1000 وات وأعلى",
+   "title_en": "1000W & above",
+   "subtitle": "قسم من المتجر",
+   "handle": "1000w-above"
+  },
+  {
+   "title": "170-220 هرتز",
+   "title_en": "170Hz-220Hz",
+   "subtitle": "قسم من المتجر",
+   "handle": "170hz-220hz"
+  },
+  {
+   "title": "شاشات جيمنج 4K",
+   "title_en": "4K Gaming Monitors",
+   "subtitle": "قسم من المتجر",
+   "handle": "4k"
+  },
+  {
+   "title": "650-850 وات",
+   "title_en": "650W-850W",
+   "subtitle": "قسم من المتجر",
+   "handle": "650w-850w"
+  },
+  {
+   "title": "80 بلس",
+   "title_en": "80 Plus",
+   "subtitle": "قسم من المتجر",
+   "handle": "80-plus"
+  },
+  {
+   "title": "80 بلس برونز",
+   "title_en": "80 plus Bronze",
+   "subtitle": "قسم من المتجر",
+   "handle": "80-plus-bronze-1"
+  },
+  {
+   "title": "80 بلس جولد",
+   "title_en": "80 plus Gold",
+   "subtitle": "قسم من المتجر",
+   "handle": "80-plus-gold-1"
+  },
+  {
+   "title": "80 بلس بلاتينيوم",
+   "title_en": "80 plus Platinum",
+   "subtitle": "قسم من المتجر",
+   "handle": "80-plus-platinum-1"
+  },
+  {
+   "title": "تبريد هوائي",
+   "title_en": "Air Cooling",
+   "subtitle": "قسم من المتجر",
+   "handle": "air-cooling"
+  },
+  {
+   "title": "معالجات إيه إم دي",
+   "title_en": "AMD Processors",
+   "subtitle": "قسم من المتجر",
+   "handle": "amd-processors-1"
+  },
+  {
+   "title": "APU",
+   "title_en": "APU",
+   "subtitle": "قسم من المتجر",
+   "handle": "apu"
+  },
+  {
+   "title": "كيس ATX فل تاور",
+   "title_en": "ATX Full Tower",
+   "subtitle": "قسم من المتجر",
+   "handle": "atx-full-tower"
+  },
+  {
+   "title": "كيس ATX ميد تاور",
+   "title_en": "ATX Mid Tower",
+   "subtitle": "قسم من المتجر",
+   "handle": "atx-mid-tower"
+  },
+  {
+   "title": "أقل من 600 وات",
+   "title_en": "Below 600 W",
+   "subtitle": "قسم من المتجر",
+   "handle": "below-600w"
+  },
+  {
+   "title": "كمبيوتر أعمال",
+   "title_en": "Business PC",
+   "subtitle": "قسم من المتجر",
+   "handle": "business-pc"
+  },
+  {
+   "title": "تنظيم كابلات",
+   "title_en": "Cable management",
+   "subtitle": "قسم من المتجر",
+   "handle": "cable-management-1"
+  },
+  {
+   "title": "كاميرا",
+   "title_en": "Camera",
+   "subtitle": "قسم من المتجر",
+   "handle": "camera-1"
+  },
+  {
+   "title": "كاميرات",
+   "title_en": "Cameras",
+   "subtitle": "قسم من المتجر",
+   "handle": "cameras"
+  },
+  {
+   "title": "كيس وباور",
+   "title_en": "Case PSU combo",
+   "subtitle": "قسم من المتجر",
+   "handle": "case-psu-combo"
+  },
+  {
+   "title": "كمبيوتر مونتاج",
+   "title_en": "Content Creation PC",
+   "subtitle": "قسم من المتجر",
+   "handle": "content-creation-pc"
+  },
+  {
+   "title": "كور i3",
+   "title_en": "Core i3",
+   "subtitle": "قسم من المتجر",
+   "handle": "intel-core-i3"
+  },
+  {
+   "title": "كور i5",
+   "title_en": "Core i5",
+   "subtitle": "قسم من المتجر",
+   "handle": "core-i5"
+  },
+  {
+   "title": "كور i9",
+   "title_en": "Core i9",
+   "subtitle": "قسم من المتجر",
+   "handle": "core-i9"
+  },
+  {
+   "title": "شاشات منحنية",
+   "title_en": "Curved monitors",
+   "subtitle": "قسم من المتجر",
+   "handle": "curved"
+  },
+  {
+   "title": "DDR3",
+   "title_en": "DDR3",
+   "subtitle": "قسم من المتجر",
+   "handle": "ddr3-1"
+  },
+  {
+   "title": "DDR4",
+   "title_en": "DDR4",
+   "subtitle": "قسم من المتجر",
+   "handle": "ram-ddr4"
+  },
+  {
+   "title": "DDR5",
+   "title_en": "DDR5",
+   "subtitle": "قسم من المتجر",
+   "handle": "ddr5"
+  },
+  {
+   "title": "المجموعة الخارجية",
+   "title_en": "external collection",
+   "subtitle": "قسم من المتجر",
+   "handle": "external-collection"
+  },
+  {
+   "title": "تخزين خارجي",
+   "title_en": "External storage",
+   "subtitle": "قسم من المتجر",
+   "handle": "external-drivers"
+  },
+  {
+   "title": "FHD",
+   "title_en": "FHD",
+   "subtitle": "قسم من المتجر",
+   "handle": "fhd"
+  },
+  {
+   "title": "دراعات جيمنج",
+   "title_en": "Gaming Controllers",
+   "subtitle": "قسم من المتجر",
+   "handle": "gaming-controllers"
+  },
+  {
+   "title": "هيدسيت جيمنج",
+   "title_en": "Gaming headset",
+   "subtitle": "قسم من المتجر",
+   "handle": "gaming-headset"
+  },
+  {
+   "title": "كيبورد جيمنج",
+   "title_en": "Gaming Keyboard",
+   "subtitle": "قسم من المتجر",
+   "handle": "gaming-keyboard"
+  },
+  {
+   "title": "ماوس جيمنج",
+   "title_en": "Gaming Mouse",
+   "subtitle": "قسم من المتجر",
+   "handle": "gaming-mouse"
+  },
+  {
+   "title": "كمبيوتر جيمنج",
+   "title_en": "Gaming PC",
+   "subtitle": "قسم من المتجر",
+   "handle": "gaming-pc"
+  },
+  {
+   "title": "كروت شاشة متاحة",
+   "title_en": "Graphics (available)",
+   "subtitle": "قسم من المتجر",
+   "handle": "graphics-cards-available"
+  },
+  {
+   "title": "GTX 16xx",
+   "title_en": "GTX 16xx",
+   "subtitle": "قسم من المتجر",
+   "handle": "nvidia-1"
+  },
+  {
+   "title": "فئة عالية",
+   "title_en": "High end",
+   "subtitle": "قسم من المتجر",
+   "handle": "high-end"
+  },
+  {
+   "title": "Home page",
+   "title_en": "Home page",
+   "subtitle": "قسم من المتجر",
+   "handle": "frontpage"
+  },
+  {
+   "title": "إنتل ARC",
+   "title_en": "Intel Arc",
+   "subtitle": "قسم من المتجر",
+   "handle": "intel-arc"
+  },
+  {
+   "title": "معالجات إنتل",
+   "title_en": "Intel processors",
+   "subtitle": "قسم من المتجر",
+   "handle": "intel-processors"
+  },
+  {
+   "title": "جويستيك",
+   "title_en": "Joysticks",
+   "subtitle": "قسم من المتجر",
+   "handle": "joysticks-1"
+  },
+  {
+   "title": "كيبورد وماوس",
+   "title_en": "Keyboard & Mouse Combo",
+   "subtitle": "قسم من المتجر",
+   "handle": "keyboard-mouse-combo"
+  },
+  {
+   "title": "ميزانية قليلة",
+   "title_en": "Low budget",
+   "subtitle": "قسم من المتجر",
+   "handle": "low-budget"
+  },
+  {
+   "title": "كيس ميكرو ATX ميني",
+   "title_en": "MicroATX Mini Tower",
+   "subtitle": "قسم من المتجر",
+   "handle": "microatx-mini-tower"
+  },
+  {
+   "title": "ميكروفونات",
+   "title_en": "Mics",
+   "subtitle": "قسم من المتجر",
+   "handle": "mics-1"
+  },
+  {
+   "title": "فئة متوسطة",
+   "title_en": "Mid range",
+   "subtitle": "قسم من المتجر",
+   "handle": "mid-range"
+  },
+  {
+   "title": "لوحات أم متاحة",
+   "title_en": "Motherboards (available)",
+   "subtitle": "قسم من المتجر",
+   "handle": "motherboards-available"
+  },
+  {
+   "title": "بَد ماوس",
+   "title_en": "Mouse pad",
+   "subtitle": "قسم من المتجر",
+   "handle": "mouse-pad"
+  },
+  {
+   "title": "بادات",
+   "title_en": "Pads",
+   "subtitle": "قسم من المتجر",
+   "handle": "pads-1"
+  },
+  {
+   "title": "تجميعات",
+   "title_en": "PC Builds",
+   "subtitle": "قسم من المتجر",
+   "handle": "pc-builds"
+  },
+  {
+   "title": "تبريد كمبيوتر",
+   "title_en": "PC cooling",
+   "subtitle": "قسم من المتجر",
+   "handle": "pc-cooling"
+  },
+  {
+   "title": "أدوات أداء",
+   "title_en": "Performance Tools",
+   "subtitle": "قسم من المتجر",
+   "handle": "performance-tools"
+  },
+  {
+   "title": "ملحقات كمبيوتر",
+   "title_en": "Peripherals",
+   "subtitle": "قسم من المتجر",
+   "handle": "peripherals-3"
+  },
+  {
+   "title": "مشترك كهرباء",
+   "title_en": "Power Strip",
+   "subtitle": "قسم من المتجر",
+   "handle": "power-strip"
+  },
+  {
+   "title": "باور باي سامسونج",
+   "title_en": "POWERED BY SAMSUNG",
+   "subtitle": "قسم من المتجر",
+   "handle": "powered-by-samsung"
+  },
+  {
+   "title": "معدل التحديث",
+   "title_en": "REFRESH RATE",
+   "subtitle": "قسم من المتجر",
+   "handle": "refresh-rate"
+  },
+  {
+   "title": "الدقة",
+   "title_en": "Resolution",
+   "subtitle": "قسم من المتجر",
+   "handle": "resolution"
+  },
+  {
+   "title": "RTX 20xx",
+   "title_en": "RTX 20xx",
+   "subtitle": "قسم من المتجر",
+   "handle": "rtx-30xx"
+  },
+  {
+   "title": "RTX 30xx",
+   "title_en": "RTX 30xx",
+   "subtitle": "قسم من المتجر",
+   "handle": "rtx-30xx-1"
+  },
+  {
+   "title": "RTX 40xx",
+   "title_en": "RTX 40xx",
+   "subtitle": "قسم من المتجر",
+   "handle": "rtx-40xx"
+  },
+  {
+   "title": "RX 5000 سيريس",
+   "title_en": "RX 5000 Series",
+   "subtitle": "قسم من المتجر",
+   "handle": "rx-5000-series"
+  },
+  {
+   "title": "RX 6000 سيريس",
+   "title_en": "RX 6000 Series",
+   "subtitle": "قسم من المتجر",
+   "handle": "rx-5000-series-1"
+  },
+  {
+   "title": "RX 7000 سيريس",
+   "title_en": "RX 7000 Series",
+   "subtitle": "قسم من المتجر",
+   "handle": "rx-7000-series"
+  },
+  {
+   "title": "Ryzen 3",
+   "title_en": "Ryzen 3",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-3"
+  },
+  {
+   "title": "رايزن 5",
+   "title_en": "Ryzen 5",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-5"
+  },
+  {
+   "title": "رايزن 7",
+   "title_en": "Ryzen 7",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-7"
+  },
+  {
+   "title": "رايزن 9",
+   "title_en": "Ryzen 9",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-9"
+  },
+  {
+   "title": "المقاس",
+   "title_en": "SIZE",
+   "subtitle": "قسم من المتجر",
+   "handle": "size"
+  },
+  {
+   "title": "معجون حراري",
+   "title_en": "Thermal paste",
+   "subtitle": "قسم من المتجر",
+   "handle": "thermal-paste"
+  },
+  {
+   "title": "غير مقفول",
+   "title_en": "Unlocked",
+   "subtitle": "قسم من المتجر",
+   "handle": "unlocked"
+  },
+  {
+   "title": "حتى 1300",
+   "title_en": "UP to 1300",
+   "subtitle": "قسم من المتجر",
+   "handle": "up-to-1300"
+  },
+  {
+   "title": "حتى 500 وات",
+   "title_en": "Up to 500W",
+   "subtitle": "قسم من المتجر",
+   "handle": "up-to-500w"
+  },
+  {
+   "title": "فلاشات وميموري كارد",
+   "title_en": "USB Flash Drive & Memory cards",
+   "subtitle": "قسم من المتجر",
+   "handle": "usb-flash-drive"
+  },
+  {
+   "title": "تبريد مائي",
+   "title_en": "Water Cooling",
+   "subtitle": "قسم من المتجر",
+   "handle": "water-cooling"
+  }
+ ]
+}

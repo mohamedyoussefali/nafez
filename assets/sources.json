@@ -1,0 +1,311 @@
+{
+ "sources": [
+  {
+   "id": "ahw",
+   "name": "AHW Store",
+   "note": "لابتوبات ومكونات وكمبيوتر",
+   "kind": "native",
+   "base": "https://ahw.store",
+   "locale": "ar",
+   "api": "shopify",
+   "tree": "tree.json",
+   "group": "قطع وكونفيجات كمبيوتر",
+   "icon": "A"
+  },
+  {
+   "id": "compumarts",
+   "name": "CompuMarts",
+   "note": "تجميعات وأجهزة ومكونات",
+   "kind": "native",
+   "base": "https://compumarts.com",
+   "locale": "",
+   "api": "shopify",
+   "tree": "tree_compumarts.json",
+   "group": "قطع وكونفيجات كمبيوتر",
+   "icon": "C"
+  },
+  {
+   "id": "elyamama",
+   "name": "اليمامة ستور",
+   "note": "كروت شاشة ومكونات",
+   "kind": "native",
+   "base": "https://elyamamastore.com",
+   "locale": "",
+   "api": "shopify",
+   "tree": "tree_elyamama.json",
+   "group": "قطع وكونفيجات كمبيوتر",
+   "icon": "ي"
+  },
+  {
+   "id": "alfrensia",
+   "name": "الفَرنسية",
+   "note": "إلكترونيات ومكونات",
+   "kind": "native",
+   "base": "https://alfrensia.com",
+   "locale": "",
+   "api": "woo",
+   "tree": "tree_alfrensia.json",
+   "group": "قطع وكونفيجات كمبيوتر",
+   "icon": "ف"
+  },
+  {
+   "id": "venom",
+   "name": "Venom Technology",
+   "note": "قطع كمبيوتر وتجميعات — الحي الثامن",
+   "kind": "native",
+   "base": "https://venomtecheg.com",
+   "locale": "",
+   "api": "shopify",
+   "tree": "tree_venom.json",
+   "group": "قطع وكونفيجات كمبيوتر",
+   "icon": "V"
+  },
+  {
+   "id": "venom-pc",
+   "name": "Venom PC Builder",
+   "note": "جمّع جهازك وشوف السعر",
+   "kind": "embedded",
+   "group": "قطع وكونفيجات كمبيوتر",
+   "icon": "V",
+   "url": "https://venomtecheg.com/pages/pc-builder"
+  },
+  {
+   "id": "dream2000",
+   "name": "Dream 2000",
+   "note": "موبايلات ولابتوبات وأجهزة",
+   "kind": "native",
+   "base": "https://dream2000.com",
+   "locale": "",
+   "api": "shopify",
+   "tree": "tree_dream2000.json",
+   "group": "موبايلات ولابتوبات",
+   "icon": "D"
+  },
+  {
+   "id": "miami",
+   "name": "Miami Centers",
+   "note": "موبايلات وإكسسوارات",
+   "kind": "native",
+   "base": "https://miamicenters.com",
+   "locale": "",
+   "api": "woo",
+   "tree": "tree_miami.json",
+   "group": "موبايلات ولابتوبات",
+   "icon": "M"
+  },
+  {
+   "id": "tradeline",
+   "name": "Tradeline",
+   "note": "آيفون وآيباد وماك",
+   "kind": "native",
+   "base": "https://tradelinestores.com",
+   "locale": "",
+   "api": "shopify",
+   "tree": "tree_tradeline.json",
+   "group": "أبل",
+   "icon": "T"
+  },
+  {
+   "id": "egprices",
+   "name": "EGPrices",
+   "note": "مقارنة أسعار",
+   "kind": "embedded",
+   "group": "مقارنة أسعار",
+   "icon": "E",
+   "url": "https://egprices.com",
+   "search": "https://egprices.com/search/?q="
+  },
+  {
+   "id": "askyasser",
+   "name": "Prices ASKYasser",
+   "note": "أسعار المتاجر",
+   "kind": "embedded",
+   "group": "مقارنة أسعار",
+   "icon": "P",
+   "url": "https://prices.askyasser.com"
+  },
+  {
+   "id": "bekam",
+   "name": "Bekam",
+   "note": "بحث عن أسعار",
+   "kind": "embedded",
+   "group": "مقارنة أسعار",
+   "icon": "B",
+   "url": "https://bekam.ai"
+  },
+  {
+   "id": "waffari",
+   "name": "Waffari",
+   "note": "عروض وخصومات",
+   "kind": "embedded",
+   "group": "عروض",
+   "icon": "W",
+   "url": "https://waffari.com"
+  },
+  {
+   "id": "dubizzle",
+   "name": "دوبيزل",
+   "note": "إعلانات مبوبة",
+   "kind": "embedded",
+   "group": "إعلانات مبوبة",
+   "icon": "د",
+   "url": "https://www.dubizzle.com.eg"
+  },
+  {
+   "id": "wazen",
+   "name": "Wazen",
+   "note": "شاشات وأجهزة منزلية",
+   "kind": "native",
+   "base": "https://wazen.eg",
+   "locale": "",
+   "api": "woo",
+   "tree": "tree_wazen.json",
+   "group": "شاشات",
+   "icon": "W"
+  },
+  {
+   "id": "tonertop",
+   "name": "Tonertop",
+   "note": "برنترات وأحبار وسكانر",
+   "kind": "native",
+   "base": "https://tonertop.com",
+   "locale": "",
+   "api": "woo",
+   "tree": "tree_tonertop.json",
+   "group": "برنترات وأحبار",
+   "icon": "T"
+  },
+  {
+   "id": "infotech",
+   "name": "InfoTech",
+   "note": "برنترات ليزر وأحبار",
+   "kind": "native",
+   "base": "https://infotech-eg.com",
+   "locale": "",
+   "api": "woo",
+   "tree": "tree_infotech.json",
+   "group": "برنترات وأحبار",
+   "icon": "I"
+  },
+  {
+   "id": "egygroups",
+   "name": "EGY Groups",
+   "note": "ماكينات تصوير ريكو",
+   "kind": "native",
+   "base": "https://egygroups.com",
+   "locale": "",
+   "api": "woo",
+   "tree": "tree_egygroups.json",
+   "group": "ماكينات تصوير",
+   "icon": "G"
+  },
+  {
+   "id": "ricohtech",
+   "name": "Ricoh Tech",
+   "note": "ماكينات تصوير ريكو",
+   "kind": "native",
+   "base": "https://ricohtech.com",
+   "locale": "",
+   "api": "woo",
+   "tree": "tree_ricohtech.json",
+   "group": "ماكينات تصوير",
+   "icon": "R"
+  },
+  {
+   "id": "egtechco",
+   "name": "EG Tech",
+   "note": "باركود وكاشير",
+   "kind": "native",
+   "base": "https://egtechco.com",
+   "locale": "",
+   "api": "woo",
+   "tree": "tree_egtechco.json",
+   "group": "باركود وكاشير",
+   "icon": "E"
+  },
+  {
+   "id": "esterad",
+   "name": "Esterad",
+   "note": "لابتوبات مستعملة ومفتوحة الكرتونة وآيباد",
+   "kind": "embedded",
+   "group": "موبايلات ولابتوبات",
+   "icon": "E",
+   "url": "https://esterad.com.eg"
+  },
+  {
+   "id": "elghazawy",
+   "name": "El Ghazawy",
+   "note": "إلكترونيات وتلفزيونات",
+   "kind": "embedded",
+   "group": "شاشات",
+   "icon": "غ",
+   "url": "https://elghazawy.com"
+  },
+  {
+   "id": "rayashop",
+   "name": "رايه شوب",
+   "note": "إلكترونيات وتلفزيونات",
+   "kind": "embedded",
+   "group": "شاشات",
+   "icon": "ر",
+   "url": "https://rayashop.com"
+  },
+  {
+   "id": "cairopos",
+   "name": "Cairo POS",
+   "note": "كاشير وباركود وأنظمة نقاط بيع",
+   "kind": "embedded",
+   "group": "باركود وكاشير",
+   "icon": "C",
+   "url": "https://cairopos.com"
+  },
+  {
+   "id": "elshrouk",
+   "name": "El-Shrouk",
+   "note": "نقاط بيع وطابعات إيصالات وسكانر",
+   "kind": "embedded",
+   "group": "باركود وكاشير",
+   "icon": "ش",
+   "url": "https://el-shrouk.com"
+  },
+  {
+   "id": "samalink",
+   "name": "سما لينك",
+   "note": "شبكات ومراقبة ونقاط بيع",
+   "kind": "embedded",
+   "group": "باركود وكاشير",
+   "icon": "س",
+   "url": "https://sama-link.com"
+  },
+  {
+   "id": "turbocomputer",
+   "name": "TURBO Computer",
+   "note": "كمبيوتر ومستلزمات نقاط بيع",
+   "kind": "embedded",
+   "group": "باركود وكاشير",
+   "icon": "T",
+   "url": "https://turbo-computer.com"
+  },
+  {
+   "id": "casheregypt",
+   "name": "Casher Egypt",
+   "note": "أنظمة كاشير وباركود",
+   "kind": "embedded",
+   "group": "باركود وكاشير",
+   "icon": "K",
+   "url": "https://casheregypt.com"
+  },
+  {
+   "id": "montag",
+   "name": "Montag Store",
+   "note": "لابتوبات أعمال وووركستيشن — مدينة نصر",
+   "kind": "native",
+   "base": "https://montagstore.com",
+   "locale": "",
+   "api": "shopify",
+   "tree": "tree_montag.json",
+   "group": "موبايلات ولابتوبات",
+   "icon": "M"
+  }
+ ]
+}

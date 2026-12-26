@@ -1,0 +1,79 @@
+{
+ "app_name": "نفذ",
+ "tagline": "موبايلات • إكسسوارات • أجهزة",
+ "sections": [
+  {
+   "title": "إكسسوارات الموبايل",
+   "subtitle": "جرابات وشواحن",
+   "children": [
+    {
+     "title": "كل الإكسسوارات",
+     "subtitle": "إكسسوارات",
+     "handle": "accessories-en"
+    },
+    {
+     "title": "جرابات",
+     "subtitle": "كفرات",
+     "handle": "covers-accessories"
+    },
+    {
+     "title": "شواحن ومحولات",
+     "subtitle": "شاحن وأدابتر",
+     "handle": "charger-adapter"
+    },
+    {
+     "title": "كابلات",
+     "subtitle": "وصلات",
+     "handle": "cable"
+    }
+   ]
+  },
+  {
+   "title": "أبل",
+   "subtitle": "آيفون وساعات",
+   "children": [
+    {
+     "title": "منتجات أبل",
+     "subtitle": "Apple Products",
+     "handle": "appleproducts"
+    },
+    {
+     "title": "ساعات أبل",
+     "subtitle": "Apple Watch",
+     "handle": "apple-watch-2"
+    },
+    {
+     "title": "إيربودز",
+     "subtitle": "AirPods",
+     "handle": "airpods"
+    }
+   ]
+  },
+  {
+   "title": "الصوت",
+   "subtitle": "سماعات",
+   "children": [
+    {
+     "title": "سماعات بلوتوث",
+     "subtitle": "Airbuds",
+     "handle": "buds"
+    },
+    {
+     "title": "سبيكرات",
+     "subtitle": "Audio Speakers",
+     "handle": "audiospeakers"
+    }
+   ]
+  },
+  {
+   "title": "أجهزة منزلية",
+   "subtitle": "أجهزة كهربائية",
+   "handle": "home-appliances"
+  },
+  {
+   "title": "ماكينات قهوة",
+   "subtitle": "قهوة وكيتل",
+   "handle": "coffee-machine"
+  }
+ ]
+}

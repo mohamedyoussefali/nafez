@@ -1,0 +1,31 @@
+{
+ "app_name": "نفذ",
+ "tagline": "ماكينات تصوير ريكو",
+ "sections": [
+  {
+   "title": "ماكينات التصوير",
+   "subtitle": "كل الماكينات",
+   "handle": "photocopiers"
+  },
+  {
+   "title": "ألوان",
+   "subtitle": "Color Copiers",
+   "handle": "color-copiers"
+  },
+  {
+   "title": "أبيض وأسود",
+   "subtitle": "Black and White",
+   "handle": "black-white-copiers"
+  },
+  {
+   "title": "أحبار ريكو",
+   "subtitle": "Ricoh",
+   "handle": "أحبار-ricoh"
+  },
+  {
+   "title": "قطع غيار",
+   "subtitle": "سبيرات",
+   "handle": "قطع-غيار"
+  }
+ ]
+}

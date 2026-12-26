@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the action bar and accents follow the store palette: primary #D0473E, dark #C2381F, page #F7F7F7 -->
+    <style name="NafezTheme" parent="@android:style/Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#D0473E</item>
+        <item name="android:colorPrimaryDark">#C2381F</item>
+        <item name="android:colorAccent">#D0473E</item>
+        <item name="android:windowBackground">@drawable/splash_bg</item>
+    </style>
+</resources>

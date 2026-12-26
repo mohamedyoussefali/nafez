@@ -1,0 +1,104 @@
+{
+ "app_name": "نفذ",
+ "tagline": "موبايلات • لابتوب • أجهزة",
+ "sections": [
+  {
+   "title": "اللابتوبات",
+   "subtitle": "كل أنواع اللابتوب",
+   "children": [
+    {
+     "title": "كل اللابتوبات",
+     "subtitle": "لابتوب والكمبيوتر",
+     "handle": "laptopandcomputer"
+    },
+    {
+     "title": "لابتوب للألعاب",
+     "subtitle": "جيمنج",
+     "handle": "gaming-laptop"
+    },
+    {
+     "title": "لابتوب للأعمال",
+     "subtitle": "بيزنس",
+     "handle": "business-laptop"
+    },
+    {
+     "title": "شنط اللابتوب",
+     "subtitle": "جرابات وشحن",
+     "handle": "laptop-bags"
+    }
+   ]
+  },
+  {
+   "title": "موبايلات",
+   "subtitle": "تليفونات جديدة",
+   "handle": "mobiles"
+  },
+  {
+   "title": "إكسسوارات الموبايل",
+   "subtitle": "جرابات وشواحن",
+   "children": [
+    {
+     "title": "كل الإكسسوارات",
+     "subtitle": "إكسسوارات الموبايل",
+     "handle": "mobile-accessories"
+    },
+    {
+     "title": "جرابات",
+     "subtitle": "كفرات",
+     "handle": "covers"
+    },
+    {
+     "title": "شواحن",
+     "subtitle": "شواحن وكابلات",
+     "handle": "chargers"
+    }
+   ]
+  },
+  {
+   "title": "الصوت",
+   "subtitle": "سماعات وسبيكرات",
+   "children": [
+    {
+     "title": "صوت",
+     "subtitle": "سماعات وسبيكرات",
+     "handle": "audio"
+    },
+    {
+     "title": "سماعات بلوتوث",
+     "subtitle": "لاسلكي",
+     "handle": "bluethooth-headphones"
+    }
+   ]
+  },
+  {
+   "title": "الشاشات",
+   "subtitle": "مونيتورز",
+   "handle": "monitors"
+  },
+  {
+   "title": "ماوس",
+   "subtitle": "ماوسات",
+   "handle": "mouses"
+  },
+  {
+   "title": "إكسسوارات الكمبيوتر",
+   "subtitle": "ملحقات",
+   "handle": "computer-accessories"
+  },
+  {
+   "title": "شبكات",
+   "subtitle": "راوترات وكابلات",
+   "handle": "network"
+  },
+  {
+   "title": "فلاشات",
+   "subtitle": "فلاش درايف",
+   "handle": "flash-drives"
+  },
+  {
+   "title": "أجهزة منزلية",
+   "subtitle": "أجهزة كهربائية",
+   "handle": "appliances"
+  }
+ ]
+}

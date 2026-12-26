@@ -1,0 +1,65 @@
+{
+ "feed_version": 1,
+ "updated": "2026-12-18T00:08:00+02:00",
+ "how_to_write": "كل عنصر لازم id ثابت ومختلف. kind واحد من: site أو product أو price. لو السعر اتغير، غيّر الـ id كمان (مثال: price-<slug>-<السعر>) عشان التطبيق يعتبره جديد ويبلّغ عنه. السعر بالجنيه المصري. الفيد من غير تغيير = مفيش إشعارات.",
+ "items": [
+  {
+   "id": "site-venom",
+   "kind": "site",
+   "title": "فينوم تكنولوجي بقت جوه نفذ",
+   "body": "قطع كمبيوتر وتجميعات جاهزة بأسعارها — دوس تشوفها",
+   "name": "Venom Technology",
+   "url": "https://venomtecheg.com",
+   "at": "2026-12-18"
+  },
+  {
+   "id": "site-dream2000",
+   "kind": "site",
+   "title": "Dream 2000 بقت جوه نفذ",
+   "body": "موبايلات ولابتوبات وأجهزة منزلية",
+   "name": "Dream 2000",
+   "url": "https://dream2000.com",
+   "at": "2026-12-18"
+  },
+  {
+   "id": "site-miami",
+   "kind": "site",
+   "title": "Miami Centers بقت جوه نفذ",
+   "body": "موبايلات وإكسسوارات وأجهزة",
+   "name": "Miami Centers",
+   "url": "https://miamicenters.com",
+   "at": "2026-12-18"
+  },
+  {
+   "id": "site-tradeline",
+   "kind": "site",
+   "title": "Tradeline بقت جوه نفذ",
+   "body": "آيفون وآيباد وماك وساعات أبل",
+   "name": "Tradeline",
+   "url": "https://tradelinestores.com",
+   "at": "2026-12-18"
+  },
+  {
+   "id": "product-venom-rtx5060-31999",
+   "kind": "product",
+   "title": "كارت شاشة جديد في فينوم",
+   "body": "PNY GeForce RTX 5060 8GB — 31,999 ج.م",
+   "name": "Venom Technology",
+   "url": "https://venomtecheg.com/products/pny-geforce-rtx-5060-8gb-overclocked-dual-fan-gddr7-gpu-dlss-4-graphics-card",
+   "price": 31999,
+   "currency": "EGP",
+   "at": "2026-12-18"
+  },
+  {
+   "id": "product-venom-rtx3050-16999",
+   "kind": "product",
+   "title": "كارت شاشة جديد في فينوم",
+   "body": "MSI GeForce RTX 3050 VENTUS 2X 6G — 16,999 ج.م",
+   "name": "Venom Technology",
+   "url": "https://venomtecheg.com/products/msi-geforce-rtx-3050-ventus-2x-6g-oc-gddr6-graphics-card",
+   "price": 16999,
+   "currency": "EGP",
+   "at": "2026-12-18"
+  }
+ ]
+}

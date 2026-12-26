@@ -1,0 +1,53 @@
+{
+  "app_name": "نفذ",
+  "tagline": "تكنولوجيا • لابتوب • موبايل",
+  "groups": [
+    {
+      "title": "لابتوبات",
+      "subtitle": "كل اللابتوبات المتاحة في المتجر",
+      "key": "laptop",
+      "collections": [ { "handle": "laptops", "label": "لابتوب" } ]
+    },
+    {
+      "title": "كمبيوتر مكتبي",
+      "subtitle": "أجهزة مكتبية و All in One",
+      "key": "desktop",
+      "collections": [ { "handle": "desktops-all-in-ones", "label": "كمبيوتر مكتبي" } ]
+    },
+    {
+      "title": "معالجات",
+      "subtitle": "إنتل و AMD",
+      "key": "cpu",
+      "collections": [ { "handle": "intel-cpu", "label": "إنتل" }, { "handle": "amd-cpu", "label": "AMD" } ]
+    },
+    {
+      "title": "كروت شاشة",
+      "subtitle": "كروت شاشة للألعاب والشغل",
+      "key": "gpu",
+      "collections": [ { "handle": "graphics-cards-gpu", "label": "كارت شاشة" } ]
+    },
+    {
+      "title": "تخزين",
+      "subtitle": "هاردات و SSD",
+      "key": "storage",
+      "collections": [ { "handle": "hard-drives", "label": "هارد" }, { "handle": "nvme-ssd", "label": "SSD" } ]
+    },
+    {
+      "title": "شاشات",
+      "subtitle": "شاشات بكل المقاسات",
+      "key": "monitor",
+      "collections": [ { "handle": "monitors-1", "label": "شاشة" } ]
+    },
+    {
+      "title": "اكسسوارات",
+      "subtitle": "كيبورد وماوس وإكسسوارات لابتوب",
+      "key": "accessory",
+      "collections": [
+        { "handle": "laptop-accessories", "label": "اكسسوار لابتوب" },
+        { "handle": "keyboards", "label": "كيبورد" },
+        { "handle": "mouse", "label": "ماوس" },
+        { "handle": "accessories", "label": "اكسسوارات" }
+      ]
+    }
+  ]
+}

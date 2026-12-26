@@ -1,0 +1,64 @@
+{
+ "app_name": "نفذ",
+ "tagline": "أبل • آيفون • ماك • آيباد",
+ "sections": [
+  {
+   "title": "كل المنتجات",
+   "subtitle": "كل حاجة عندهم",
+   "handle": "all"
+  },
+  {
+   "title": "الساعات",
+   "subtitle": "Apple Watch",
+   "children": [
+    {
+     "title": "ساعات أبل وإكسسواراتها",
+     "subtitle": "Apple Watch",
+     "handle": "apple-watch-accessories"
+    },
+    {
+     "title": "أشرطة الساعة",
+     "subtitle": "باندات",
+     "handle": "apple-watch-bands"
+    }
+   ]
+  },
+  {
+   "title": "الشحن والكابلات",
+   "subtitle": "شواحن ووصلات",
+   "children": [
+    {
+     "title": "الشحن",
+     "subtitle": "Charging",
+     "handle": "charging-essentials"
+    },
+    {
+     "title": "كابلات",
+     "subtitle": "Cables & Cords",
+     "handle": "cables-cords"
+    }
+   ]
+  },
+  {
+   "title": "إكسسوارات",
+   "subtitle": "إيربودز وإيرتاج وآيباد",
+   "children": [
+    {
+     "title": "إكسسوارات إيربودز",
+     "subtitle": "AirPods",
+     "handle": "airpods-accessories"
+    },
+    {
+     "title": "إيرتاج",
+     "subtitle": "AirTag",
+     "handle": "airtag-accessories"
+    },
+    {
+     "title": "إكسسوارات آيباد",
+     "subtitle": "iPad",
+     "handle": "2025-ipad-accessories"
+    }
+   ]
+  }
+ ]
+}

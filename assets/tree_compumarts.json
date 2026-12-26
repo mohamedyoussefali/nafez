@@ -1,0 +1,1464 @@
+{
+ "app_name": "نفذ",
+ "tagline": "تكنولوجيا • لابتوب • موبايل",
+ "sections": [
+  {
+   "title": "قطع كمبيوتر",
+   "subtitle": "3383 منتج",
+   "handle": "pc-parts",
+   "title_en": "PC Parts"
+  },
+  {
+   "title": "الأكثر مبيعاً",
+   "subtitle": "3080 منتج",
+   "handle": "best-sellers",
+   "title_en": "Best Sellers"
+  },
+  {
+   "title": "إكسسوارات",
+   "subtitle": "3066 منتج",
+   "handle": "accessory",
+   "title_en": "Accessories"
+  },
+  {
+   "title": "لابتوب",
+   "subtitle": "1513 منتج",
+   "handle": "laptop",
+   "title_en": "Laptop"
+  },
+  {
+   "title": "تخفيضات سريعة",
+   "subtitle": "1206 منتج",
+   "handle": "flash-sale",
+   "title_en": "Flash Sale"
+  },
+  {
+   "title": "شاشات",
+   "subtitle": "958 منتج",
+   "handle": "monitors",
+   "title_en": "Monitors"
+  },
+  {
+   "title": "عروض قوية",
+   "subtitle": "889 منتج",
+   "handle": "hot-deals",
+   "title_en": "Hot Deals"
+  },
+  {
+   "title": "أسوس",
+   "subtitle": "877 منتج",
+   "handle": "asus",
+   "title_en": "Brands - ASUS"
+  },
+  {
+   "title": "لوحات أم إنتل",
+   "subtitle": "762 منتج",
+   "handle": "motherboard-intel",
+   "title_en": "MOTHERBOARD INTEL"
+  },
+  {
+   "title": "لوحة أم",
+   "subtitle": "751 منتج",
+   "handle": "pc-parts-mother-board",
+   "title_en": "PC Parts - MOTHERBOARD"
+  },
+  {
+   "title": "إنفيديا",
+   "subtitle": "637 منتج",
+   "handle": "nvidia",
+   "title_en": "NVIDIA"
+  },
+  {
+   "title": "كرت شاشة",
+   "subtitle": "637 منتج",
+   "handle": "pc-parts-graphic-card",
+   "title_en": "PC Parts - Graphic Card"
+  },
+  {
+   "title": "لينوفو",
+   "subtitle": "617 منتج",
+   "handle": "brands-lenovo",
+   "title_en": "Brands - Lenovo"
+  },
+  {
+   "title": "لابتوب لينوفو",
+   "subtitle": "617 منتج",
+   "handle": "lenovo-laptop",
+   "title_en": "LENOVO LAPTOP"
+  },
+  {
+   "title": "كيسات كمبيوتر",
+   "subtitle": "569 منتج",
+   "handle": "pc-parts-computer-cases",
+   "title_en": "PC Parts - COMPUTER CASES"
+  },
+  {
+   "title": "جيجابايت",
+   "subtitle": "551 منتج",
+   "handle": "gigabyte",
+   "title_en": "Brands - GIGABYTE"
+  },
+  {
+   "title": "ماوسات",
+   "subtitle": "520 منتج",
+   "handle": "accessory-mouse",
+   "title_en": "Accessories - Mouses"
+  },
+  {
+   "title": "إتش بي",
+   "subtitle": "517 منتج",
+   "handle": "hp",
+   "title_en": "Brands - HP"
+  },
+  {
+   "title": "شاشات · IPS",
+   "subtitle": "505 منتج",
+   "handle": "monitors-ips",
+   "title_en": "Monitors - IPS"
+  },
+  {
+   "title": "تجميعات جاهزة",
+   "subtitle": "495 منتج",
+   "handle": "ready-pc-bundles",
+   "title_en": "Ready PC Bundles"
+  },
+  {
+   "title": "لابتوبات مستعملة",
+   "subtitle": "461 منتج",
+   "handle": "laptop-used-laptop",
+   "title_en": "Pre-Owned Laptops"
+  },
+  {
+   "title": "ديل",
+   "subtitle": "441 منتج",
+   "handle": "dell",
+   "title_en": "Brands - DELL"
+  },
+  {
+   "title": "لابتوب ديل",
+   "subtitle": "441 منتج",
+   "handle": "dell-laptop",
+   "title_en": "DELL LAPTOP"
+  },
+  {
+   "title": "لوحات أم إيه إم دي",
+   "subtitle": "392 منتج",
+   "handle": "motherboard-amd",
+   "title_en": "MOTHERBOARD AMD"
+  },
+  {
+   "title": "كيبوردات",
+   "subtitle": "390 منتج",
+   "handle": "accessory-keyboard",
+   "title_en": "Accessories - Keyboards"
+  },
+  {
+   "title": "حلول تبريد",
+   "subtitle": "385 منتج",
+   "handle": "pc-parts-cooling-solutions",
+   "title_en": "PC Parts - Cooling Solutions"
+  },
+  {
+   "title": "لابتوب أسوس",
+   "subtitle": "365 منتج",
+   "handle": "featured-products🎖️",
+   "title_en": "ASUS LAPTOP"
+  },
+  {
+   "title": "إم إس آي",
+   "subtitle": "355 منتج",
+   "handle": "msi",
+   "title_en": "Brands - MSI"
+  },
+  {
+   "title": "مزود طاقة",
+   "subtitle": "343 منتج",
+   "handle": "pc-parts-power-supply",
+   "title_en": "PC Parts - Power Supply"
+  },
+  {
+   "title": "رامات",
+   "subtitle": "343 منتج",
+   "handle": "pc-parts-ram-1",
+   "title_en": "PC Parts - Ram"
+  },
+  {
+   "title": "ريدراجون",
+   "subtitle": "333 منتج",
+   "handle": "redragon",
+   "title_en": "Brands - REDRAGON"
+  },
+  {
+   "title": "تبريد مائي",
+   "subtitle": "295 منتج",
+   "handle": "liquid-cooler",
+   "title_en": "Liquid Cooler"
+  },
+  {
+   "title": "شاشة أسوس",
+   "subtitle": "262 منتج",
+   "handle": "asus-monitor",
+   "title_en": "ASUS MONITOR"
+  },
+  {
+   "title": "شنط لابتوب",
+   "subtitle": "233 منتج",
+   "handle": "accessory-laptop-bag",
+   "title_en": "Accessories - Laptop Bags"
+  },
+  {
+   "title": "لوجيتك",
+   "subtitle": "224 منتج",
+   "handle": "brands-logitech",
+   "title_en": "Brands - LOGITECH"
+  },
+  {
+   "title": "لوحات أم ومعالجات إنتل",
+   "subtitle": "222 منتج",
+   "handle": "motherboard-cpu",
+   "title_en": "Motherboard CPU Intel"
+  },
+  {
+   "title": "كابلات ومحولات",
+   "subtitle": "221 منتج",
+   "handle": "accessory-cables-amp-converters",
+   "title_en": "Accessories - Cables & Converters"
+  },
+  {
+   "title": "هيدفونات",
+   "subtitle": "209 منتج",
+   "handle": "accessory-headphone",
+   "title_en": "Accessories - Headphones"
+  },
+  {
+   "title": "كورسير",
+   "subtitle": "182 منتج",
+   "handle": "corsair",
+   "title_en": "Brands - CORSAIR"
+  },
+  {
+   "title": "ريزر",
+   "subtitle": "180 منتج",
+   "handle": "razer",
+   "title_en": "Brands - RAZER"
+  },
+  {
+   "title": "مراوح",
+   "subtitle": "167 منتج",
+   "handle": "computer-fan",
+   "title_en": "computer fan"
+  },
+  {
+   "title": "أيسر",
+   "subtitle": "164 منتج",
+   "handle": "acer",
+   "title_en": "Brands - ACER"
+  },
+  {
+   "title": "فانتك",
+   "subtitle": "164 منتج",
+   "handle": "brands-fantech",
+   "title_en": "Brands - FANTECH"
+  },
+  {
+   "title": "سبيكرات",
+   "subtitle": "163 منتج",
+   "handle": "accessory-speakers",
+   "title_en": "Accessories - Speakers"
+  },
+  {
+   "title": "معالج",
+   "subtitle": "154 منتج",
+   "handle": "pc-parts-proccesor",
+   "title_en": "PC Parts - Processor"
+  },
+  {
+   "title": "كولر ماستر",
+   "subtitle": "151 منتج",
+   "handle": "cooler-master",
+   "title_en": "Cooler-Master"
+  },
+  {
+   "title": "شاشات · VA",
+   "subtitle": "139 منتج",
+   "handle": "monitors-va",
+   "title_en": "Monitors - VA"
+  },
+  {
+   "title": "تبريد هوائي",
+   "subtitle": "138 منتج",
+   "handle": "air-cooler",
+   "title_en": "air cooler"
+  },
+  {
+   "title": "تجميعات GENERAL GAMING",
+   "subtitle": "137 منتج",
+   "handle": "bundle-general-gaming",
+   "title_en": "Bundles: General Gaming"
+  },
+  {
+   "title": "لوحات أم ومعالجات إيه إم دي",
+   "subtitle": "131 منتج",
+   "handle": "motherboard-cpu-amd",
+   "title_en": "Motherboard CPU AMD"
+  },
+  {
+   "title": "لابتوبات إم إس آي",
+   "subtitle": "130 منتج",
+   "handle": "offers-9-9",
+   "title_en": "MSI LAPTOPS"
+  },
+  {
+   "title": "لوحات أم سيريس 700",
+   "subtitle": "120 منتج",
+   "handle": "motherboard-h710-b760-z790-series-700",
+   "title_en": "Motherboard (H710-B760-Z790) Series 700"
+  },
+  {
+   "title": "تجميعات 30 ألف - 50 ألف",
+   "subtitle": "117 منتج",
+   "handle": "bundles-30k-50k",
+   "title_en": "Bundles: 30K-50K"
+  },
+  {
+   "title": "سامسونج",
+   "subtitle": "111 منتج",
+   "handle": "samsung",
+   "title_en": "Brands - SAMSUNG"
+  },
+  {
+   "title": "تجميعات 50 ألف - 100 ألف",
+   "subtitle": "106 منتج",
+   "handle": "bundles-50k-100k",
+   "title_en": "Bundles: 50K–100K"
+  },
+  {
+   "title": "ريدراجون",
+   "subtitle": "104 منتج",
+   "handle": "redragon-gaming",
+   "title_en": "Redragon"
+  },
+  {
+   "title": "تجميعات أقل من 20 ألف",
+   "subtitle": "99 منتج",
+   "handle": "bundles-less-than-20k",
+   "title_en": "Bundles: Less than 20K"
+  },
+  {
+   "title": "رابو",
+   "subtitle": "99 منتج",
+   "handle": "rapoo",
+   "title_en": "Rapoo"
+  },
+  {
+   "title": "أنتيك",
+   "subtitle": "95 منتج",
+   "handle": "antec",
+   "title_en": "Brands - ANTEC"
+  },
+  {
+   "title": "شاشة إم إس آي",
+   "subtitle": "91 منتج",
+   "handle": "msi-monitor",
+   "title_en": "MSI MONITOR"
+  },
+  {
+   "title": "لوحات أم سيريس 600",
+   "subtitle": "86 منتج",
+   "handle": "motherboard-h610-b650-z690-series-600",
+   "title_en": "Motherboard (h610-b650-z690) Series 600"
+  },
+  {
+   "title": "تجميعات أكتر من 100 ألف",
+   "subtitle": "82 منتج",
+   "handle": "bundles-morethan-100k",
+   "title_en": "Bundles: More Than 100K"
+  },
+  {
+   "title": "معالجات إيه إم دي",
+   "subtitle": "81 منتج",
+   "handle": "amd-cpu",
+   "title_en": "AMD CPU"
+  },
+  {
+   "title": "إيه إم دي",
+   "subtitle": "81 منتج",
+   "handle": "amd",
+   "title_en": "Brands - AMD"
+  },
+  {
+   "title": "دراعات",
+   "subtitle": "78 منتج",
+   "handle": "game-controllers",
+   "title_en": "Accessories - Game Controllers"
+  },
+  {
+   "title": "كينجستون",
+   "subtitle": "76 منتج",
+   "handle": "brands-kingston",
+   "title_en": "Brands - KINGSTON"
+  },
+  {
+   "title": "باندلات إكسسوارات",
+   "subtitle": "75 منتج",
+   "handle": "accessory-accessory-bundle",
+   "title_en": "Accessories - Accessory Bundles"
+  },
+  {
+   "title": "معالجات إنتل",
+   "subtitle": "75 منتج",
+   "handle": "intel-cpu",
+   "title_en": "Intel CPU"
+  },
+  {
+   "title": "تجميعات ESPORTS / HIGH FPS",
+   "subtitle": "72 منتج",
+   "handle": "esports-high-fps",
+   "title_en": "Bundles: eSports / High FPS"
+  },
+  {
+   "title": "ديب كول",
+   "subtitle": "67 منتج",
+   "handle": "deepcool",
+   "title_en": "Brands - DEEPCOOL"
+  },
+  {
+   "title": "كراسي جيمنج",
+   "subtitle": "66 منتج",
+   "handle": "accessory-gaming-chairs",
+   "title_en": "Accessories - Gaming Chairs"
+  },
+  {
+   "title": "ثيرمال تيك",
+   "subtitle": "59 منتج",
+   "handle": "thermaltake",
+   "title_en": "Brands - THERMALTAKE"
+  },
+  {
+   "title": "كاميرات ويب",
+   "subtitle": "58 منتج",
+   "handle": "accessory-webcam",
+   "title_en": "Accessories - Webcams"
+  },
+  {
+   "title": "إيه أو سي",
+   "subtitle": "57 منتج",
+   "handle": "aoc",
+   "title_en": "Brands - AOC"
+  },
+  {
+   "title": "جامدياس",
+   "subtitle": "57 منتج",
+   "handle": "brands-gamidais",
+   "title_en": "Brands - GAMDIAS"
+  },
+  {
+   "title": "عروض نوفا",
+   "subtitle": "56 منتج",
+   "handle": "nova-compumarts",
+   "title_en": "Nova-Offers"
+  },
+  {
+   "title": "أتاك شارك",
+   "subtitle": "55 منتج",
+   "handle": "attack-shark",
+   "title_en": "Attack Shark"
+  },
+  {
+   "title": "فيليبس",
+   "subtitle": "55 منتج",
+   "handle": "brands-philips",
+   "title_en": "Brands - Philips"
+  },
+  {
+   "title": "تجميعات 20 ألف - 30 ألف",
+   "subtitle": "55 منتج",
+   "handle": "bundles-20k-30k",
+   "title_en": "Bundles: 20K-30K"
+  },
+  {
+   "title": "زوتاك",
+   "subtitle": "54 منتج",
+   "handle": "zotac-products",
+   "title_en": "Brands - ZOTAC"
+  },
+  {
+   "title": "حجز مسبق",
+   "subtitle": "53 منتج",
+   "handle": "pre-order",
+   "title_en": "Pre-order"
+  },
+  {
+   "title": "بنكيو",
+   "subtitle": "52 منتج",
+   "handle": "benq",
+   "title_en": "Brands - BENQ"
+  },
+  {
+   "title": "لوحات أم سيريس 500",
+   "subtitle": "50 منتج",
+   "handle": "motherboard-b550-x570-series-500",
+   "title_en": "Motherboard (B550-X570) Series 500"
+  },
+  {
+   "title": "بي إن واي",
+   "subtitle": "48 منتج",
+   "handle": "pny",
+   "title_en": "Brands - PNY"
+  },
+  {
+   "title": "تخفيضات 11.11",
+   "subtitle": "45 منتج",
+   "handle": "flash-sale-11-11",
+   "title_en": "Flash Sale 11.11"
+  },
+  {
+   "title": "شبكات",
+   "subtitle": "42 منتج",
+   "handle": "network",
+   "title_en": "Network"
+  },
+  {
+   "title": "كمبيوتر مكتبي مجمّع",
+   "subtitle": "42 منتج",
+   "handle": "prebuilt-desktop-pcs",
+   "title_en": "Prebuilt Desktop PCs"
+  },
+  {
+   "title": "راديون",
+   "subtitle": "41 منتج",
+   "handle": "radeon",
+   "title_en": "Radeon"
+  },
+  {
+   "title": "إن زد إكس تي",
+   "subtitle": "40 منتج",
+   "handle": "nzxt",
+   "title_en": "Brands - NZXT"
+  },
+  {
+   "title": "لوحات أم سيريس 800",
+   "subtitle": "40 منتج",
+   "handle": "motherboard-b850-x870-series-800",
+   "title_en": "Motherboard (B850-X870) Series 800"
+  },
+  {
+   "title": "فيو سونيك",
+   "subtitle": "38 منتج",
+   "handle": "viewsonic",
+   "title_en": "Brands - VIEWSONIC"
+  },
+  {
+   "title": "كيسات ميني ITX",
+   "subtitle": "37 منتج",
+   "handle": "mini-itx-cases",
+   "title_en": "Mini ITX Cases"
+  },
+  {
+   "title": "تجميعات 4 ألف ENTHUSIAST",
+   "subtitle": "36 منتج",
+   "handle": "4k-enthusiast",
+   "title_en": "Bundles: 4K Enthusiast"
+  },
+  {
+   "title": "باليت",
+   "subtitle": "34 منتج",
+   "handle": "brands-palit",
+   "title_en": "Brands - PALIT"
+  },
+  {
+   "title": "شاشة لينوفو",
+   "subtitle": "34 منتج",
+   "handle": "lenovo-monitor",
+   "title_en": "LENOVO MONITOR"
+  },
+  {
+   "title": "لوحات أم سيريس 600",
+   "subtitle": "33 منتج",
+   "handle": "motherboard-a620-x670-series-600",
+   "title_en": "Motherboard (A620-X670) Series 600"
+  },
+  {
+   "title": "أسروك",
+   "subtitle": "32 منتج",
+   "handle": "asrock",
+   "title_en": "Brands - ASROCK"
+  },
+  {
+   "title": "سافير",
+   "subtitle": "30 منتج",
+   "handle": "sapphire",
+   "title_en": "Brands - SAPPHIRE"
+  },
+  {
+   "title": "ميكروفونات",
+   "subtitle": "25 منتج",
+   "handle": "accessory-microphone",
+   "title_en": "Accessories - Microphones"
+  },
+  {
+   "title": "أداتا",
+   "subtitle": "25 منتج",
+   "handle": "brands-adata",
+   "title_en": "Brands - ADATA"
+  },
+  {
+   "title": "سانديسك",
+   "subtitle": "24 منتج",
+   "handle": "brands-sandisk",
+   "title_en": "Brands - SANDISK"
+  },
+  {
+   "title": "تجميعات ENTRY / BUDGET",
+   "subtitle": "24 منتج",
+   "handle": "entry-budget",
+   "title_en": "Bundles: Entry / Budget"
+  },
+  {
+   "title": "شاشات · TN",
+   "subtitle": "24 منتج",
+   "handle": "monitors-tn",
+   "title_en": "Monitors - TN"
+  },
+  {
+   "title": "تجميعات 1440P GAMING",
+   "subtitle": "23 منتج",
+   "handle": "1440p-gaming",
+   "title_en": "Bundles: 1440p Gaming"
+  },
+  {
+   "title": "تجميعات GAMING + STREAMING",
+   "subtitle": "23 منتج",
+   "handle": "gaming-streaming",
+   "title_en": "Bundles: Gaming + Streaming"
+  },
+  {
+   "title": "أنكر",
+   "subtitle": "20 منتج",
+   "handle": "brands-anker",
+   "title_en": "Brands - ANKER"
+  },
+  {
+   "title": "لوحات أم سيريس 500",
+   "subtitle": "11 منتج",
+   "handle": "motherboard-h510-series-501",
+   "title_en": "Motherboard (H510) Series 500"
+  },
+  {
+   "title": "أبل",
+   "subtitle": "10 منتج",
+   "handle": "apple",
+   "title_en": "Brands - APPLE"
+  },
+  {
+   "title": "كمبيوتر الكل في واحد",
+   "subtitle": "5 منتج",
+   "handle": "all-in-one-pcs",
+   "title_en": "All-in-One PCs"
+  },
+  {
+   "title": "تجميعات CONTENT CREATION / WORKSTATION",
+   "subtitle": "4 منتج",
+   "handle": "bundles-content-creation-workstation",
+   "title_en": "Bundles: Content Creation / Workstation"
+  },
+  {
+   "title": "كولورفول",
+   "subtitle": "3 منتج",
+   "handle": "colorful",
+   "title_en": "Colorful"
+  },
+  {
+   "title": "كولورفول",
+   "subtitle": "3 منتج",
+   "handle": "colorful-1",
+   "title_en": "Colorful"
+  },
+  {
+   "title": "باندل 007 RTX 50",
+   "title_en": "007 First Light RTX 50 Bundle",
+   "subtitle": "قسم من المتجر",
+   "handle": "007-first-light-rtx-50-bundle"
+  },
+  {
+   "title": "إكسسوارات · شواحن",
+   "title_en": "Accessories - Chargers",
+   "subtitle": "قسم من المتجر",
+   "handle": "accessory-chargers"
+  },
+  {
+   "title": "إكسسوارات · إيربودز",
+   "title_en": "Accessories - Earbuds",
+   "subtitle": "قسم من المتجر",
+   "handle": "accessory-earbuds"
+  },
+  {
+   "title": "إكسسوارات · مبردات لابتوب",
+   "title_en": "Accessories - Laptop Coolers",
+   "subtitle": "قسم من المتجر",
+   "handle": "accessory-laptop-coolers"
+  },
+  {
+   "title": "إكسسوارات · بَد ماوس",
+   "title_en": "Accessories - Mouse Pads",
+   "subtitle": "0 منتج",
+   "handle": "accessory-mouse-pad"
+  },
+  {
+   "title": "إكسسوارات · أقلام",
+   "title_en": "Accessories - Pens",
+   "subtitle": "قسم من المتجر",
+   "handle": "accessory-pens"
+  },
+  {
+   "title": "إكسسوارات · ميزان",
+   "title_en": "Accessories - Scales",
+   "subtitle": "قسم من المتجر",
+   "handle": "accessory-scale"
+  },
+  {
+   "title": "إكسسوارات · ستاندات",
+   "title_en": "Accessories - Stands",
+   "subtitle": "3 منتج",
+   "handle": "accessory-stand"
+  },
+  {
+   "title": "كمبيوتر للذكاء الاصطناعي",
+   "title_en": "AI AGENT PC",
+   "subtitle": "26 منتج",
+   "handle": "ai-agent-pc"
+  },
+  {
+   "title": "معالجات إيه إم دي سيريس 2000",
+   "title_en": "AMD CPU 2000 Series",
+   "subtitle": "قسم من المتجر",
+   "handle": "amd-cpu-2000-series"
+  },
+  {
+   "title": "معالجات إيه إم دي سيريس 3000",
+   "title_en": "AMD CPU 3000 Series",
+   "subtitle": "4 منتج",
+   "handle": "amd-cpu-3000-series"
+  },
+  {
+   "title": "معالجات إيه إم دي سيريس 5000",
+   "title_en": "AMD CPU 5000 Series",
+   "subtitle": "14 منتج",
+   "handle": "amd-cpu-5000-series"
+  },
+  {
+   "title": "معالجات إيه إم دي سيريس 7000",
+   "title_en": "AMD CPU 7000 Series",
+   "subtitle": "3 منتج",
+   "handle": "amd-cpu-7000-series"
+  },
+  {
+   "title": "معالجات إيه إم دي سيريس 8000G",
+   "title_en": "AMD CPU 8000G Series",
+   "subtitle": "0 منتج",
+   "handle": "amd-cpu-8000g-series"
+  },
+  {
+   "title": "معالجات إيه إم دي سيريس 9000",
+   "title_en": "AMD CPU 9000 Series",
+   "subtitle": "قسم من المتجر",
+   "handle": "amd-cpu-9000-series"
+  },
+  {
+   "title": "لابتوبات أسوس",
+   "title_en": "ASUS FAMILY LAPTOPS",
+   "subtitle": "102 منتج",
+   "handle": "asus-family-laptops"
+  },
+  {
+   "title": "كيسات ATX ميد تاور",
+   "title_en": "ATX MID-Tower Cases",
+   "subtitle": "قسم من المتجر",
+   "handle": "atx-mid-tower-cases"
+  },
+  {
+   "title": "باندلات بستان",
+   "title_en": "BOSTAN BUNDLES",
+   "subtitle": "قسم من المتجر",
+   "handle": "bostan-bundles"
+  },
+  {
+   "title": "ألسي",
+   "title_en": "Brands - Alseye",
+   "subtitle": "قسم من المتجر",
+   "handle": "brands-alseye"
+  },
+  {
+   "title": "بايوستار",
+   "title_en": "Brands - Biostar",
+   "subtitle": "14 منتج",
+   "handle": "brands-biostar"
+  },
+  {
+   "title": "كولر ماستر",
+   "title_en": "Brands - COOLERMASTER",
+   "subtitle": "قسم من المتجر",
+   "handle": "coolermaster"
+  },
+  {
+   "title": "إيجي بوكس",
+   "title_en": "Brands - EGYBOX",
+   "subtitle": "قسم من المتجر",
+   "handle": "brands-egybox"
+  },
+  {
+   "title": "إيفجا",
+   "title_en": "Brands - EVGA",
+   "subtitle": "قسم من المتجر",
+   "handle": "evga"
+  },
+  {
+   "title": "جيم نوت",
+   "title_en": "Brands - GAMENOTE",
+   "subtitle": "قسم من المتجر",
+   "handle": "brands-gamenote"
+  },
+  {
+   "title": "جيجا ماكس",
+   "title_en": "Brands - GIGAMAX",
+   "subtitle": "17 منتج",
+   "handle": "brands-gigamax"
+  },
+  {
+   "title": "إنتل",
+   "title_en": "Brands - INTEL",
+   "subtitle": "قسم من المتجر",
+   "handle": "intel"
+  },
+  {
+   "title": "إل جي",
+   "title_en": "Brands - LG",
+   "subtitle": "24 منتج",
+   "handle": "lg"
+  },
+  {
+   "title": "ليان لي",
+   "title_en": "Brands - LIAN LI",
+   "subtitle": "0 منتج",
+   "handle": "lian-le"
+  },
+  {
+   "title": "مارفو",
+   "title_en": "Brands - MARVO",
+   "subtitle": "قسم من المتجر",
+   "handle": "brands-marvo"
+  },
+  {
+   "title": "نوكتوا",
+   "title_en": "Brands - NOCTUA",
+   "subtitle": "قسم من المتجر",
+   "handle": "brands-noctua"
+  },
+  {
+   "title": "سوني",
+   "title_en": "Brands - SONY",
+   "subtitle": "قسم من المتجر",
+   "handle": "brands-sony"
+  },
+  {
+   "title": "تجميعات AORUS (GIGABYTE)",
+   "title_en": "Builds: Aorus (gigabyte)",
+   "subtitle": "قسم من المتجر",
+   "handle": "builds-aorus-gigabyte"
+  },
+  {
+   "title": "تجميعات BUILT BY COOLER MASTER",
+   "title_en": "Builds: Built By Cooler Master",
+   "subtitle": "0 منتج",
+   "handle": "builds-built-by-cooler-master"
+  },
+  {
+   "title": "تجميعات LIAN LI",
+   "title_en": "Builds: Lian li",
+   "subtitle": "قسم من المتجر",
+   "handle": "builds-lian-li"
+  },
+  {
+   "title": "تجميعات POWERED BY ASUS",
+   "title_en": "Builds: Powered By ASUS",
+   "subtitle": "قسم من المتجر",
+   "handle": "builds-powered-by-asus"
+  },
+  {
+   "title": "تجميعات POWERED BY MSI",
+   "title_en": "Builds: Powered By MSI",
+   "subtitle": "قسم من المتجر",
+   "handle": "builds-powered-by-msi"
+  },
+  {
+   "title": "عروض الجملة",
+   "title_en": "Bulk Deals",
+   "subtitle": "0 منتج",
+   "handle": "bulk-deals"
+  },
+  {
+   "title": "باندلات ANTEC",
+   "title_en": "Bundles: Antec",
+   "subtitle": "0 منتج",
+   "handle": "bundles-antec"
+  },
+  {
+   "title": "باندلات DARK FLASH",
+   "title_en": "Bundles: Dark Flash",
+   "subtitle": "0 منتج",
+   "handle": "builds-dark-flash"
+  },
+  {
+   "title": "باندلات NZXT",
+   "title_en": "Bundles: NZXT",
+   "subtitle": "قسم من المتجر",
+   "handle": "bundles-nzxt"
+  },
+  {
+   "title": "باندلات XIGMATEK",
+   "title_en": "Bundles: Xigmatek",
+   "subtitle": "قسم من المتجر",
+   "handle": "builds-xigmatek"
+  },
+  {
+   "title": "باندلات XPG",
+   "title_en": "Bundles: XPG",
+   "subtitle": "0 منتج",
+   "handle": "bundles-xpg"
+  },
+  {
+   "title": "باندلات CMR",
+   "title_en": "CMR Bundles",
+   "subtitle": "قسم من المتجر",
+   "handle": "cmr-bundles-egypt"
+  },
+  {
+   "title": "عروض رمضان",
+   "title_en": "Compumarts  Ramadan Sale is On 2025",
+   "subtitle": "قسم من المتجر",
+   "handle": "compumarts-ramadan-sale"
+  },
+  {
+   "title": "كيس + مزود طاقة",
+   "title_en": "Computer Case + Power Supply bundle",
+   "subtitle": "قسم من المتجر",
+   "handle": "case-bundle"
+  },
+  {
+   "title": "كور I5 + لوحة أم",
+   "title_en": "CORE I5 + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "core-i5-mb"
+  },
+  {
+   "title": "كور I7 + لوحة أم",
+   "title_en": "CORE I7+ MB",
+   "subtitle": "0 منتج",
+   "handle": "core-i7-mb"
+  },
+  {
+   "title": "كور I9 + لوحة أم",
+   "title_en": "CORE I9 + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "core-i9-mb"
+  },
+  {
+   "title": "كور ULTRA 5 + لوحة أم",
+   "title_en": "CORE ULTRA 5 + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "core-ultra-5-mb"
+  },
+  {
+   "title": "كور ULTRA 7 + لوحة أم",
+   "title_en": "CORE ULTRA 7 + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "core-ultra-7-mb"
+  },
+  {
+   "title": "كور ULTRA 9 + لوحة أم",
+   "title_en": "CORE ULTRA 9 + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "core-ultra-9-mb"
+  },
+  {
+   "title": "لابتوب · 2 في 1",
+   "title_en": "Laptop - 2 IN 1 LAPTOPS",
+   "subtitle": "قسم من المتجر",
+   "handle": "laptop-2-in-1-laptop"
+  },
+  {
+   "title": "لابتوب · استعمال عادي",
+   "title_en": "Laptop - CONSUMER LAPTOP",
+   "subtitle": "قسم من المتجر",
+   "handle": "business-laptops"
+  },
+  {
+   "title": "لابتوب · جيمنج",
+   "title_en": "Laptop - Gaming Laptops",
+   "subtitle": "قسم من المتجر",
+   "handle": "gaming-laptop"
+  },
+  {
+   "title": "لابتوب · ماك بوك",
+   "title_en": "Laptop - MacBook",
+   "subtitle": "0 منتج",
+   "handle": "laptop-macbook"
+  },
+  {
+   "title": "موبايل مارتس",
+   "title_en": "Mobile Marts | موبايل مارتس",
+   "subtitle": "قسم من المتجر",
+   "handle": "mobile-marts-موبايل-مارتس"
+  },
+  {
+   "title": "كمبيوتر · دراعات",
+   "title_en": "Pc - Desktop - Gamepad",
+   "subtitle": "قسم من المتجر",
+   "handle": "pc-desktop-gamepad"
+  },
+  {
+   "title": "كمبيوتر · مستعمل",
+   "title_en": "PC - USED PC",
+   "subtitle": "قسم من المتجر",
+   "handle": "pc-used-pc"
+  },
+  {
+   "title": "أسوس · PRIME",
+   "title_en": "Powered by ASUS - Prime",
+   "subtitle": "0 منتج",
+   "handle": "powered-by-asus-prime"
+  },
+  {
+   "title": "أسوس · ROG- REPUBLIC OF GAMERS",
+   "title_en": "Powered by ASUS - ROG- Republic of Gamers",
+   "subtitle": "قسم من المتجر",
+   "handle": "powered-by-asus-rog-republic-of-gamers"
+  },
+  {
+   "title": "أسوس · TUF GAMING",
+   "title_en": "Powered by ASUS - TUF GAMING",
+   "subtitle": "0 منتج",
+   "handle": "powered-by-asus-tuf-gaming"
+  },
+  {
+   "title": "إم إس آي · ESSENTIAL",
+   "title_en": "Powered By MSI - ESSENTIAL",
+   "subtitle": "قسم من المتجر",
+   "handle": "powered-by-msi-essential"
+  },
+  {
+   "title": "إم إس آي · ULTMAITE",
+   "title_en": "Powered By MSI - ULTMAITE",
+   "subtitle": "0 منتج",
+   "handle": "powered-by-msi-ultmaite"
+  },
+  {
+   "title": "لابتوبات وكروت RTX 50",
+   "title_en": "RTX 50 Series Gaming Laptops & GPUs – Egypt",
+   "subtitle": "قسم من المتجر",
+   "handle": "rtx-50-series-gaming-laptops-gpus-egypt"
+  },
+  {
+   "title": "أنظمة أمن · DVR",
+   "title_en": "Security Systems - DVR",
+   "subtitle": "قسم من المتجر",
+   "handle": "security-systems-dvr"
+  },
+  {
+   "title": "أنظمة أمن · كاميرات HD",
+   "title_en": "Security Systems - HD Cameras",
+   "subtitle": "قسم من المتجر",
+   "handle": "security-systems-hd-camera"
+  },
+  {
+   "title": "أنظمة أمن · إنتركم",
+   "title_en": "Security Systems - Intercoms",
+   "subtitle": "قسم من المتجر",
+   "handle": "security-systems-intercom"
+  },
+  {
+   "title": "أنظمة أمن · كاميرات IP",
+   "title_en": "Security Systems - IP Cameras",
+   "subtitle": "قسم من المتجر",
+   "handle": "security-systems-ip-camera"
+  },
+  {
+   "title": "أنظمة أمن · NVR",
+   "title_en": "Security Systems - NVR",
+   "subtitle": "قسم من المتجر",
+   "handle": "security-systems-nvr"
+  },
+  {
+   "title": "تخزين · هارد خارجي",
+   "title_en": "Storage - External Hard",
+   "subtitle": "0 منتج",
+   "handle": "storage-external-hard"
+  },
+  {
+   "title": "تخزين · فلاشة",
+   "title_en": "Storage - Flash Disk",
+   "subtitle": "قسم من المتجر",
+   "handle": "storage-flash"
+  },
+  {
+   "title": "تخزين · هارد HDD",
+   "title_en": "Storage - HDD",
+   "subtitle": "قسم من المتجر",
+   "handle": "storage-hdd"
+  },
+  {
+   "title": "تخزين · ميموري كارد",
+   "title_en": "Storage - Memory Card",
+   "subtitle": "قسم من المتجر",
+   "handle": "storage-memory-card"
+  },
+  {
+   "title": "تخزين · هارد SSD",
+   "title_en": "Storage - SSD",
+   "subtitle": "قسم من المتجر",
+   "handle": "storage-ssd"
+  },
+  {
+   "title": "عروض سوق الكمبيوتر",
+   "title_en": "عروض سوق الكمبيوتر - CompuMarts Deals",
+   "subtitle": "قسم من المتجر",
+   "handle": "عروض-سوق-الكمبيوتر-compumarts-deals"
+  },
+  {
+   "title": "شاشات Arzopa",
+   "title_en": "Arzopa Monitors",
+   "subtitle": "قسم من المتجر",
+   "handle": "arzopa-monitors"
+  },
+  {
+   "title": "ماركة V CASE",
+   "title_en": "Brands - V CASE",
+   "subtitle": "6 منتج",
+   "handle": "brands-v-case"
+  },
+  {
+   "title": "كيس + باور + مبرد",
+   "title_en": "CPC Case + PSU + Cooler",
+   "subtitle": "قسم من المتجر",
+   "handle": "cpc-case-psu-cooler"
+  },
+  {
+   "title": "عروض يومية",
+   "title_en": "Daily Deals",
+   "subtitle": "قسم من المتجر",
+   "handle": "daily-deals"
+  },
+  {
+   "title": "لابتوبات DELL Inspiron",
+   "title_en": "DELL INSPIRON",
+   "subtitle": "قسم من المتجر",
+   "handle": "dell-inspiron"
+  },
+  {
+   "title": "كيسات E-ATX فل تاور",
+   "title_en": "E-ATX Full Tower Cases",
+   "subtitle": "قسم من المتجر",
+   "handle": "e-atx-full-tower-cases"
+  },
+  {
+   "title": "Epomaker",
+   "title_en": "Epomaker",
+   "subtitle": "قسم من المتجر",
+   "handle": "epomaker"
+  },
+  {
+   "title": "تخفيضات لابتوبات",
+   "title_en": "flash sale laptop",
+   "subtitle": "قسم من المتجر",
+   "handle": "flash-sale-laptop"
+  },
+  {
+   "title": "كونسولات ألعاب",
+   "title_en": "Game Consoles",
+   "subtitle": "0 منتج",
+   "handle": "game-consoles"
+  },
+  {
+   "title": "لابتوبات GIGABYTE جيمنج",
+   "title_en": "GIGABYTE Gaming Laptops",
+   "subtitle": "قسم من المتجر",
+   "handle": "gigabyte-gaming-laptops-egypt"
+  },
+  {
+   "title": "تخفيضات الهاردوير",
+   "title_en": "hardware flash sale",
+   "subtitle": "10 منتج",
+   "handle": "hardware-flash-sale"
+  },
+  {
+   "title": "معالجات Intel جيل 10",
+   "title_en": "Intel CPU Gen 10",
+   "subtitle": "قسم من المتجر",
+   "handle": "intel-cpu-gen-10"
+  },
+  {
+   "title": "معالجات Intel جيل 11",
+   "title_en": "Intel CPU Gen 11",
+   "subtitle": "قسم من المتجر",
+   "handle": "intel-cpu-gen-11"
+  },
+  {
+   "title": "معالجات Intel جيل 12",
+   "title_en": "Intel CPU Gen 12",
+   "subtitle": "10 منتج",
+   "handle": "intel-cpu-gen-12"
+  },
+  {
+   "title": "معالجات Intel جيل 13",
+   "title_en": "Intel CPU Gen 13",
+   "subtitle": "قسم من المتجر",
+   "handle": "intel-cpu-gen-13"
+  },
+  {
+   "title": "معالجات Intel جيل 14",
+   "title_en": "Intel CPU Gen 14",
+   "subtitle": "قسم من المتجر",
+   "handle": "intel-cpu-gen-14"
+  },
+  {
+   "title": "قطع غيار لابتوب",
+   "title_en": "Laptop Spare parts",
+   "subtitle": "قسم من المتجر",
+   "handle": "laptop-spare-parts"
+  },
+  {
+   "title": "لابتوبات LENOVO IdeaPad Gaming",
+   "title_en": "LENOVO IdeaPad Gaming",
+   "subtitle": "قسم من المتجر",
+   "handle": "lenovo-ideapad-gaming"
+  },
+  {
+   "title": "لابتوبات LENOVO Legion Pro",
+   "title_en": "LENOVO LEGION PRO FAMILY",
+   "subtitle": "5 منتج",
+   "handle": "lenovo-legion-pro-family"
+  },
+  {
+   "title": "MAONO",
+   "title_en": "MAONO",
+   "subtitle": "24 منتج",
+   "handle": "maono"
+  },
+  {
+   "title": "كيسات ميكرو ATX",
+   "title_en": "Micro ATX Cases",
+   "subtitle": "قسم من المتجر",
+   "handle": "micro-atx-cases"
+  },
+  {
+   "title": "تخزين متوسط",
+   "title_en": "MID RANGE STORAGE",
+   "subtitle": "قسم من المتجر",
+   "handle": "mid-range-storage"
+  },
+  {
+   "title": "Motherboard ( B450-450) سيريس 400",
+   "title_en": "Motherboard ( B450-450) Series 400",
+   "subtitle": "قسم من المتجر",
+   "handle": "motherboard-b450-450-series-400"
+  },
+  {
+   "title": "Motherboard ( B860-Z890) سيريس 800",
+   "title_en": "Motherboard ( B860-Z890) Series 800",
+   "subtitle": "قسم من المتجر",
+   "handle": "motherboard-b860-z890-series-800"
+  },
+  {
+   "title": "MOZA",
+   "title_en": "MOZA",
+   "subtitle": "5 منتج",
+   "handle": "moza"
+  },
+  {
+   "title": "باندل القاهرة الجديدة",
+   "title_en": "New Cairo Bundle",
+   "subtitle": "قسم من المتجر",
+   "handle": "new-cairo-bundle"
+  },
+  {
+   "title": "تجميعات NINJA FLEX",
+   "title_en": "NINJA FLEX",
+   "subtitle": "0 منتج",
+   "handle": "ninja-flex"
+  },
+  {
+   "title": "تجميعات NINJA FLEX — إيه إم دي",
+   "title_en": "NINJA FLEX AMD",
+   "subtitle": "0 منتج",
+   "handle": "ninja-flex-amd"
+  },
+  {
+   "title": "تجميعات NINJA FLEX — إنتل",
+   "title_en": "NINJA FLEX INTEL",
+   "subtitle": "قسم من المتجر",
+   "handle": "ninja-flex-intel"
+  },
+  {
+   "title": "تجميع NZXT",
+   "title_en": "NZXT BUILD",
+   "subtitle": "0 منتج",
+   "handle": "nzxt-build"
+  },
+  {
+   "title": "Onikuma",
+   "title_en": "Onikuma",
+   "subtitle": "قسم من المتجر",
+   "handle": "onikuma"
+  },
+  {
+   "title": "كمبيوتر",
+   "title_en": "PC",
+   "subtitle": "0 منتج",
+   "handle": "pc-desktop"
+  },
+  {
+   "title": "Pccooler",
+   "title_en": "Pccooler",
+   "subtitle": "13 منتج",
+   "handle": "pccooler"
+  },
+  {
+   "title": "نقاط البيع",
+   "title_en": "Point of Sale",
+   "subtitle": "قسم من المتجر",
+   "handle": "point-of-sale"
+  },
+  {
+   "title": "باور باي أسوس",
+   "title_en": "Powered by ASUS",
+   "subtitle": "قسم من المتجر",
+   "handle": "powered-by-asus"
+  },
+  {
+   "title": "باور باي إم إس آي",
+   "title_en": "Powered By MSI",
+   "subtitle": "قسم من المتجر",
+   "handle": "powered-by-msi"
+  },
+  {
+   "title": "باور باي إم إس آي — متقدم",
+   "title_en": "Powered By MSI ADVANCED",
+   "subtitle": "قسم من المتجر",
+   "handle": "powered-by-msi-advanced"
+  },
+  {
+   "title": "كمبيوتر مجمّع",
+   "title_en": "Pre-Build PC",
+   "subtitle": "قسم من المتجر",
+   "handle": "pre-build-pc"
+  },
+  {
+   "title": "طابعات",
+   "title_en": "Printers",
+   "subtitle": "قسم من المتجر",
+   "handle": "printer"
+  },
+  {
+   "title": "تجميعات ولابتوبات RTX 5060",
+   "title_en": "RTX 5060 Gaming Builds & Laptops",
+   "subtitle": "قسم من المتجر",
+   "handle": "rtx-5060-gaming"
+  },
+  {
+   "title": "RYZEN 5 (AM4 ) + لوحة أم",
+   "title_en": "RYZEN 5 (AM4 ) + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-5-am4-mb"
+  },
+  {
+   "title": "RYZEN 5 (AM5 ) + لوحة أم",
+   "title_en": "RYZEN 5 (AM5 ) + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-5-am5-mb"
+  },
+  {
+   "title": "RYZEN 7 (AM4 ) + لوحة أم",
+   "title_en": "RYZEN 7 (AM4 ) + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-7-am4-mb"
+  },
+  {
+   "title": "RYZEN 7 (AM5 ) + لوحة أم",
+   "title_en": "RYZEN 7 (AM5 ) + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-7-am5-mb"
+  },
+  {
+   "title": "RYZEN 9 (AM4 ) + لوحة أم",
+   "title_en": "RYZEN 9 (AM4 ) + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-9-am4-mb"
+  },
+  {
+   "title": "RYZEN 9 (AM5 ) + لوحة أم",
+   "title_en": "RYZEN 9 (AM5 ) + MB",
+   "subtitle": "قسم من المتجر",
+   "handle": "ryzen-9-am5-mb"
+  },
+  {
+   "title": "SEASONIC",
+   "title_en": "SEASONIC",
+   "subtitle": "قسم من المتجر",
+   "handle": "seasonic"
+  },
+  {
+   "title": "أنظمة أمن",
+   "title_en": "Security Systems",
+   "subtitle": "قسم من المتجر",
+   "handle": "security-systems"
+  },
+  {
+   "title": "تخزين",
+   "title_en": "Storage",
+   "subtitle": "قسم من المتجر",
+   "handle": "storage"
+  },
+  {
+   "title": "شاشات مستعملة",
+   "title_en": "Used Monitor",
+   "subtitle": "قسم من المتجر",
+   "handle": "used-monitor"
+  },
+  {
+   "title": "كمبيوتر مستعمل",
+   "title_en": "USED PC",
+   "subtitle": "قسم من المتجر",
+   "handle": "used-pc"
+  },
+  {
+   "title": "WJCOOLMAN",
+   "title_en": "WJCOOLMAN",
+   "subtitle": "قسم من المتجر",
+   "handle": "wjcoolman"
+  },
+  {
+   "title": "منتجات XPG",
+   "title_en": "XPG Products Collection",
+   "subtitle": "قسم من المتجر",
+   "handle": "xpg-products-collection"
+  },
+  {
+   "title": "عروض XPG رمضان",
+   "title_en": "XPG ramdan promotion",
+   "subtitle": "قسم من المتجر",
+   "handle": "xpg-ramdan-promotion"
+  },
+  {
+   "title": "عروض الأونلاين فقط",
+   "title_en": "عروض الأونلاين فقط",
+   "subtitle": "قسم من المتجر",
+   "handle": "online-offers"
+  },
+  {
+   "title": "عروض نوفمبر | الجمعة البيضاء",
+   "title_en": "عروض نوفمبر | الجمعة البيضاء",
+   "subtitle": "قسم من المتجر",
+   "handle": "november-white-friday-offers"
+  }
+ ]
+}

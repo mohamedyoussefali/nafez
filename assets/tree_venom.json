@@ -1,0 +1,94 @@
+{
+ "app_name": "نفذ",
+ "tagline": "تكنولوجيا • قطع كمبيوتر • تجميعات",
+ "sections": [
+  {
+   "title": "تجميعات جاهزة",
+   "subtitle": "جهاز كامل جاهز",
+   "handle": "bundles"
+  },
+  {
+   "title": "المعالج والماذربورد",
+   "subtitle": "أساس الجهاز",
+   "children": [
+    {
+     "title": "المعالجات",
+     "subtitle": "Intel و AMD",
+     "handle": "processors"
+    },
+    {
+     "title": "الماذربورد",
+     "subtitle": "لوحات الأم",
+     "handle": "motherboard"
+    }
+   ]
+  },
+  {
+   "title": "كروت الشاشة والرامات",
+   "subtitle": "أداء الألعاب",
+   "children": [
+    {
+     "title": "كروت الشاشة",
+     "subtitle": "NVIDIA و AMD",
+     "handle": "graphic-card"
+    },
+    {
+     "title": "الرامات",
+     "subtitle": "DDR4 و DDR5",
+     "handle": "memory"
+    }
+   ]
+  },
+  {
+   "title": "التخزين",
+   "subtitle": "SSD وهارد",
+   "children": [
+    {
+     "title": "SSD",
+     "subtitle": "أقراص صلبة",
+     "handle": "ssd"
+    },
+    {
+     "title": "NVMe",
+     "subtitle": "أقراص سريعة",
+     "handle": "nvme"
+    },
+    {
+     "title": "هارد ديسك",
+     "subtitle": "HDD",
+     "handle": "hard-drive"
+    }
+   ]
+  },
+  {
+   "title": "الباور سبلاي",
+   "subtitle": "مصادر الطاقة",
+   "handle": "power-supply"
+  },
+  {
+   "title": "الكيسات",
+   "subtitle": "كيسات وتبريد",
+   "handle": "computer-case"
+  },
+  {
+   "title": "التبريد",
+   "subtitle": "مراوح وتبريد مائي",
+   "handle": "cooling"
+  },
+  {
+   "title": "الشاشات",
+   "subtitle": "مونيتورز",
+   "handle": "monitors"
+  },
+  {
+   "title": "دراعات ألعاب",
+   "subtitle": "جيمنج",
+   "handle": "gaming-controllers"
+  },
+  {
+   "title": "إكسسوارات",
+   "subtitle": "ملحقات",
+   "handle": "accessories"
+  }
+ ]
+}

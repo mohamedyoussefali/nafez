@@ -1,0 +1,35 @@
+# build output
+dist/
+build/
+out/
+*.apk
+*.idsig
+*.jar
+
+# toolchain that must never be committed
+tools/jdk*/
+tools/android-sdk/
+tools/javafx/
+android-sdk/
+.gradle/
+
+# signing material: never commit a keystore or a password
+key/
+*.jks
+*.keystore
+keystore-password.txt
+
+# local noise
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+desktop.ini
+
+# never commit a token or any credential file
+token.txt
+توكن
+github-token.txt
+*token*.txt
+*.pem
+.env

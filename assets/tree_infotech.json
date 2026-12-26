@@ -1,0 +1,26 @@
+{
+ "app_name": "نفذ",
+ "tagline": "برنترات ليزر وأحبار",
+ "sections": [
+  {
+   "title": "طابعات ليزر",
+   "subtitle": "Laser",
+   "handle": "طابعات-ليزر"
+  },
+  {
+   "title": "أحبار",
+   "subtitle": "خراطيش",
+   "handle": "أحبار"
+  },
+  {
+   "title": "قطع غيار",
+   "subtitle": "سبيرات",
+   "handle": "قطع-غيار"
+  },
+  {
+   "title": "أحبار HP",
+   "subtitle": "HP",
+   "handle": "احبار-hp"
+  }
+ ]
+}

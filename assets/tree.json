@@ -1,0 +1,602 @@
+{
+ "app_name": "نفذ",
+ "tagline": "تكنولوجيا • لابتوب • موبايل",
+ "sections": [
+  {
+   "title": "منتجات آخر قطعة",
+   "subtitle": "عروض آخر قطعة من المتجر",
+   "handle": "last-piece-products"
+  },
+  {
+   "title": "تجميعات عرب هاردوير",
+   "subtitle": "أجهزة مجمعة وجاهزة",
+   "children": [
+    {
+     "title": "أجهزة AHW المجمعة مسبقاً",
+     "subtitle": "تجميعات جاهزة",
+     "handle": "ahw-pre-built-pcs"
+    },
+    {
+     "title": "أجهزة الكمبيوتر المكتبية",
+     "subtitle": "مكتبي و All in One",
+     "handle": "desktops-all-in-ones"
+    }
+   ],
+   "links": [
+    {
+     "title": "جمع بنفسك",
+     "url": "https://ahw.store/ar/pages/pc-builder"
+    },
+    {
+     "title": "أجهزة كمبيوتر مخصصة",
+     "url": "https://ahw.store/ar/pages/build-your-pc"
+    }
+   ]
+  },
+  {
+   "title": "مكونات الكمبيوتر",
+   "subtitle": "قطع الكمبيوتر",
+   "children": [
+    {
+     "title": "اللوحة الأم",
+     "handle": "motherboards",
+     "filters": [
+      {
+       "title": "ماذربورد AMD AM4",
+       "handle": "am4-motherboards",
+       "count": 16
+      },
+      {
+       "title": "ماذربورد AMD AM5",
+       "handle": "am5-motherboards",
+       "count": 41
+      },
+      {
+       "title": "ماذربورد AMD B550",
+       "handle": "b550-motherboards",
+       "count": 10
+      },
+      {
+       "title": "ماذربورد AMD B850",
+       "handle": "b850-motherboards",
+       "count": 20
+      },
+      {
+       "title": "ماذربورد AMD X870 و X870E",
+       "handle": "x870-motherboards",
+       "count": 19
+      },
+      {
+       "title": "ماذربورد Intel B760",
+       "handle": "b760-motherboards",
+       "count": 20
+      },
+      {
+       "title": "ماذربورد Intel LGA 1700",
+       "handle": "lga1700-motherboards",
+       "count": 32
+      }
+     ]
+    },
+    {
+     "title": "المعالج",
+     "children": [
+      {
+       "title": "معالجات انتل",
+       "handle": "intel-cpu",
+       "filters": [
+        {
+         "title": "معالجات Intel LGA 1700",
+         "handle": "lga1700-processors",
+         "count": 18
+        },
+        {
+         "title": "معالجات Intel Core Ultra",
+         "handle": "intel-core-ultra-processors",
+         "count": 14
+        }
+       ]
+      },
+      {
+       "title": "معالجات AMD",
+       "handle": "amd-cpu",
+       "filters": [
+        {
+         "title": "معالجات AMD AM4",
+         "handle": "am4-processors",
+         "count": 19
+        },
+        {
+         "title": "معالجات AMD AM5",
+         "handle": "am5-processors",
+         "count": 31
+        },
+        {
+         "title": "معالجات AMD Ryzen X3D للجيمنج",
+         "handle": "amd-ryzen-x3d-processors",
+         "count": 12
+        }
+       ]
+      },
+      {
+       "title": "معجون حراري ووسادات",
+       "handle": "thermal-paste"
+      }
+     ],
+     "filters": [
+      {
+       "title": "المعالجات",
+       "handle": "processors",
+       "count": 90
+      }
+     ]
+    },
+    {
+     "title": "مبردات المعالج",
+     "handle": "cpu-coolers",
+     "filters": [
+      {
+       "title": "التبريد السائل",
+       "handle": "liquid-cooling",
+       "count": 91
+      },
+      {
+       "title": "التبريد الهوائي",
+       "handle": "air-cooling",
+       "count": 44
+      }
+     ]
+    },
+    {
+     "title": "رام",
+     "handle": "ram",
+     "filters": [
+      {
+       "title": "رامات DDR4",
+       "handle": "ddr4-ram",
+       "count": 15
+      },
+      {
+       "title": "رامات DDR5",
+       "handle": "ddr5-ram",
+       "count": 45
+      }
+     ]
+    },
+    {
+     "title": "كروت الشاشة",
+     "handle": "graphics-cards-gpu",
+     "filters": [
+      {
+       "title": "كروت شاشة NVIDIA RTX 50",
+       "handle": "rtx-50-series",
+       "count": 84,
+       "filters": [
+        {
+         "title": "كروت شاشة RTX 5050",
+         "handle": "rtx-5050",
+         "count": 10
+        },
+        {
+         "title": "كروت شاشة RTX 5060 و RTX 5060 Ti",
+         "handle": "rtx-5060",
+         "count": 33
+        },
+        {
+         "title": "كروت شاشة RTX 5070 و RTX 5070 Ti",
+         "handle": "rtx-5070",
+         "count": 26
+        },
+        {
+         "title": "كروت شاشة RTX 5080",
+         "handle": "rtx-5080",
+         "count": 12
+        }
+       ]
+      },
+      {
+       "title": "كروت شاشة AMD Radeon",
+       "handle": "amd-radeon-graphics-cards",
+       "count": 14
+      },
+      {
+       "title": "NVIDIA GeForce RTX 50 Series Bundle",
+       "handle": "nvidia-geforce-rtx-50-series-bundle",
+       "count": 10
+      }
+     ]
+    },
+    {
+     "title": "صناديق الكمبيوتر",
+     "children": [
+      {
+       "title": "صندوق فقط",
+       "handle": "case-only"
+      },
+      {
+       "title": "صندوق مع باور",
+       "handle": "case-power-supply"
+      },
+      {
+       "title": "مراوح ووحدات تحكم",
+       "handle": "fans-controllers"
+      }
+     ],
+     "filters": [
+      {
+       "title": "PC Cases",
+       "handle": "cases",
+       "count": 228
+      }
+     ]
+    },
+    {
+     "title": "وحدات تزويد الطاقة",
+     "handle": "power-supplies"
+    },
+    {
+     "title": "تخزين",
+     "children": [
+      {
+       "title": "هارد ديسك",
+       "handle": "hard-drives"
+      },
+      {
+       "title": "SSD",
+       "handle": "ssd",
+       "filters": [
+        {
+         "title": "هارد NVMe M.2 SSD",
+         "handle": "nvme-ssd",
+         "count": 60
+        },
+        {
+         "title": "هارد SATA SSD",
+         "handle": "sata-ssd",
+         "count": 17
+        }
+       ]
+      },
+      {
+       "title": "تخزين خارجي",
+       "handle": "flash-memory-external-storage",
+       "filters": [
+        {
+         "title": "وحدة تخزين سان ديسك خارجية",
+         "handle": "sandisk-external-storage",
+         "count": 15
+        }
+       ]
+      }
+     ],
+     "filters": [
+      {
+       "title": "أجهزة التخزين",
+       "handle": "storage",
+       "count": 174
+      }
+     ]
+    }
+   ],
+   "brands": [
+    {
+     "title": "Intel",
+     "handle": "intel-cpu"
+    },
+    {
+     "title": "AMD",
+     "handle": "amd-cpu"
+    },
+    {
+     "title": "RTX 50 series",
+     "handle": "rtx-50-series"
+    }
+   ],
+   "filters": [
+    {
+     "title": "مكونات الكمبيوتر الشخصي",
+     "handle": "pc-components",
+     "count": 963
+    },
+    {
+     "title": "مكونات أجهزة الكمبيوتر",
+     "handle": "pc-builder",
+     "count": 970
+    },
+    {
+     "title": "وصول جديد - مكونات الكمبيوتر",
+     "handle": "new-arrival-pc-components",
+     "count": 907
+    }
+   ]
+  },
+  {
+   "title": "ملحقات الكمبيوتر",
+   "subtitle": "شاشات وماوس وكيبورد وصوتيات",
+   "children": [
+    {
+     "title": "الشاشات",
+     "handle": "monitors-1",
+     "filters": [
+      {
+       "title": "شاشات 144 هرتز فأكثر",
+       "handle": "144hz-monitors",
+       "count": 31
+      },
+      {
+       "title": "شاشات 240Hz للجيمنج",
+       "handle": "240hz-monitors",
+       "count": 22
+      },
+      {
+       "title": "شاشات 2K",
+       "handle": "2k-monitors",
+       "count": 72
+      },
+      {
+       "title": "شاشات 4K",
+       "handle": "4k-monitor",
+       "count": 31
+      },
+      {
+       "title": "شاشات OLED",
+       "handle": "oled-monitors",
+       "count": 27
+      },
+      {
+       "title": "شاشات منحنية Curved",
+       "handle": "curved-monitors",
+       "count": 20
+      },
+      {
+       "title": "شاشات للمبدعين والمصممين",
+       "handle": "creators-designers-monitors",
+       "count": 50
+      },
+      {
+       "title": "شاشات أقل من 10 آلاف جنيه مصري",
+       "handle": "monitors-under-10k-egp",
+       "count": 110
+      },
+      {
+       "title": "شاشات بينكيو",
+       "handle": "benq-monitors",
+       "count": 58
+      }
+     ]
+    },
+    {
+     "title": "أجهزة العرض",
+     "handle": "أجهزة-العرض"
+    },
+    {
+     "title": "الماوس",
+     "handle": "mouse"
+    },
+    {
+     "title": "لوحة الماوس",
+     "handle": "mouse-pads"
+    },
+    {
+     "title": "لوحات المفاتيح",
+     "handle": "keyboards"
+    },
+    {
+     "title": "كيبورد مع ماوس",
+     "handle": "keyboard-mouse-combo"
+    },
+    {
+     "title": "مكبرات الصوت",
+     "handle": "speakers"
+    },
+    {
+     "title": "كاميرا ويب",
+     "handle": "webcam"
+    },
+    {
+     "title": "ميكروفون",
+     "handle": "microphone"
+    },
+    {
+     "title": "وحدات تحكم الألعاب",
+     "handle": "gamepads-controllers"
+    }
+   ],
+   "brands": [
+    {
+     "title": "BenQ",
+     "handle": "benq"
+    },
+    {
+     "title": "Logitech",
+     "handle": "logitech-products"
+    },
+    {
+     "title": "Razer",
+     "handle": "razer-products"
+    },
+    {
+     "title": "AULA",
+     "handle": "aula-products"
+    },
+    {
+     "title": "GameSir",
+     "handle": "gamesir-products"
+    }
+   ],
+   "filters": [
+    {
+     "title": "ملحقات الكمبيوتر",
+     "handle": "computer-peripherals",
+     "count": 975
+    },
+    {
+     "title": "New Arrival - Peripherals",
+     "handle": "new-arrival-peripherals",
+     "count": 1173
+    }
+   ]
+  },
+  {
+   "title": "اللابتوب",
+   "subtitle": "لابتوبات واكسسواراتها",
+   "children": [
+    {
+     "title": "لابتوب للألعاب",
+     "handle": "gaming-laptop"
+    },
+    {
+     "title": "لابتوب للأعمال",
+     "handle": "office-laptop"
+    },
+    {
+     "title": "اكسسوارات اللابتوب",
+     "handle": "laptop-accessories"
+    },
+    {
+     "title": "أجهزة ألعاب محمولة",
+     "handle": "console-handheld"
+    }
+   ],
+   "brands": [
+    {
+     "title": "ASUS",
+     "handle": "asus-laptops"
+    },
+    {
+     "title": "HP",
+     "handle": "hp-laptops"
+    },
+    {
+     "title": "Lenovo",
+     "handle": "lenovo-laptops"
+    },
+    {
+     "title": "Dell",
+     "handle": "dell-laptops"
+    },
+    {
+     "title": "MSI",
+     "handle": "msi-laptops"
+    }
+   ],
+   "filters": [
+    {
+     "title": "اللابتوب",
+     "handle": "laptops",
+     "count": 281
+    },
+    {
+     "title": "New Arrival - Laptops",
+     "handle": "new-arrival-laptops",
+     "count": 281
+    }
+   ]
+  },
+  {
+   "title": "إكسسوارات",
+   "subtitle": "كراسي وكابلات ومنزل ذكي",
+   "children": [
+    {
+     "title": "كراسي الألعاب",
+     "handle": "gaming-chairs"
+    },
+    {
+     "title": "منتجات ثلاثية الأبعاد",
+     "handle": "3d-printed"
+    },
+    {
+     "title": "معجون حراري",
+     "handle": "thermal-paste"
+    },
+    {
+     "title": "ذراع الشاشة",
+     "handle": "monitor-arm"
+    },
+    {
+     "title": "ستريم ديك",
+     "handle": "stream-deck"
+    },
+    {
+     "title": "هبات ومحولات",
+     "handle": "hubs-converters"
+    },
+    {
+     "title": "الكابلات والموصلات",
+     "handle": "cables-connectors"
+    },
+    {
+     "title": "أدوات الأجهزة",
+     "handle": "hardware-tools-1"
+    },
+    {
+     "title": "المنزل الذكي",
+     "handle": "smart-home"
+    },
+    {
+     "title": "Open Box",
+     "handle": "open-box"
+    }
+   ],
+   "filters": [
+    {
+     "title": "اكسسوارات",
+     "handle": "accessories",
+     "count": 446
+    },
+    {
+     "title": "New Arrival - Accessories",
+     "handle": "new-arrival-accessories",
+     "count": 652
+    },
+    {
+     "title": "الشبكات والسرفرات",
+     "handle": "networks-servers",
+     "count": 120
+    },
+    {
+     "title": "اجهزة الشبكة",
+     "handle": "network-devices",
+     "count": 63
+    },
+    {
+     "title": "كابلات الشبكة",
+     "handle": "network-cables",
+     "count": 57
+    }
+   ]
+  },
+  {
+   "title": "خدمات الصيانة",
+   "subtitle": "خدمات من المتجر",
+   "links": [
+    {
+     "title": "خدمة الكمبيوتر الشخصي",
+     "url": "https://ahw.store/ar/pages/pc-services"
+    },
+    {
+     "title": "خدمة اللابتوب",
+     "url": "https://ahw.store/ar/pages/laptop-services"
+    },
+    {
+     "title": "خدمة البلايستيشن",
+     "url": "https://ahw.store/ar/pages/console-service"
+    },
+    {
+     "title": "خدمة الإكسسوارات",
+     "url": "https://ahw.store/ar/pages/fix-services"
+    }
+   ],
+   "children": [
+    {
+     "title": "خدمات  AHW",
+     "handle": "ahw-services"
+    },
+    {
+     "title": "Service Bundles",
+     "handle": "collections-service-bundles"
+    }
+   ]
+  }
+ ]
+}
