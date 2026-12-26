@@ -95,6 +95,17 @@ if [ -d "$JNI" ]; then
   done
 fi
 
+say "3b/5 check: كل كلاس في المانيفست موجود في الـdex"
+MISSING=""
+unzip -p "$W/base.apk" classes.dex > "$W/dexcheck.bin"
+for name in $(grep -o 'android:name="\.[A-Za-z0-9_]*"' "$W/AndroidManifest.xml" | sed 's/.*="\.//; s/"//'); do
+  if ! grep -a -q "com/nafez/app/$name;" "$W/dexcheck.bin"; then
+    MISSING="$MISSING $name"
+  fi
+done
+[ -z "$MISSING" ] || die "R8 شال كلاسات المانيفست دي: $MISSING"
+say "manifest classes: ok"
+
 say "4/5 align"
 "$ZALIGN" -f -p 4 "$W/base.apk" "$W/aligned.apk"
 

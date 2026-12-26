@@ -17,3 +17,10 @@
 -keep class com.googlecode.tesseract.android.** { *; }
 -keep class com.googlecode.leptonica.android.** { *; }
 -keepclassmembers class * { native <methods>; }
+
+# كل حاجة الأندرويد بينادي عليها بالاسم من المانيفست لازم تفضل باسمها،
+# وإلا R8 بيغيّر اسمها والتطبيق مايلاقيهاش وقت التشغيل.
+-keep public class * extends android.app.Activity { *; }
+-keep public class * extends android.app.Application { *; }
+-keep public class * extends android.content.BroadcastReceiver { *; }
+-keep public class * extends android.content.ContentProvider { *; }
