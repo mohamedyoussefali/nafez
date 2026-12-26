@@ -123,6 +123,7 @@ final class Pharmacy {
 
     static void showHome(final MainActivity a) {
         a.screen = MainActivity.SCR_PHARMACY;
+        try { Support.setVisible(false); } catch (Throwable ignored) { }
         a.root.removeAllViews();
         ScrollView sc = new ScrollView(a);
         sc.setBackgroundColor(a.BG);
