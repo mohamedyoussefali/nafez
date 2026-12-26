@@ -53,7 +53,6 @@ if [ -z "$PW" ]; then printf 'keystore password: '; read -rs PW; printf '\n'; fi
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/cls" "$W/dex" "$W/gen"
 cp src/com/nafez/app/*.java "$W/"
-cp shared/NafezIndex.java "$W/"
 cp AndroidManifest.xml "$W/AndroidManifest.xml"
 sed -i.bak "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$CODE\"/; s/android:versionName=\"[^\"]*\"/android:versionName=\"$VER\"/" "$W/AndroidManifest.xml"
 rm -f "$W/AndroidManifest.xml.bak"
