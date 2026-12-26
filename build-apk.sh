@@ -106,6 +106,15 @@ done
 [ -z "$MISSING" ] || die "R8 شال كلاسات المانيفست دي: $MISSING"
 say "manifest classes: ok"
 
+say "3c/5 check: الأصول والمكتبات اللي الصيدلية والكاميرا محتاجينها"
+unzip -l "$W/base.apk" > "$W/list.txt"
+for need in assets/drugs.csv.gz assets/tessdata/ara.traineddata assets/tessdata/eng.traineddata \
+            lib/arm64-v8a/libtesseract.so lib/armeabi-v7a/libtesseract.so; do
+  grep -q " $need\$" "$W/list.txt" || die "ناقص في الـAPK: $need"
+done
+grep -q 'android.permission.CAMERA' "$W/AndroidManifest.xml" || die "إذن الكاميرا مش في المانيفست"
+say "assets/libs: ok"
+
 say "4/5 align"
 "$ZALIGN" -f -p 4 "$W/base.apk" "$W/aligned.apk"
 
