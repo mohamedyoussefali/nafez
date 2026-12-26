@@ -273,7 +273,7 @@ final class Pharmacy {
                     public void run() {
                         final List<DrugIndex.Hit> out = new ArrayList<DrugIndex.Hit>(ix.search(text, 80));
                         // لو البحث بالاسم جاب نتائج قليلة، بندوّر كمان في الاستخدام/الوصف
-                        if (out.size() < 5) {
+                        if (out.isEmpty()) {
                             String[] toks = Arabic.tokens(Arabic.norm(text));
                             String longest = "";
                             for (int i = 0; i < toks.length; i++) if (toks[i].length() > longest.length()) longest = toks[i];

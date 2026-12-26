@@ -241,28 +241,18 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         } else if (r.text.trim().length() < 3 || r.conf < 25) {
                             note = "الصورة مش واضحة — قرّب الكاميرا من الاسم وخد صورة تانية";
                         } else {
-                            String[] lines = r.text.split("\n");
-                            int used = 0;
-                            for (int i = 0; i < lines.length && used < 12; i++) {
-                                String line = lines[i].trim();
-                                if (line.length() < 4) continue;
-                                if (mostlyDigits(line)) continue;
-                                used++;
-                                java.util.List<DrugIndex.Hit> hits = ix.searchLineList(line, 1.6f, 3);
-                                if (hits.isEmpty()) {
-                                    // السطر طويل ومخلوط: جرّب كل كلمة لوحدها
-                                    String[] words = line.split("\\s+");
-                                    for (int k = 0; k < words.length && hits.isEmpty(); k++) {
-                                        if (words[k].length() < 4) continue;
-                                        hits = ix.searchLineList(words[k], 2.2f, 3);
-                                    }
-                                }
-                                for (int k = 0; k < hits.size(); k++) {
-                                    DrugDb.Drug d = Pharmacy.db(CameraActivity.this).byId(hits.get(k).id);
-                                    if (d != null && !has(found, d.id)) found.add(d);
-                                    if (found.size() >= 12) break;
-                                }
-                                if (found.size() >= 8) break;
+                            matchLines(ix, r.text, found);
+                            // محاولة تانية: علب كتير مكتوبة أبيض على لون غامق
+                            if (found.isEmpty()) {
+                                Ocr.Result inv = ocr.read(invert(bmp));
+                                ocrText = (ocrText + "\n" + inv.text).trim();
+                                matchLines(ix, inv.text, found);
+                            }
+                            // محاولة تالتة: نص الصورة مكبّر (لو الاسم صغير أو بعيد)
+                            if (found.isEmpty()) {
+                                Ocr.Result crop = ocr.read(centerCrop(bmp));
+                                ocrText = (ocrText + "\n" + crop.text).trim();
+                                matchLines(ix, crop.text, found);
                             }
                             if (found.isEmpty()) note = "مفيش دوا بالاسم ده في القاعدة";
                         }
@@ -273,6 +263,56 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 show(found, note, ocrText);
             }
         }).start();
+    }
+
+    /** مطابقة سطور نص الـOCR مع الفهرس، وإضافة الأدوية اللي اتلاقت. */
+    private void matchLines(DrugIndex ix, String text, List<DrugDb.Drug> found) {
+        String[] lines = text == null ? new String[0] : text.split("\n");
+        int used = 0;
+        for (int i = 0; i < lines.length && used < 12; i++) {
+            String line = lines[i].trim();
+            if (line.length() < 4) continue;
+            if (mostlyDigits(line)) continue;
+            used++;
+            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(line, 1.6f, 3);
+            if (hits.isEmpty()) {
+                String[] words = line.split("\\s+");
+                for (int k = 0; k < words.length && hits.isEmpty(); k++) {
+                    if (words[k].length() < 4) continue;
+                    hits = ix.searchLineList(words[k], 2.2f, 3);
+                }
+            }
+            for (int k = 0; k < hits.size(); k++) {
+                DrugDb.Drug d = Pharmacy.db(this).byId(hits.get(k).id);
+                if (d != null && !has(found, d.id)) found.add(d);
+                if (found.size() >= 12) break;
+            }
+            if (found.size() >= 8) break;
+        }
+    }
+
+    /** نسخة معكوسة (نص أبيض على خلفية غامقة). */
+    private static Bitmap invert(Bitmap src) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] px = new int[w * h];
+        src.getPixels(px, 0, w, 0, 0, w, h);
+        for (int i = 0; i < px.length; i++) {
+            int v = px[i];
+            int r = 255 - ((v >> 16) & 0xFF), g = 255 - ((v >> 8) & 0xFF), b = 255 - (v & 0xFF);
+            px[i] = 0xFF000000 | (r << 16) | (g << 8) | b;
+        }
+        return Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888);
+    }
+
+    /** وسط الصورة مكبّر 1.5 مرة. */
+    private static Bitmap centerCrop(Bitmap src) {
+        int w = src.getWidth(), h = src.getHeight();
+        int cw = (int) (w * 0.66f), ch = (int) (h * 0.66f);
+        int x = (w - cw) / 2, y = (h - ch) / 2;
+        Bitmap crop = Bitmap.createBitmap(src, x, y, cw, ch);
+        Bitmap out = Bitmap.createScaledBitmap(crop, (int) (cw * 1.5f), (int) (ch * 1.5f), true);
+        if (crop != out) crop.recycle();
+        return out;
     }
 
     /** سطر أرقام وأسعار مش اسم دوا */
