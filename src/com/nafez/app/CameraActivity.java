@@ -203,6 +203,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         new Thread(new Runnable() {
             public void run() {
                 final ArrayList<DrugDb.Drug> found = new ArrayList<DrugDb.Drug>();
+                final java.util.HashMap<Integer, String> why = new java.util.HashMap<Integer, String>();
                 String note = "";
                 String ocrText = "";
                 try {
@@ -222,7 +223,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         if (found.isEmpty()) note = "الباركود " + code + " مش موجود في القاعدة";
                     }
                     if (barcodeOnly && !found.isEmpty()) {
-                        show(found, note, "");
+                        show(found, note, "", why);
                         return;
                     }
                     if (found.isEmpty()) {
@@ -230,7 +231,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         Ocr ocr = new Ocr();
                         if (!ocr.init(CameraActivity.this)) {
                             note = "محرك القراءة مش جاهز: " + ocr.error();
-                            show(found, note, "");
+                            show(found, note, "", why);
                             return;
                         }
                         Ocr.Result r = ocr.read(bmp);
@@ -241,18 +242,18 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         } else if (r.text.trim().length() < 3 || r.conf < 25) {
                             note = "الصورة مش واضحة — قرّب الكاميرا من الاسم وخد صورة تانية";
                         } else {
-                            matchLines(ix, r.text, found);
+                            matchLines(ix, r.text, found, why);
                             // محاولة تانية: علب كتير مكتوبة أبيض على لون غامق
                             if (found.isEmpty()) {
                                 Ocr.Result inv = ocr.read(invert(bmp));
                                 ocrText = (ocrText + "\n" + inv.text).trim();
-                                matchLines(ix, inv.text, found);
+                                matchLines(ix, inv.text, found, why);
                             }
                             // محاولة تالتة: نص الصورة مكبّر (لو الاسم صغير أو بعيد)
                             if (found.isEmpty()) {
                                 Ocr.Result crop = ocr.read(centerCrop(bmp));
                                 ocrText = (ocrText + "\n" + crop.text).trim();
-                                matchLines(ix, crop.text, found);
+                                matchLines(ix, crop.text, found, why);
                             }
                             if (found.isEmpty()) note = "مفيش دوا بالاسم ده في القاعدة";
                         }
@@ -260,13 +261,13 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 } catch (Throwable e) {
                     note = "حصلت مشكلة: " + e.getClass().getSimpleName();
                 }
-                show(found, note, ocrText);
+                show(found, note, ocrText, why);
             }
         }).start();
     }
 
     /** مطابقة سطور نص الـOCR مع الفهرس، وإضافة الأدوية اللي اتلاقت. */
-    private void matchLines(DrugIndex ix, String text, List<DrugDb.Drug> found) {
+    private void matchLines(DrugIndex ix, String text, List<DrugDb.Drug> found, java.util.Map<Integer, String> why) {
         String[] lines = text == null ? new String[0] : text.split("\n");
         int used = 0;
         for (int i = 0; i < lines.length && used < 12; i++) {
@@ -284,7 +285,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
             }
             for (int k = 0; k < hits.size(); k++) {
                 DrugDb.Drug d = Pharmacy.db(this).byId(hits.get(k).id);
-                if (d != null && !has(found, d.id)) found.add(d);
+                if (d != null && !has(found, d.id)) { found.add(d); why.put(d.id, line); }
                 if (found.size() >= 12) break;
             }
             if (found.size() >= 8) break;
@@ -342,7 +343,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         return out;
     }
 
-    private void show(final List<DrugDb.Drug> found, final String note, final String ocrText) {
+    private void show(final List<DrugDb.Drug> found, final String note, final String ocrText, final java.util.Map<Integer, String> why) {
         runOnUiThread(new Runnable() {
             public void run() {
                 shooting = false;
@@ -377,6 +378,14 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                     price.setTextColor(0xFFFFC857);
                     price.setTextSize(16);
                     row.addView(price);
+                    String src = why == null ? null : why.get(d.id);
+                    if (src != null && src.length() > 0) {
+                        TextView w = new TextView(CameraActivity.this);
+                        w.setText("اتقرا: " + (src.length() > 40 ? src.substring(0, 40) + "…" : src));
+                        w.setTextColor(0xFF9AA0B0);
+                        w.setTextSize(11);
+                        row.addView(w);
+                    }
                     row.setOnClickListener(new View.OnClickListener() {
                         public void onClick(View v) {
                             Intent i = new Intent(CameraActivity.this, MainActivity.class);

@@ -41,6 +41,7 @@ final class Pharmacy {
     private static String err = "";
     private static long readyAt = 0;
     private static boolean started = false;
+    private static java.lang.ref.WeakReference<TextView> statusRef = new java.lang.ref.WeakReference<TextView>(null);
 
     private Pharmacy() {}
 
@@ -66,8 +67,18 @@ final class Pharmacy {
             new Thread(new Runnable() {
                 public void run() {
                     final DrugDb.Result r = d.importBundled(a, new DrugDb.Progress() {
-                        public void progress(int done, int t, String phase) {
+                        public void progress(final int done, int t, String phase) {
                             built = done;
+                            final TextView sv = statusRef.get();
+                            if (sv != null) {
+                                a.runOnUiThread(new Runnable() {
+                                    public void run() {
+                                        if (a.screen == MainActivity.SCR_PHARMACY) {
+                                            sv.setText("بنجهّز قاعدة الأدوية أول مرة: " + done + " دوا…");
+                                        }
+                                    }
+                                });
+                            }
                         }
                     });
                     if (!r.ok()) {
@@ -138,6 +149,7 @@ final class Pharmacy {
         TextView st = a.tv(statusLine(a), a.T_SMALL, a.MUT);
         st.setPadding(0, a.dp(a.D8), 0, a.dp(a.D12));
         col.addView(st);
+        statusRef = new java.lang.ref.WeakReference<TextView>(st);
 
         if (state == ST_BUILDING) {
             ProgressBar pb = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
@@ -160,12 +172,55 @@ final class Pharmacy {
             public void onClick(View v) { DrugUpdater.start(a, false); }
         }));
 
+        View recents = recentsBlock(a);
+        if (recents != null) col.addView(recents);
+
         TextView foot = a.tv("المصدر: eg-drugs (CC BY 4.0) · الأسعار استرشادية — اتأكد من الصيدلية قبل الشراء.", a.T_TINY, a.MUT);
         foot.setPadding(0, a.dp(a.D18), 0, 0);
         col.addView(foot);
 
         a.root.addView(sc, new android.widget.FrameLayout.LayoutParams(-1, -1));
         start(a);
+    }
+
+    /** آخر أدوية اتفتحت — بترجع null لو مفيش. */
+    private static View recentsBlock(MainActivity a) {
+        DrugIndex ix = index();
+        if (ix == null || a.prefs == null) return null;
+        String saved = a.prefs.getString("drug_recent", "");
+        if (saved.length() == 0) return null;
+        String[] parts = saved.split(",");
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, a.dp(a.D6), 0, a.dp(a.D6));
+        TextView h = a.tv("آخر أدوية شفتها", a.T_SMALL, a.MUT);
+        h.setPadding(0, 0, 0, a.dp(a.D6));
+        box.addView(h);
+        int shown = 0;
+        for (int i = 0; i < parts.length && shown < 6; i++) {
+            int id;
+            try { id = Integer.parseInt(parts[i].trim()); } catch (Throwable e) { continue; }
+            String name = ix.display(id);
+            if (name.length() == 0) continue;
+            LinearLayout row = new LinearLayout(a);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, a.dp(a.D8), 0, a.dp(a.D8));
+            TextView t = a.tv(name, a.T_NAME, a.INK2);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
+            row.addView(t, tlp);
+            String price = ix.priceOf(id);
+            if (price.length() > 0) row.addView(a.tv(price + " ج.م", a.T_SMALL, a.PRICE));
+            final int fid = id;
+            row.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { showDrug(a, fid); }
+            });
+            box.addView(row);
+            shown++;
+        }
+        if (shown == 0) return null;
+        return box;
     }
 
     private static String statusLine(MainActivity a) {
@@ -380,6 +435,7 @@ final class Pharmacy {
             return;
         }
         a.screen = MainActivity.SCR_PHARMACY_DRUG;
+        rememberRecent(a, id);
         a.root.removeAllViews();
         ScrollView sc = new ScrollView(a);
         sc.setBackgroundColor(a.BG);
