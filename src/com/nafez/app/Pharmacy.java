@@ -1,0 +1,486 @@
+package com.nafez.app;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ProgressBar;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * قسم الصيدلية: الحالة، البحث الأوفلاين، شاشة الدواء، والمشاركة.
+ * كل حاجة بتشتغل من غير نت بعد أول تثبيت (قاعدة الأدوية جوه التطبيق).
+ */
+final class Pharmacy {
+
+    static final int ST_EMPTY = 0, ST_BUILDING = 1, ST_READY = 2, ST_FAILED = 3;
+
+    private static DrugDb db;
+    private static DrugIndex idx;
+    private static int state = ST_EMPTY;
+    private static int built = 0, total = 0;
+    private static String err = "";
+    private static long readyAt = 0;
+    private static boolean started = false;
+
+    private Pharmacy() {}
+
+    static synchronized DrugIndex index() { return idx; }
+    static synchronized int state() { return state; }
+    static synchronized int built() { return built; }
+    static synchronized String err() { return err; }
+
+    static synchronized DrugDb db(Context c) {
+        if (db == null) db = new DrugDb(c);
+        return db;
+    }
+
+    /** يبدأ بناء القاعدة/الفهرس في الخلفية مرة واحدة. */
+    static void start(final MainActivity a) {
+        synchronized (Pharmacy.class) {
+            if (started && state != ST_EMPTY) return;
+            started = true;
+        }
+        final DrugDb d = db(a);
+        if (!d.ready()) {
+            state = ST_BUILDING;
+            new Thread(new Runnable() {
+                public void run() {
+                    final DrugDb.Result r = d.importBundled(a, new DrugDb.Progress() {
+                        public void progress(int done, int t, String phase) {
+                            built = done;
+                        }
+                    });
+                    if (!r.ok()) {
+                        state = ST_FAILED;
+                        err = r.error == null ? "" : r.error;
+                        a.runOnUiThread(new Runnable() { public void run() { if (a.screen == MainActivity.SCR_PHARMACY) showHome(a); } });
+                        return;
+                    }
+                    buildIndex(a, d);
+                }
+            }).start();
+            return;
+        }
+        buildIndex(a, d);
+    }
+
+    private static void buildIndex(final MainActivity a, final DrugDb d) {
+        state = ST_BUILDING;
+        new Thread(new Runnable() {
+            public void run() {
+                DrugIndex ix = new DrugIndex();
+                d.fillIndex(ix, new DrugDb.Progress() {
+                    public void progress(int done, int t, String phase) { built = done; }
+                });
+                synchronized (Pharmacy.class) {
+                    idx = ix;
+                    built = ix.size();
+                    total = ix.size();
+                    state = ix.size() > 100 ? ST_READY : ST_FAILED;
+                    if (state == ST_FAILED) err = "الفهرس فاضي";
+                    readyAt = System.currentTimeMillis();
+                }
+                a.runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (a.screen == MainActivity.SCR_PHARMACY) showHome(a);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** بعد تحديث البيانات: الفهرس بيتبني من جديد. */
+    static synchronized void reload(MainActivity a) {
+        started = false;
+        state = ST_EMPTY;
+        idx = null;
+        built = 0;
+        total = 0;
+        start(a);
+    }
+
+    // ===================== الشاشة الرئيسية =====================
+
+    static void showHome(final MainActivity a) {
+        a.screen = MainActivity.SCR_PHARMACY;
+        a.root.removeAllViews();
+        ScrollView sc = new ScrollView(a);
+        sc.setBackgroundColor(a.BG);
+        LinearLayout col = new LinearLayout(a);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        col.setPadding(a.dp(a.D18), a.dp(a.D22), a.dp(a.D18), a.dp(a.D24));
+        sc.addView(col);
+
+        TextView h = a.tv("الصيدلية", 24, a.INK2);
+        col.addView(h);
+        TextView st = a.tv(statusLine(a), a.T_SMALL, a.MUT);
+        st.setPadding(0, a.dp(a.D8), 0, a.dp(a.D12));
+        col.addView(st);
+
+        if (state == ST_BUILDING) {
+            ProgressBar pb = new ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal);
+            pb.setMax(100);
+            pb.setIndeterminate(total <= 0);
+            pb.setProgress(built);
+            col.addView(pb, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, a.dp(a.D6)));
+        }
+
+        col.addView(card(a, "بحث بالاسم", "اكتب أول حروف اسم الدوا، أو المادة الفعالة، أو الشركة — شغال من غير نت", new View.OnClickListener() {
+            public void onClick(View v) { showSearch(a); }
+        }));
+        col.addView(card(a, "بحث بالكاميرا", "صوّر علبة الدوا (أو كذا علبة في صورة واحدة) وهي بتقرا الاسم وتجيب السعر", new View.OnClickListener() {
+            public void onClick(View v) { DrugCamera.open(a, false); }
+        }));
+        col.addView(card(a, "مسح الباركود", "لو الباركود على العلبة، امسحه ونجيب الدوا على طول", new View.OnClickListener() {
+            public void onClick(View v) { DrugCamera.open(a, true); }
+        }));
+        col.addView(card(a, "تحديث بيانات الأدوية", "بينزّل أحدث نسخة من قاعدة الأدوية، والقديمة بتفضل شغالة لحد ما الجديدة تخلص", new View.OnClickListener() {
+            public void onClick(View v) { DrugUpdater.start(a, false); }
+        }));
+
+        TextView foot = a.tv("المصدر: eg-drugs (CC BY 4.0) · الأسعار استرشادية — اتأكد من الصيدلية قبل الشراء.", a.T_TINY, a.MUT);
+        foot.setPadding(0, a.dp(a.D18), 0, 0);
+        col.addView(foot);
+
+        a.root.addView(sc, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        start(a);
+    }
+
+    private static String statusLine(MainActivity a) {
+        if (state == ST_BUILDING) {
+            if (total <= 0 && built <= 0) return "بنجهّز قاعدة الأدوية أول مرة…";
+            return "الفهرس لسه بيتجهز: " + built + " من " + Math.max(total, built) + " دوا";
+        }
+        if (state == ST_FAILED) return "مش قادرين نجهّز قاعدة الأدوية" + (err.length() > 0 ? ": " + err : "") + " — جرّب «تحديث بيانات الأدوية».";
+        DrugDb d = db(a);
+        int n = idx == null ? d.count() : idx.size();
+        String date = d.meta("source_date");
+        if (date.length() == 0) {
+            long t = 0;
+            try { t = Long.parseLong(d.meta("imported_at")); } catch (Throwable ignored) { }
+            if (t > 0) date = new SimpleDateFormat("d MMMM yyyy", new Locale("ar", "EG")).format(new Date(t));
+        }
+        return "البيانات على الموبايل: " + n + " دوا" + (date.length() > 0 ? " · " + date : "") + " · شغالة من غير نت";
+    }
+
+    private static View card(MainActivity a, String title, String sub, View.OnClickListener click) {
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(a.SURF);
+        bg.setCornerRadius(a.dp(a.R_CARD));
+        bg.setStroke(a.dp(1), a.RULE);
+        box.setBackground(bg);
+        box.setPadding(a.dp(a.D18), a.dp(a.D16), a.dp(a.D18), a.dp(a.D16));
+        box.setClickable(true);
+        box.addView(a.tv(title, 18, a.INK2));
+        TextView s = a.tv(sub, a.T_SMALL, a.MUT);
+        s.setPadding(0, a.dp(a.D4), 0, 0);
+        box.addView(s);
+        box.setOnClickListener(click);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = a.dp(a.D12);
+        box.setLayoutParams(lp);
+        return box;
+    }
+
+    // ===================== شاشة البحث =====================
+
+    static void showSearch(final MainActivity a) {
+        a.screen = MainActivity.SCR_PHARMACY_SEARCH;
+        a.root.removeAllViews();
+        LinearLayout col = new LinearLayout(a);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        col.setBackgroundColor(a.BG);
+
+        final EditText q = new EditText(a);
+        q.setHint("اسم الدوا أو المادة الفعالة");
+        q.setTextSize(18);
+        q.setSingleLine(true);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(a.SURF);
+        bg.setCornerRadius(a.dp(a.R_CARD));
+        bg.setStroke(a.dp(1), a.RULE);
+        q.setBackground(bg);
+        q.setPadding(a.dp(16), a.dp(14), a.dp(16), a.dp(14));
+        LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(-1, -2);
+        qlp.setMargins(a.dp(12), a.dp(12), a.dp(12), a.dp(6));
+        col.addView(q, qlp);
+
+        final TextView count = a.tv("", a.T_SMALL, a.MUT);
+        count.setPadding(a.dp(18), a.dp(2), a.dp(18), a.dp(6));
+        col.addView(count);
+
+        final ListView lv = new ListView(a);
+        lv.setDivider(new android.graphics.drawable.ColorDrawable(a.RULE));
+        lv.setDividerHeight(1);
+        lv.setBackgroundColor(a.BG);
+        final ArrayList<DrugIndex.Hit> hits = new ArrayList<DrugIndex.Hit>();
+        final HitAdapter adapter = new HitAdapter(a, hits);
+        lv.setAdapter(adapter);
+        lv.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            public void onItemClick(android.widget.AdapterView<?> p, View v, int pos, long id) {
+                if (pos >= 0 && pos < hits.size()) showDrug(a, hits.get(pos).id);
+            }
+        });
+        col.addView(lv, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        final TextView hint = a.tv("", a.T_SMALL, a.MUT);
+        hint.setGravity(Gravity.CENTER);
+        hint.setPadding(a.dp(24), a.dp(24), a.dp(24), a.dp(24));
+        hint.setVisibility(View.GONE);
+        col.addView(hint);
+
+        a.root.addView(col, new android.widget.FrameLayout.LayoutParams(-1, -1));
+
+        final Runnable run = new Runnable() {
+            public void run() {
+                final String text = q.getText().toString();
+                final DrugIndex ix = index();
+                if (ix == null) {
+                    hits.clear();
+                    adapter.notifyDataSetChanged();
+                    count.setText("");
+                    hint.setVisibility(View.VISIBLE);
+                    hint.setText(state == ST_BUILDING
+                            ? "الفهرس لسه بيتجهز (" + built + " دوا) — استنى ثانية وهتلاقي النتائج"
+                            : "قاعدة الأدوية مش جاهزة — ارجع للصيدلية ودوس «تحديث بيانات الأدوية»");
+                    return;
+                }
+                new Thread(new Runnable() {
+                    public void run() {
+                        final List<DrugIndex.Hit> out = ix.search(text, 80);
+                        a.runOnUiThread(new Runnable() {
+                            public void run() {
+                                hits.clear();
+                                hits.addAll(out);
+                                adapter.notifyDataSetChanged();
+                                if (text.trim().length() == 0) {
+                                    count.setText("اكتب حرفين على الأقل");
+                                    hint.setVisibility(View.GONE);
+                                } else if (out.isEmpty()) {
+                                    count.setText("");
+                                    hint.setVisibility(View.VISIBLE);
+                                    hint.setText(ix.size() < 1000
+                                            ? "الفهرس ناقص (" + ix.size() + " دوا) — حدّث بيانات الأدوية"
+                                            : "مفيش دوا بالاسم ده في القاعدة");
+                                } else {
+                                    hint.setVisibility(View.GONE);
+                                    count.setText(out.size() >= 80 ? "لاقينا " + out.size() + " دوا أو أكتر — بنعرض أول " + out.size() : "لاقينا " + out.size() + " دوا");
+                                }
+                            }
+                        });
+                    }
+                }).start();
+            }
+        };
+
+        q.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int st, int c, int af) { }
+            public void onTextChanged(CharSequence s, int st, int b, int c) { }
+            public void afterTextChanged(Editable s) {
+                a.handler.removeCallbacks(run);
+                a.handler.postDelayed(run, 160);
+            }
+        });
+        q.requestFocus();
+        run.run();
+    }
+
+    private static final class HitAdapter extends BaseAdapter {
+        private final MainActivity a;
+        private final ArrayList<DrugIndex.Hit> hits;
+        HitAdapter(MainActivity a, ArrayList<DrugIndex.Hit> h) { this.a = a; this.hits = h; }
+        public int getCount() { return hits.size(); }
+        public Object getItem(int i) { return hits.get(i); }
+        public long getItemId(int i) { return hits.get(i).id; }
+        public View getView(int i, View convert, ViewGroup parent) {
+            LinearLayout row = new LinearLayout(a);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            row.setPadding(a.dp(16), a.dp(12), a.dp(16), a.dp(12));
+            DrugIndex.Hit h = hits.get(i);
+            TextView name = a.tv(index() == null ? "" : index().display(h.id), a.T_NAME + 2, a.INK2);
+            name.setMaxLines(2);
+            row.addView(name);
+            DrugDb.Drug d = db(a).byId(h.id);
+            if (d != null) {
+                String sub = (d.active.length() > 0 ? d.active : d.company);
+                if (sub.length() > 0) {
+                    TextView s = a.tv(sub, a.T_TINY, a.MUT);
+                    s.setMaxLines(1);
+                    row.addView(s);
+                }
+                if (d.price.length() > 0) {
+                    TextView p = a.tv(d.price + " ج.م", a.T_PRICE - 3, a.PRICE);
+                    p.setPadding(0, a.dp(4), 0, 0);
+                    row.addView(p);
+                }
+            }
+            return row;
+        }
+    }
+
+    // ===================== شاشة الدواء =====================
+
+    static void showDrug(final MainActivity a, int id) {
+        DrugDb.Drug d = db(a).byId(id);
+        if (d == null) {
+            Toast.makeText(a, "الدواء مش موجود في القاعدة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        a.screen = MainActivity.SCR_PHARMACY_DRUG;
+        a.root.removeAllViews();
+        ScrollView sc = new ScrollView(a);
+        sc.setBackgroundColor(a.BG);
+        LinearLayout col = new LinearLayout(a);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        col.setPadding(a.dp(18), a.dp(20), a.dp(18), a.dp(28));
+        sc.addView(col);
+
+        TextView title = a.tv(d.title(), 22, a.INK2);
+        title.setTypeface(null, Typeface.BOLD);
+        col.addView(title);
+        if (d.arabic.length() > 0 && d.name.length() > 0) {
+            TextView en = a.tv(d.name, a.T_SUB, a.MUT);
+            en.setPadding(0, a.dp(4), 0, 0);
+            col.addView(en);
+        }
+
+        LinearLayout priceRow = new LinearLayout(a);
+        priceRow.setOrientation(LinearLayout.HORIZONTAL);
+        priceRow.setGravity(Gravity.CENTER_VERTICAL);
+        priceRow.setPadding(0, a.dp(14), 0, a.dp(14));
+        if (d.price.length() > 0) priceRow.addView(a.tv(d.price + " ج.م", 26, a.PRICE));
+        if (d.oldprice.length() > 0 && !d.oldprice.equals(d.price)) {
+            TextView old = a.tv(d.oldprice + " ج.م", a.T_SUB, a.MUT);
+            old.setPaintFlags(old.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+            lp.setMarginStart(a.dp(12));
+            priceRow.addView(old, lp);
+        }
+        col.addView(priceRow);
+
+        col.addView(divider(a));
+        col.addView(row(a, "المادة الفعالة", d.active));
+        col.addView(row(a, "الشركة", d.company));
+        col.addView(row(a, "العبوة", d.units));
+        col.addView(row(a, "الباركود", d.barcode));
+        col.addView(row(a, "الاستخدام", d.uses.length() > 0 ? d.uses : d.description));
+
+        Button share = new Button(a);
+        share.setText("شارك");
+        share.setAllCaps(false);
+        share.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { shareDrug(a, d); }
+        });
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
+        blp.topMargin = a.dp(24);
+        col.addView(share, blp);
+
+        TextView note = a.tv("السعر استرشادي — اتأكد من الصيدلية قبل الشراء.", a.T_TINY, a.MUT);
+        note.setPadding(0, a.dp(14), 0, 0);
+        col.addView(note);
+
+        a.root.addView(sc, new android.widget.FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private static View divider(MainActivity a) {
+        View v = new View(a);
+        v.setBackgroundColor(a.RULE);
+        v.setLayoutParams(new LinearLayout.LayoutParams(-1, a.dp(1)));
+        return v;
+    }
+
+    private static View row(MainActivity a, String label, String value) {
+        if (value == null || value.trim().length() == 0) {
+            View v = new View(a);
+            v.setVisibility(View.GONE);
+            return v;
+        }
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, a.dp(10), 0, a.dp(10));
+        box.addView(a.tv(label, a.T_TINY, a.MUT));
+        TextView val = a.tv(value, a.T_NAME, a.INK2);
+        val.setPadding(0, a.dp(2), 0, 0);
+        box.addView(val);
+        return box;
+    }
+
+    static void shareDrug(MainActivity a, DrugDb.Drug d) {
+        StringBuilder sb = new StringBuilder();
+        if (d.arabic.length() > 0) sb.append(d.arabic);
+        if (d.name.length() > 0) sb.append(sb.length() > 0 ? "\n" : "").append(d.name);
+        if (d.active.length() > 0) sb.append("\nالمادة الفعالة: ").append(d.active);
+        if (d.company.length() > 0) sb.append("\nالشركة: ").append(d.company);
+        if (d.units.length() > 0) sb.append("\nالعبوة: ").append(d.units);
+        if (d.barcode.length() > 0) sb.append("\nالباركود: ").append(d.barcode);
+        if (d.price.length() > 0) sb.append("\nالسعر: ").append(d.price).append(" ج.م (استرشادي)");
+        sb.append("\n\nمن تطبيق نفذ · المصدر: eg-drugs");
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, sb.toString());
+        try {
+            a.startActivity(Intent.createChooser(i, "شارك الدواء"));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** مشاركة نتيجة مسح/كاميرا: أكتر من دواء في رسالة واحدة. */
+    static void shareList(MainActivity a, List<DrugDb.Drug> list) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < list.size(); i++) {
+            DrugDb.Drug d = list.get(i);
+            sb.append("• ").append(d.title());
+            if (d.price.length() > 0) sb.append(" — ").append(d.price).append(" ج.م");
+            sb.append("\n");
+        }
+        sb.append("\nمن تطبيق نفذ · المصدر: eg-drugs");
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, sb.toString());
+        try {
+            a.startActivity(Intent.createChooser(i, "شارك النتائج"));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void rememberRecent(Context c, int id) {
+        try {
+            SharedPreferences p = c.getSharedPreferences("nafez", Context.MODE_PRIVATE);
+            String old = p.getString("drug_recent", "");
+            StringBuilder sb = new StringBuilder("" + id);
+            String[] parts = old.split(",");
+            for (int i = 0; i < parts.length && sb.length() < 120; i++) {
+                if (parts[i].length() == 0 || parts[i].equals("" + id)) continue;
+                sb.append(',').append(parts[i]);
+            }
+            p.edit().putString("drug_recent", sb.toString()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+}

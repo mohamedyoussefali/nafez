@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
     private static final boolean FORCE_STARTUP_FAILURE = false;
 
     private static final int SPLASH = 0, HOME = 1, LIST = 2, DETAIL = 3, WEB = 4, SUBS = 5, CHANGES = 6, CATS = 7, SEARCH = 8, SOURCES = 9, BROWSER = 10;
+    static final int SCR_PHARMACY = 12, SCR_PHARMACY_SEARCH = 13, SCR_PHARMACY_DRUG = 14;
 
     // how far back the "what changed" log goes, and how big it may get
     private static final int CHANGE_DAYS = 21;      // nothing older than this is kept or shown
@@ -85,35 +86,35 @@ public class MainActivity extends Activity {
     private static final int ACCENT = 0xFF5B49F2;
     // ===================== THEME: the whole look lives here =====================
     // colours
-    private int BG       = 0xFFF7F7F7; // page background (store --color-background alt)
-    private int SURF     = 0xFFFFFFFF; // cards, bars (store --color-background)
-    private int INK2     = 0xFF111111; // headings, product names (store --color-heading)
-    private int MUT      = 0xFF444444; // secondary text (store --color-text variant)
-    private int ACC      = 0xFFD0473E; // store --color-primary: header, accents, active tab
-    private int PRICE    = 0xFF111111; // price (store --color-heading)
-    private int SALE     = 0xFFD0473E; // store --badges-bg / --sale-bg-cl: real discount badge
-    private int STOCK    = 0xFF148524; // store --badges-bg green: in stock
-    private int BUTTON   = 0xFF111111; // store --btn-primary-bg-color
-    private int BAD      = 0xFFE63946; // unavailable (store css red)
-    private int RULE     = 0xFFEBEBEB; // hairline (store --color-border)
-    private int HERO_BG  = 0xFFD0473E; // header block, the store primary
-    private int HERO_TX  = 0xFFFFFFFF;
-    private int HERO_SUB = 0xFFF7F7F7;
-    private int IMG_BG   = 0xFFFFFFFF; // image plate
+    int BG       = 0xFFF7F7F7; // page background (store --color-background alt)
+    int SURF     = 0xFFFFFFFF; // cards, bars (store --color-background)
+    int INK2     = 0xFF111111; // headings, product names (store --color-heading)
+    int MUT      = 0xFF444444; // secondary text (store --color-text variant)
+    int ACC      = 0xFFD0473E; // store --color-primary: header, accents, active tab
+    int PRICE    = 0xFF111111; // price (store --color-heading)
+    int SALE     = 0xFFD0473E; // store --badges-bg / --sale-bg-cl: real discount badge
+    int STOCK    = 0xFF148524; // store --badges-bg green: in stock
+    int BUTTON   = 0xFF111111; // store --btn-primary-bg-color
+    int BAD      = 0xFFE63946; // unavailable (store css red)
+    int RULE     = 0xFFEBEBEB; // hairline (store --color-border)
+    int HERO_BG  = 0xFFD0473E; // header block, the store primary
+    int HERO_TX  = 0xFFFFFFFF;
+    int HERO_SUB = 0xFFF7F7F7;
+    int IMG_BG   = 0xFFFFFFFF; // image plate
     private int PILL_OK  = 0xFFF7F7F7;
     private int PILL_NO  = 0xFFF7F7F7;
     // spacing scale, dp
-    private int S1 = 4, S2 = 6, S3 = 8, S4 = 12, S5 = 16, S6 = 22, S7 = 28;
+    int S1 = 4, S2 = 6, S3 = 8, S4 = 12, S5 = 16, S6 = 22, S7 = 28;
     // every dp value the screens use, so a redesign moves one number, not thirty
-    private int D1 = 1, D2 = 2, D3 = 3, D4 = 4, D5 = 5, D6 = 6, D7 = 7, D8 = 8, D9 = 9, D10 = 10,
+    int D1 = 1, D2 = 2, D3 = 3, D4 = 4, D5 = 5, D6 = 6, D7 = 7, D8 = 8, D9 = 9, D10 = 10,
             D11 = 11, D12 = 12, D13 = 13, D14 = 14, D15 = 15, D16 = 16, D18 = 18, D20 = 20,
             D22 = 22, D24 = 24, D26 = 26, D28 = 28, D34 = 34, D42 = 42, D46 = 46, D48 = 48,
             D64 = 64, D72 = 72, D92 = 92, D168 = 168, D250 = 250;
     // type scale, sp
-    private int T_HERO = 40, T_H2 = 19, T_TITLE = 17, T_NAME = 15, T_PRICE = 19,
+    int T_HERO = 40, T_H2 = 19, T_TITLE = 17, T_NAME = 15, T_PRICE = 19,
             T_DETAIL_PRICE = 26, T_SUB = 13, T_SMALL = 12, T_META = 11, T_TINY = 11;
     // corner radii, dp
-    private int R_CARD = 20, R_BADGE = 14, R_PILL = 9;
+    int R_CARD = 20, R_BADGE = 14, R_PILL = 9;
     private static final int CARD = 0xFFF5F6FB;
     private static final int LINE = 0xFFE3E6F0;
 
@@ -154,9 +155,9 @@ public class MainActivity extends Activity {
     private JSONArray sources = new JSONArray();
     private String browserName = "";
 
-    private SharedPreferences prefs;
-    private FrameLayout root;
-    private int screen = SPLASH;
+    SharedPreferences prefs;
+    FrameLayout root;
+    int screen = SPLASH;
 
     private String appName = "نفذ";
     private String tagline = "";
@@ -193,7 +194,7 @@ public class MainActivity extends Activity {
     };
     private final ExecutorService pool = Executors.newFixedThreadPool(3);
 
-    private int dp(float v) {
+    int dp(float v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
     }
 
@@ -531,6 +532,7 @@ public class MainActivity extends Activity {
     private TextView gateStatus;
     private Button gateBtn, gateRetry;
     private final Handler gateH = new Handler(Looper.getMainLooper());
+    final Handler handler = new Handler(Looper.getMainLooper());
 
     private int installedCode() {
         try {
@@ -2373,7 +2375,7 @@ public class MainActivity extends Activity {
 
     // ===================== design directions (temporary: three candidates) =====================
 
-    private TextView tv(String s, int size, int color) {
+    TextView tv(String s, int size, int color) {
         TextView t = new TextView(this);
         t.setText(s);
         t.setTextSize(size);
@@ -3086,7 +3088,7 @@ public class MainActivity extends Activity {
         row.addView(t, tlp);
         row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             closeDrawer();
-            if (idx == 0) showHome(); else if (idx == 1) showSources(); else if (idx == 2) showCategories(); else showChanges();
+            if (idx == 0) showHome(); else if (idx == 1) showSources(); else if (idx == 2) showCategories(); else if (idx == 4) Pharmacy.showHome(MainActivity.this); else showChanges();
         }});
         wrap.addView(row);
         View hair = new View(this);
@@ -3114,14 +3116,14 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        String[] labels = {"الرئيسية", "المتاجر", "الفئات", "ما الجديد"};
+        String[] labels = {"الرئيسية", "المتاجر", "الفئات", "الصيدلية", "ما الجديد"};
         for (int i = 0; i < labels.length; i++) {
             final int idx = i;
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
             item.setPadding(0, dp(D9), 0, dp(D9));
-            int kind = (i == 0) ? 0 : (i == 1) ? 3 : (i == 2) ? 1 : 2;
+            int kind = (i == 0) ? 0 : (i == 1) ? 3 : (i == 2) ? 1 : (i == 4) ? 2 : 4;
             item.addView(new TabIcon(kind, i == active ? ACC : MUT), new LinearLayout.LayoutParams(dp(D22), dp(D22)));
             TextView t = tv(labels[i], T_SMALL, i == active ? ACC : MUT);
             t.setPadding(0, dp(D4), 0, 0);
@@ -3131,6 +3133,7 @@ public class MainActivity extends Activity {
                     if (idx == 0) showHome();
                     else if (idx == 1) showSources();
                     else if (idx == 2) showCategories();
+                    else if (idx == 3) Pharmacy.showHome(MainActivity.this);
                     else showChanges();
                 }
             });
