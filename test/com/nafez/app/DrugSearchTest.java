@@ -25,6 +25,7 @@ public final class DrugSearchTest {
     }
 
     public static void main(String[] a) throws Exception {
+        if (a.length > 0 && "--lines".equals(a[0])) { lines(a); return; }
         String csv = a.length > 0 ? a[0] : "/downloads/nafez-drugs-2026-12-21.csv";
         int cases = a.length > 1 ? Integer.parseInt(a[1]) : 50;
         long seed = a.length > 2 ? Long.parseLong(a[2]) : 7L;
@@ -61,6 +62,24 @@ public final class DrugSearchTest {
         System.out.println("\n=== RESULT ===");
         System.out.println("typed (1-2 أخطاء): cases=" + typed[0] + " inTop60=" + typed[1] + " rank1=" + typed[2] + " top3=" + typed[3] + " brandInTop5=" + typed[5] + " avg=" + typed[4] + "ms");
         System.out.println("ocr line (أخطاء + كلمات تغليف): cases=" + line[0] + " matched=" + line[1] + " rank1=" + line[2] + " brandInTop5=" + line[5] + " avg=" + line[4] + "ms");
+    }
+
+    /** وضع السطور: كل سطر من stdin -> أول 3 مرشحين (نفس بوابة الكاميرا) */
+    static void lines(String[] a) throws Exception {
+        String csv = a.length > 1 ? a[1] : "/downloads/nafez-drugs-2026-12-21.csv";
+        List<Row> rows = load(csv);
+        DrugIndex idx = new DrugIndex();
+        for (Row r : rows) idx.add(r.id, r.name, r.arabic, r.active, r.company, r.price);
+        java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(System.in, "UTF-8"));
+        java.io.PrintStream out = new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8");
+        String line;
+        while ((line = in.readLine()) != null) {
+            java.util.List<DrugIndex.Hit> hits = idx.searchLineList(line, 1.6f, 3);
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < hits.size(); i++) { if (i > 0) sb.append(','); sb.append(hits.get(i).id); }
+            out.println(sb.toString());
+        }
+        out.flush();
     }
 
     /** [cases, inTop60/أو اتطابق, rank1, top3, avgMs] */

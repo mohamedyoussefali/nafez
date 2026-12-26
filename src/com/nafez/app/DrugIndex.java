@@ -20,6 +20,16 @@ final class DrugIndex {
     static final float W_NAME = 1.0f, W_ING = 0.72f, W_CO = 0.55f;
     static final float MIN_SCORE = 0.34f;
 
+    /**
+     * كلمات التغليف والورق اللي بتتطابق مع أدوية كتير بس مش هي اسم الدوا.
+     * في وضع سطر الـOCR بس: لو المطابقة القوية كانت في واحدة من دول، السطر بيتشال.
+     */
+    private static final java.util.HashSet<String> PACK = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "شراب","اقراص","قرص","كبسوله","كبسولات","امبول","امبولات","فيال","اكياس","كيس","بودره",
+            "مرهم","كريم","لوشن","جل","نقط","لبوس","معلق","محلول","سبراي","شامبو","صابون","جنيه",
+            "سعر","جمهور","مصر","جمهوريه","عربيه","اطفال","ادويه","شركه","جم","جرام","مجم","مل","مصنع","مستورد","عبوه",
+            "دوليه","وحده","وحدات","حقن","عضل","وريد","فموي","للفم","بالفم","مضغ","قابل","للاستعمال"));
+
     static final class Hit {
         int id;
         float score;
@@ -212,6 +222,7 @@ final class DrugIndex {
                 double dfEst = Math.max(1.0, (double) df[i] * step);
                 double idf = Math.log(1.0 + n / dfEst) / Math.log(2.0);
                 w[i] = (float) (Math.pow(toks[i].length(), 0.9) * Math.max(0.35, Math.min(4.0, idf)));
+                if (PACK.contains(toks[i])) w[i] *= 0.35f;   // «لوشن» و«اقراص» مش هي اللي بتفرّق الدوا
                 totalW += w[i];
             }
         } else {
@@ -282,6 +293,10 @@ final class DrugIndex {
             float got = 0f, matchedW = 0f, abs = 0f;
             int matched = 0;
             boolean nameHit = false, longestOk = false;
+            float bestNameQ = 0f;
+            int bestNameLen = 0;
+            String bestNameTok = null;
+            boolean onlyNumbers = true;
             for (int i = 0; i < m; i++) {
                 float qBest = Math.max(qn[i] * W_NAME, Math.max(qi[i] * W_ING, qc[i] * W_CO));
                 if (qBest > 0.05f) {
@@ -291,13 +306,21 @@ final class DrugIndex {
                     matched++;
                     if (qn[i] >= 0.5f) nameHit = true;
                     if (i == longest) longestOk = true;
+                    if (!PACK.contains(toks[i]) && toks[i].length() >= 4 && qn[i] > bestNameQ) {
+                        bestNameQ = qn[i]; bestNameLen = toks[i].length(); bestNameTok = toks[i];
+                    }
+                    if (!isDigits(toks[i])) onlyNumbers = false;
                 }
             }
             if (matched == 0) continue;
             if (!lineMode) {
                 if (!longestOk) continue;
             } else {
+                // سطر OCR: لازم مطابقة قوية (اسم قريب من الحرف) في كلمة طولها 4+،
+                // ومش أرقام بس. من غير كده أي سطر تغليف زي «سعر الجمهور 157 جنيه» بيطلّع أدوية غلط.
                 if (matchedW < totalW * 0.25f) continue;
+                if (onlyNumbers) continue;
+                if (bestNameQ < 0.78f || bestNameLen < 4) continue;
             }
             float score = got / Math.max(0.0001f, totalW);
             if (!lineMode && score < MIN_SCORE) continue;
@@ -452,6 +475,12 @@ final class DrugIndex {
             if (k == inner.length()) return true;
         }
         return false;
+    }
+
+    private static boolean isDigits(String t) {
+        if (t.length() == 0) return false;
+        for (int i = 0; i < t.length(); i++) if (t.charAt(i) < '0' || t.charAt(i) > '9') return false;
+        return true;
     }
 
     private static String[] longest(String[] toks, int k) {
