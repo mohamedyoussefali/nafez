@@ -44,6 +44,8 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private Button shoot, close;
     private boolean barcodeOnly = false;
     private boolean shooting = false;
+    private int cameraId = 0;
+    private int orientationDeg = 0;
 
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -119,7 +121,11 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
 
     private void openCamera(SurfaceHolder h) {
         try {
-            camera = Camera.open();
+            cameraId = 0;
+            Camera.CameraInfo info = new Camera.CameraInfo();
+            Camera.getCameraInfo(cameraId, info);
+            orientationDeg = info.orientation;
+            camera = Camera.open(cameraId);
         } catch (Throwable e) {
             status.setText("مش قادرين نفتح الكاميرا: " + e.getClass().getSimpleName());
             return;
@@ -144,11 +150,37 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
             camera.setParameters(p);
         } catch (Throwable ignored) { }
         try {
+            camera.setDisplayOrientation(displayRotation());
             camera.setPreviewDisplay(h);
             camera.startPreview();
         } catch (Throwable e) {
             status.setText("مش قادرين نعرض الصورة: " + e.getClass().getSimpleName());
         }
+    }
+
+    /** دوران المعاينة/الصورة بالنسبة لاتجاه الشاشة الحالي. */
+    private int displayRotation() {
+        try {
+            int deg;
+            switch (getWindowManager().getDefaultDisplay().getRotation()) {
+                case android.view.Surface.ROTATION_90: deg = 90; break;
+                case android.view.Surface.ROTATION_180: deg = 180; break;
+                case android.view.Surface.ROTATION_270: deg = 270; break;
+                default: deg = 0; break;
+            }
+            return (orientationDeg - deg + 360) % 360;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    private static Bitmap rotate(Bitmap src, int deg) {
+        if (deg == 0) return src;
+        Matrix m = new Matrix();
+        m.postRotate(deg);
+        Bitmap out = Bitmap.createBitmap(src, 0, 0, src.getWidth(), src.getHeight(), m, true);
+        if (out != src) src.recycle();
+        return out;
     }
 
     private void releaseCamera() {
@@ -171,6 +203,8 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
             if (res.length > 0 && res[0] != PackageManager.PERMISSION_GRANTED) {
                 Toast.makeText(this, "التطبيق محتاج إذن الكاميرا عشان يقرا اسم الدوا.", Toast.LENGTH_LONG).show();
                 finish();
+            } else if (preview != null && camera == null) {
+                openCamera(preview.getHolder());
             }
         }
     }
@@ -209,6 +243,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 try {
                     Bitmap bmp = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
                     if (bmp == null) throw new IllegalStateException("الصورة مش مقروءة");
+                    bmp = rotate(bmp, displayRotation());
                     bmp = scale(bmp, 1600);
 
                     // 1) الباركود الأول لو موجود
