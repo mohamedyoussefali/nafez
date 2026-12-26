@@ -73,11 +73,13 @@ public final class DrugSearchTest {
         java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(System.in, "UTF-8"));
         java.io.PrintStream out = new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true, "UTF-8");
         String line;
+        int lineNo = 0;
         while ((line = in.readLine()) != null) {
+            lineNo++;
             java.util.List<DrugIndex.Hit> hits = idx.searchLineList(line, 1.6f, 3);
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < hits.size(); i++) { if (i > 0) sb.append(','); sb.append(hits.get(i).id); }
-            out.println(sb.toString());
+            out.println(lineNo + "\t" + sb.toString());
         }
         out.flush();
     }

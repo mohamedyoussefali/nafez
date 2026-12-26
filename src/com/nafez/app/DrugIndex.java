@@ -281,6 +281,27 @@ final class DrugIndex {
             }
         }
 
+        // ---------- إعادة وزن على المرشحين نفسهم ----------
+        // «لوشن» موجودة في نص المرشحين، فوزنها لازم يبقى تقريباً صفر.
+        // الكلمة اللي بتفرّق الدوا (كاشو، كونجستال) هي اللي وزنها بيفضل عالي.
+        if (lineMode && sc > 2) {
+            int[] df2 = new int[m];
+            float[] b2 = new float[m];
+            for (int k = 0; k < sc; k++) {
+                int r = survivors[k];
+                for (int i = 0; i < m; i++) b2[i] = 0f;
+                fillField(b2, m, toks, skel, arab, nameN[r], true);
+                for (int i = 0; i < m; i++) if (b2[i] >= 0.6f) df2[i]++;
+            }
+            totalW = 0f;
+            for (int i = 0; i < m; i++) {
+                double idf2 = Math.log(2.0 + (double) sc / (1.0 + df2[i]));
+                w[i] = (float) (Math.pow(toks[i].length(), 0.9) * Math.max(0.2, Math.min(3.0, idf2)));
+                if (PACK.contains(toks[i])) w[i] *= 0.5f;
+                totalW += w[i];
+            }
+        }
+
         // ---------- الدرجة الكاملة ----------
         ArrayList<Hit> keep = new ArrayList<Hit>(Math.min(sc, 512));
         float[] qn = new float[m], qi = new float[m], qc = new float[m];
