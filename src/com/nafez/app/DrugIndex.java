@@ -47,6 +47,7 @@ final class DrugIndex {
     private String[] coN = new String[cap];
     private String[] disp = new String[cap];
     private String[] price = new String[cap];
+    private String[] sub = new String[cap];
     private long[] maskRaw = new long[cap];
     private long[] maskSkel = new long[cap];
     private short[] ntok = new short[cap];
@@ -55,7 +56,7 @@ final class DrugIndex {
         n = 0;
         ids = new int[cap]; nameN = new String[cap]; ingN = new String[cap];
         coN = new String[cap]; disp = new String[cap]; price = new String[cap];
-        maskRaw = new long[cap]; maskSkel = new long[cap]; ntok = new short[cap];
+        maskRaw = new long[cap]; maskSkel = new long[cap]; ntok = new short[cap]; sub = new String[cap];
     }
 
     int size() { return n; }
@@ -75,13 +76,15 @@ final class DrugIndex {
         String d = (arabic != null && arabic.trim().length() > 0) ? arabic : (name == null ? "" : name);
         disp[n] = d;
         price[n] = priceTxt == null ? "" : priceTxt;
+        String sb = (active != null && active.trim().length() > 0) ? active : (company == null ? "" : company);
+        sub[n] = sb.length() > 34 ? sb.substring(0, 34) : sb;
         n++;
     }
 
     private void grow() {
         cap = cap + (cap >> 1) + 1024;
         ids = copy(ids, cap); nameN = copy(nameN, cap); ingN = copy(ingN, cap);
-        coN = copy(coN, cap); disp = copy(disp, cap); price = copy(price, cap);
+        coN = copy(coN, cap); disp = copy(disp, cap); price = copy(price, cap); sub = copy(sub, cap);
         long[] mr = new long[cap]; System.arraycopy(maskRaw, 0, mr, 0, maskRaw.length); maskRaw = mr;
         long[] ms = new long[cap]; System.arraycopy(maskSkel, 0, ms, 0, maskSkel.length); maskSkel = ms;
         short[] nt = new short[cap]; System.arraycopy(ntok, 0, nt, 0, ntok.length); ntok = nt;
@@ -93,6 +96,11 @@ final class DrugIndex {
     String display(int id) {
         int i = indexOf(id);
         return i < 0 ? "" : disp[i];
+    }
+
+    String subOf(int id) {
+        int i = indexOf(id);
+        return i < 0 ? "" : sub[i];
     }
 
     String priceOf(int id) {
@@ -249,21 +257,35 @@ final class DrugIndex {
         int[] survivors = new int[Math.min(n, 20000)];
         int sc = 0;
         float[] one = new float[1];
+        String[] oneTok = {toks[ti]};
+        String[] oneSkel = {skel[ti]};
+        boolean[] oneArab = {arab[ti]};
+        // الأول الاسم بس (ده اللي بيسأل عنه الناس)، وبعدين المادة الفعالة والشركة لو النتايج قليلة
         for (int r = 0; r < n; r++) {
             if (missing(maskRaw[r], tMask[ti]) > allowed && missing(maskSkel[r], tSkel[ti]) > allowed) continue;
             one[0] = 0f;
-            fillField(one, 1, new String[]{toks[ti]}, new String[]{skel[ti]}, new boolean[]{arab[ti]}, nameN[r], false);
-            if (one[0] < 0.05f) {
-                one[0] = 0f;
-                fillField(one, 1, new String[]{toks[ti]}, new String[]{skel[ti]}, new boolean[]{arab[ti]}, ingN[r], false);
-                if (one[0] < 0.05f) {
-                    one[0] = 0f;
-                    fillField(one, 1, new String[]{toks[ti]}, new String[]{skel[ti]}, new boolean[]{arab[ti]}, coN[r], false);
-                }
-            }
+            fillField(one, 1, oneTok, oneSkel, oneArab, nameN[r], false);
             if (one[0] > 0.05f) {
                 if (sc == survivors.length) break;
                 survivors[sc++] = r;
+            }
+        }
+        if (sc < 20) {
+            for (int r = 0; r < n; r++) {
+                boolean dup = false;
+                for (int k = 0; k < sc; k++) if (survivors[k] == r) { dup = true; break; }
+                if (dup) continue;
+                if (missing(maskRaw[r], tMask[ti]) > allowed && missing(maskSkel[r], tSkel[ti]) > allowed) continue;
+                one[0] = 0f;
+                fillField(one, 1, oneTok, oneSkel, oneArab, ingN[r], false);
+                if (one[0] < 0.05f) {
+                    one[0] = 0f;
+                    fillField(one, 1, oneTok, oneSkel, oneArab, coN[r], false);
+                }
+                if (one[0] > 0.05f) {
+                    if (sc == survivors.length) break;
+                    survivors[sc++] = r;
+                }
             }
         }
         // لو النتائج قليلة، جرّب الكلمة التانية كمان

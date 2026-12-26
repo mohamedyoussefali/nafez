@@ -349,19 +349,20 @@ final class Pharmacy {
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             row.setPadding(a.dp(16), a.dp(12), a.dp(16), a.dp(12));
             DrugIndex.Hit h = hits.get(i);
-            TextView name = a.tv(index() == null ? "" : index().display(h.id), a.T_NAME + 2, a.INK2);
+            DrugIndex ix = index();
+            TextView name = a.tv(ix == null ? "" : ix.display(h.id), a.T_NAME + 2, a.INK2);
             name.setMaxLines(2);
             row.addView(name);
-            DrugDb.Drug d = db(a).byId(h.id);
-            if (d != null) {
-                String sub = (d.active.length() > 0 ? d.active : d.company);
+            if (ix != null) {
+                String sub = ix.subOf(h.id);
                 if (sub.length() > 0) {
                     TextView s = a.tv(sub, a.T_TINY, a.MUT);
                     s.setMaxLines(1);
                     row.addView(s);
                 }
-                if (d.price.length() > 0) {
-                    TextView p = a.tv(d.price + " ج.م", a.T_PRICE - 3, a.PRICE);
+                String price = ix.priceOf(h.id);
+                if (price.length() > 0) {
+                    TextView p = a.tv(price + " ج.م", a.T_PRICE - 3, a.PRICE);
                     p.setPadding(0, a.dp(4), 0, 0);
                     row.addView(p);
                 }
