@@ -2270,7 +2270,7 @@ public class MainActivity extends Activity {
         } catch (Exception e) { return null; }
     }
 
-    private void openWeb(String url) {
+    void openWeb(String url) {
         screen = WEB;
         bar(true);
         root.removeAllViews();

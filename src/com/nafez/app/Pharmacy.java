@@ -42,6 +42,9 @@ final class Pharmacy {
     private static long readyAt = 0;
     private static boolean started = false;
     private static java.lang.ref.WeakReference<TextView> statusRef = new java.lang.ref.WeakReference<TextView>(null);
+    // بحث واحد في المرة: لو المستخدم كتب بسرعة، النتيجة القديمة مبتتحسبش
+    private static final java.util.concurrent.ExecutorService searchPool = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final java.util.concurrent.atomic.AtomicInteger gen = new java.util.concurrent.atomic.AtomicInteger(0);
 
     private Pharmacy() {}
 
@@ -325,8 +328,10 @@ final class Pharmacy {
                             : "قاعدة الأدوية مش جاهزة — ارجع للصيدلية ودوس «تحديث بيانات الأدوية»");
                     return;
                 }
-                new Thread(new Runnable() {
+                final int myGen = gen.incrementAndGet();
+                searchPool.execute(new Runnable() {
                     public void run() {
+                        if (myGen != gen.get()) return;
                         final List<DrugIndex.Hit> out = new ArrayList<DrugIndex.Hit>(ix.search(text, 80));
                         // لو البحث بالاسم جاب نتائج قليلة، بندوّر كمان في الاستخدام/الوصف
                         if (out.isEmpty()) {
@@ -356,6 +361,7 @@ final class Pharmacy {
                         }
                         a.runOnUiThread(new Runnable() {
                             public void run() {
+                                if (myGen != gen.get()) return;
                                 hits.clear();
                                 hits.addAll(out);
                                 adapter.notifyDataSetChanged();
@@ -375,7 +381,7 @@ final class Pharmacy {
                             }
                         });
                     }
-                }).start();
+                });
             }
         };
 
@@ -484,6 +490,20 @@ final class Pharmacy {
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
         blp.topMargin = a.dp(24);
         col.addView(share, blp);
+
+        if (d.dwaUrl != null && d.dwaUrl.startsWith("http")) {
+            Button web = new Button(a);
+            web.setText("صفحة الدوا على EgyptDwa");
+            web.setAllCaps(false);
+            web.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    try { a.openWeb(d.dwaUrl); } catch (Throwable ignored) { }
+                }
+            });
+            LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, -2);
+            wlp.topMargin = a.dp(10);
+            col.addView(web, wlp);
+        }
 
         TextView note = a.tv("السعر استرشادي — اتأكد من الصيدلية قبل الشراء.", a.T_TINY, a.MUT);
         note.setPadding(0, a.dp(14), 0, 0);
