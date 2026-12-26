@@ -1,0 +1,452 @@
+package com.nafez.app;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+
+/**
+ * فهرس البحث في الأدوية، في الرام، من غير أي اعتماد على أندرويد (عشان يتختبر على الكمبيوتر).
+ *
+ * الفكرة:
+ *  - كل دواء بنخزّن له الاسم المطبّع (عربي + لاتيني) والمادة الفعالة والشركة.
+ *  - كل كلمة في الاستعلام بتتقارن لوحدها مع كلمات الصف، مش شرط تتطابق كل الكلمات.
+ *  - وزن الكلمة = طولها × ندرتها (idf). الكلمات اللي بتتكرر في كل الأدوية
+ *    (شراب، اقراص، جم، للاطفال، مصر...) وزنها بيبقى قريب من الصفر، فمش بتغرق النتيجة.
+ *  - المطابقة في الاسم بتغلب المطابقة في الشركة.
+ *  - أطول كلمة "مهمة" لازم تتطابق، وإلا الصف بيتشال. ده اللي بيمنع النتائج العشوائية.
+ */
+final class DrugIndex {
+
+    static final float W_NAME = 1.0f, W_ING = 0.72f, W_CO = 0.55f;
+    static final float MIN_SCORE = 0.34f;
+
+    static final class Hit {
+        int id;
+        float score;
+        float abs;
+        boolean nameHit;
+        int matched;
+        int ntok;
+    }
+
+    private int n = 0;
+    private int cap = 4096;
+    private int[] ids = new int[cap];
+    private String[] nameN = new String[cap];
+    private String[] ingN = new String[cap];
+    private String[] coN = new String[cap];
+    private String[] disp = new String[cap];
+    private String[] price = new String[cap];
+    private long[] maskRaw = new long[cap];
+    private long[] maskSkel = new long[cap];
+    private short[] ntok = new short[cap];
+
+    void clear() {
+        n = 0;
+        ids = new int[cap]; nameN = new String[cap]; ingN = new String[cap];
+        coN = new String[cap]; disp = new String[cap]; price = new String[cap];
+        maskRaw = new long[cap]; maskSkel = new long[cap]; ntok = new short[cap];
+    }
+
+    int size() { return n; }
+
+    void add(int id, String name, String arabic, String active, String company, String priceTxt) {
+        if (n == cap) grow();
+        ids[n] = id;
+        String nm0 = (arabic == null ? "" : arabic) + " " + (name == null ? "" : name);
+        nameN[n] = Arabic.norm(nm0);
+        maskRaw[n] = mask(nm0) | mask(active == null ? "" : active) | mask(company == null ? "" : company);
+        maskSkel[n] = skelMask(nameN[n]) | skelMask(ingN[n]) | skelMask(coN[n]);
+        int cnt = 0;
+        for (int i = 0; i < nameN[n].length(); i++) if (nameN[n].charAt(i) == ' ') cnt++;
+        ntok[n] = (short) Math.min(32000, cnt + 1);
+        ingN[n] = Arabic.norm(active == null ? "" : active);
+        coN[n] = Arabic.norm(company == null ? "" : company);
+        String d = (arabic != null && arabic.trim().length() > 0) ? arabic : (name == null ? "" : name);
+        disp[n] = d;
+        price[n] = priceTxt == null ? "" : priceTxt;
+        n++;
+    }
+
+    private void grow() {
+        cap = cap + (cap >> 1) + 1024;
+        ids = copy(ids, cap); nameN = copy(nameN, cap); ingN = copy(ingN, cap);
+        coN = copy(coN, cap); disp = copy(disp, cap); price = copy(price, cap);
+        long[] mr = new long[cap]; System.arraycopy(maskRaw, 0, mr, 0, maskRaw.length); maskRaw = mr;
+        long[] ms = new long[cap]; System.arraycopy(maskSkel, 0, ms, 0, maskSkel.length); maskSkel = ms;
+        short[] nt = new short[cap]; System.arraycopy(ntok, 0, nt, 0, ntok.length); ntok = nt;
+    }
+
+    private static int[] copy(int[] a, int cap) { int[] b = new int[cap]; System.arraycopy(a, 0, b, 0, a.length); return b; }
+    private static String[] copy(String[] a, int cap) { String[] b = new String[cap]; System.arraycopy(a, 0, b, 0, a.length); return b; }
+
+    String display(int id) {
+        int i = indexOf(id);
+        return i < 0 ? "" : disp[i];
+    }
+
+    String priceOf(int id) {
+        int i = indexOf(id);
+        return i < 0 ? "" : price[i];
+    }
+
+    private int indexOf(int id) {
+        int lo = 0, hi = n - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1;
+            int v = ids[mid];
+            if (v == id) return mid;
+            if (v < id) lo = mid + 1; else hi = mid - 1;
+        }
+        return -1;
+    }
+
+    // ===================== فلتر الحروف (bloom) =====================
+
+    /** بت واحد لكل حرف: لاتيني 0-25، أرقام 26-35، عربي 36-63. */
+    static long mask(String s) {
+        long m = 0L;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            int bit;
+            if (c >= 'a' && c <= 'z') bit = c - 'a';
+            else if (c >= 'A' && c <= 'Z') bit = c - 'A';
+            else if (c >= '0' && c <= '9') bit = 26 + (c - '0');
+            else if (c >= 0x0627 && c <= 0x064A) bit = 36 + ((c - 0x0627) % 28);
+            else if (c == 0x0649) bit = 36 + 10;
+            else if (c == 0x0629) bit = 36 + 11;
+            else continue;
+            m |= (1L << bit);
+        }
+        return m;
+    }
+
+    /** نفس الفلتر بس على السكل اللاتيني (عشان العربي يلاقي اللاتيني). */
+    static long skelMask(String normed) {
+        long m = 0L;
+        String[] t = Arabic.tokens(normed);
+        for (int i = 0; i < t.length; i++) {
+            String sk = Arabic.skel(t[i]);
+            for (int k = 0; k < sk.length(); k++) {
+                char c = sk.charAt(k);
+                if (c >= 'a' && c <= 'z') m |= (1L << (c - 'a'));
+                else if (c >= '0' && c <= '9') m |= (1L << (26 + (c - '0')));
+            }
+        }
+        return m;
+    }
+
+    static int missing(long row, long tok) {
+        return Long.bitCount(tok & ~row);
+    }
+
+    // ===================== البحث =====================
+
+    ArrayList<Hit> search(String rawQuery, int limit) {
+        return run(rawQuery, limit, false);
+    }
+
+    /**
+     * وضع سطر الـOCR: بيسمح بكلمات كتير ملهاش لازمة، وبيوزن بالندرة،
+     * ويرجّع أحسن دواء واحد بس (أو null لو مفيش ثقة كفاية).
+     */
+    Hit searchLine(String line, float minAbs) {
+        ArrayList<Hit> hits = run(line, 3, true);
+        if (hits.isEmpty()) return null;
+        Hit h = hits.get(0);
+        if (h.abs < minAbs) return null;
+        if (hits.size() > 1) {
+            Hit second = hits.get(1);
+            if (second.abs > 0 && h.abs < second.abs * 1.12f && !h.nameHit) return null; // مش متأكد
+        }
+        return h;
+    }
+
+    private ArrayList<Hit> run(String rawQuery, int limit, boolean lineMode) {
+        ArrayList<Hit> out = new ArrayList<Hit>();
+        if (rawQuery == null) return out;
+        String q = Arabic.norm(rawQuery);
+        String[] toks = Arabic.tokens(q);
+        if (toks.length == 0 || n == 0) return out;
+        if (toks.length > 12) toks = longest(toks, 12);
+
+        int m = toks.length;
+        String[] skel = new String[m];
+        boolean[] arab = new boolean[m];
+        long[] tMask = new long[m], tSkel = new long[m];
+        for (int i = 0; i < m; i++) {
+            skel[i] = Arabic.skel(toks[i]);
+            arab[i] = Arabic.isArabic(toks[i]);
+            tMask[i] = mask(toks[i]);
+            tSkel[i] = skelMask(toks[i]);
+        }
+
+        // ---------- الأوزان ----------
+        float[] w = new float[m];
+        float totalW = 0f;
+        if (lineMode) {
+            // ندرو الكلمات اللي موجودة في نسبة كبيرة من الأدوية (شراب، اقراص، جم...)
+            int step = Math.max(1, n / 2500);
+            int[] df = new int[m];
+            int rows = 0;
+            float[] buf = new float[m];
+            for (int r = 0; r < n; r += step) {
+                rows++;
+                fill(buf, m, toks, skel, arab, nameN[r], ingN[r], coN[r], false);
+                for (int i = 0; i < m; i++) if (buf[i] >= 0.6f) df[i]++;
+            }
+            for (int i = 0; i < m; i++) {
+                double dfEst = Math.max(1.0, (double) df[i] * step);
+                double idf = Math.log(1.0 + n / dfEst) / Math.log(2.0);
+                w[i] = (float) (Math.pow(toks[i].length(), 0.9) * Math.max(0.35, Math.min(4.0, idf)));
+                totalW += w[i];
+            }
+        } else {
+            for (int i = 0; i < m; i++) {
+                w[i] = (float) Math.pow(toks[i].length(), 1.25);
+                totalW += w[i];
+            }
+        }
+
+        // ---------- فلتر الحروف: بنشوف الكلمة الأهم بس ----------
+        int[] order = new int[m];
+        for (int i = 0; i < m; i++) order[i] = i;
+        for (int i = 1; i < m; i++) {
+            int v = order[i], j = i - 1;
+            while (j >= 0 && w[order[j]] < w[v]) { order[j + 1] = order[j]; j--; }
+            order[j + 1] = v;
+        }
+        int longest = 0;
+        for (int i = 0; i < m; i++) if (toks[i].length() > toks[longest].length()) longest = i;
+
+        // ---------- مرحلة 1: أطول/أهم كلمة على كل الصفوف (رخيصة، وبدون سقف عشوائي) ----------
+        int ti = lineMode ? order[0] : longest;
+        int allowed = toks[ti].length() >= 8 ? 2 : (toks[ti].length() >= 4 ? 1 : 0);
+        int[] survivors = new int[Math.min(n, 20000)];
+        int sc = 0;
+        float[] one = new float[1];
+        for (int r = 0; r < n; r++) {
+            if (missing(maskRaw[r], tMask[ti]) > allowed && missing(maskSkel[r], tSkel[ti]) > allowed) continue;
+            one[0] = 0f;
+            fillField(one, 1, new String[]{toks[ti]}, new String[]{skel[ti]}, new boolean[]{arab[ti]}, nameN[r], false);
+            if (one[0] < 0.05f) {
+                one[0] = 0f;
+                fillField(one, 1, new String[]{toks[ti]}, new String[]{skel[ti]}, new boolean[]{arab[ti]}, ingN[r], false);
+                if (one[0] < 0.05f) {
+                    one[0] = 0f;
+                    fillField(one, 1, new String[]{toks[ti]}, new String[]{skel[ti]}, new boolean[]{arab[ti]}, coN[r], false);
+                }
+            }
+            if (one[0] > 0.05f) {
+                if (sc == survivors.length) break;
+                survivors[sc++] = r;
+            }
+        }
+        // لو النتائج قليلة، جرّب الكلمة التانية كمان
+        if (sc < 12 && m > 1) {
+            int tj = order[1];
+            int allow2 = toks[tj].length() >= 8 ? 2 : (toks[tj].length() >= 4 ? 1 : 0);
+            for (int r = 0; r < n && sc < survivors.length; r++) {
+                boolean dup = false;
+                for (int k = 0; k < sc; k++) if (survivors[k] == r) { dup = true; break; }
+                if (dup) continue;
+                if (missing(maskRaw[r], tMask[tj]) > allow2 && missing(maskSkel[r], tSkel[tj]) > allow2) continue;
+                one[0] = 0f;
+                fillField(one, 1, new String[]{toks[tj]}, new String[]{skel[tj]}, new boolean[]{arab[tj]}, nameN[r], false);
+                if (one[0] > 0.05f) survivors[sc++] = r;
+            }
+        }
+
+        // ---------- الدرجة الكاملة ----------
+        ArrayList<Hit> keep = new ArrayList<Hit>(Math.min(sc, 512));
+        float[] qn = new float[m], qi = new float[m], qc = new float[m];
+        for (int k = 0; k < sc; k++) {
+            int r = survivors[k];
+            for (int i = 0; i < m; i++) { qn[i] = 0; qi[i] = 0; qc[i] = 0; }
+            fillField(qn, m, toks, skel, arab, nameN[r], false);
+            fillField(qi, m, toks, skel, arab, ingN[r], false);
+            fillField(qc, m, toks, skel, arab, coN[r], false);
+            float got = 0f, matchedW = 0f, abs = 0f;
+            int matched = 0;
+            boolean nameHit = false, longestOk = false;
+            for (int i = 0; i < m; i++) {
+                float qBest = Math.max(qn[i] * W_NAME, Math.max(qi[i] * W_ING, qc[i] * W_CO));
+                if (qBest > 0.05f) {
+                    got += w[i] * qBest;
+                    abs += w[i] * qBest;
+                    matchedW += w[i];
+                    matched++;
+                    if (qn[i] >= 0.5f) nameHit = true;
+                    if (i == longest) longestOk = true;
+                }
+            }
+            if (matched == 0) continue;
+            if (!lineMode) {
+                if (!longestOk) continue;
+            } else {
+                if (matchedW < totalW * 0.25f) continue;
+            }
+            float score = got / Math.max(0.0001f, totalW);
+            if (!lineMode && score < MIN_SCORE) continue;
+            if (matched == m) score += 0.08f;
+            if (nameHit) score += 0.05f;
+            Hit h = new Hit();
+            h.id = ids[r];
+            h.score = score;
+            h.abs = abs;
+            h.nameHit = nameHit;
+            h.matched = matched;
+            h.ntok = ntok[r];
+            keep.add(h);
+        }
+        Collections.sort(keep, new Comparator<Hit>() {
+            public int compare(Hit a, Hit b) {
+                if (a.score != b.score) return a.score > b.score ? -1 : 1;
+                if (a.nameHit != b.nameHit) return a.nameHit ? -1 : 1;
+                if (a.matched != b.matched) return b.matched - a.matched;
+                if (a.ntok != b.ntok) return a.ntok - b.ntok;
+                return a.id - b.id;
+            }
+        });
+        int lim = Math.min(limit, keep.size());
+        for (int i = 0; i < lim; i++) out.add(keep.get(i));
+        return out;
+    }
+
+    /** أعلى جودة لكل كلمة استعلام على الحقول التلاتة، بقراءة كلمات الصف مرة واحدة. */
+    private static void fill(float[] dest, int m, String[] toks, String[] skel, boolean[] arab,
+                             String name, String ing, String co, boolean cheap) {
+        for (int i = 0; i < m; i++) dest[i] = 0f;
+        fillField(dest, m, toks, skel, arab, name, cheap);
+        // المادة الفعالة والشركة أوزانهم أقل، فبنحسبهم في مصفوفة مؤقتة
+        float[] tmp = tmp(m);
+        fillField(tmp, m, toks, skel, arab, ing, cheap);
+        for (int i = 0; i < m; i++) { float v = tmp[i] * W_ING; if (v > dest[i]) dest[i] = v; }
+        for (int i = 0; i < m; i++) tmp[i] = 0f;
+        fillField(tmp, m, toks, skel, arab, co, cheap);
+        for (int i = 0; i < m; i++) { float v = tmp[i] * W_CO; if (v > dest[i]) dest[i] = v; }
+    }
+
+    private static final ThreadLocal<float[]> TL = new ThreadLocal<float[]>() {
+        protected float[] initialValue() { return new float[16]; }
+    };
+
+    private static float[] tmp(int m) {
+        float[] a = TL.get();
+        if (a.length < m) { a = new float[Math.max(m, 16)]; TL.set(a); }
+        for (int i = 0; i < m; i++) a[i] = 0f;
+        return a;
+    }
+
+    /** أعلى جودة لكل كلمة استعلام جوه حقل واحد. */
+    private static void fillField(float[] dest, int m, String[] toks, String[] skel, boolean[] arab,
+                                  String hay, boolean cheap) {
+        if (hay == null || hay.length() == 0) return;
+        int hn = hay.length();
+        int i = 0;
+        boolean first = true;
+        while (i < hn) {
+            while (i < hn && hay.charAt(i) == ' ') i++;
+            int s = i;
+            while (i < hn && hay.charAt(i) != ' ') i++;
+            int len = i - s;
+            if (len == 0) continue;
+            boolean hayArabic = isArabicAt(hay, s, len);
+            for (int t = 0; t < m; t++) {
+                float q = pair(hay, s, len, toks[t], skel[t], arab[t], hayArabic, cheap);
+                if (q > 0f && first && q < 0.9f) q = Math.min(1f, q + 0.05f); // أول كلمة في الاسم = اسم العلم
+                if (q > dest[t]) dest[t] = q;
+            }
+            first = false;
+        }
+    }
+
+    /** أحسن جودة تطابق للكلمة tok جوه نص مطبّع hay. صفر = مفيش. */
+    static float bestIn(String hay, String tok, String tokSkel, boolean tokArabic, boolean cheap) {
+        float[] d = new float[1];
+        String[] t = {tok};
+        String[] sk = {tokSkel};
+        boolean[] ar = {tokArabic};
+        fillField(d, 1, t, sk, ar, hay, cheap);
+        return d[0];
+    }
+
+    static float bestIn(String hay, String tok, String tokSkel, boolean tokArabic) {
+        return bestIn(hay, tok, tokSkel, tokArabic, false);
+    }
+
+    /** جودة تطابق مقطع hay[s..s+len) مع الكلمة tok. */
+    static float pair(String hay, int s, int len, String tok, String tokSkel, boolean tokArabic,
+                      boolean hayArabic, boolean cheap) {
+        int tn = tok.length();
+        if (len == tn && regionEquals(hay, s, tok)) return 1.0f;
+        int diff = Math.abs(len - tn);
+        if (diff <= 3 && Math.min(len, tn) >= 3) {
+            if (len < tn) { if (startsWith(tok, hay, s, len)) return 0.90f; }
+            else { if (startsWith(hay, s, tok)) return 0.90f; }
+        }
+        int max = tn <= 4 ? 1 : (tn <= 7 ? 1 : 2);
+        if (diff <= max) {
+            int d = Arabic.dist(hay, s, len, tok, 0, tn, max);
+            if (d == 1) return 0.80f;
+            if (d == 2) return 0.62f;
+        }
+        if (cheap) return 0f;
+        if (tokSkel != null && tokSkel.length() >= 2 && tokArabic != hayArabic) {
+            String hs = Arabic.skel(hay.substring(s, s + len));
+            if (hs.length() > 0) {
+                if (hs.equals(tokSkel)) return 0.86f;
+                if (Math.min(hs.length(), tokSkel.length()) >= 3 && Arabic.dist(hs, tokSkel, 1) == 1) return 0.70f;
+            }
+        }
+        if (Math.min(len, tn) >= 4 && diff >= 3) {
+            if (len < tn) { if (contains(tok, hay.substring(s, s + len))) return 0.55f; }
+            else { if (contains(hay.substring(s, s + len), tok)) return 0.55f; }
+        }
+        return 0f;
+    }
+
+    private static boolean isArabicAt(String hay, int s, int len) {
+        for (int i = s; i < s + len; i++) {
+            char c = hay.charAt(i);
+            if (c >= 0x0627 && c <= 0x06D3) return true;
+        }
+        return false;
+    }
+
+    private static boolean regionEquals(String hay, int s, String tok) {
+        for (int i = 0; i < tok.length(); i++) if (hay.charAt(s + i) != tok.charAt(i)) return false;
+        return true;
+    }
+
+    private static boolean startsWith(String tok, String hay, int s, int len) {
+        for (int i = 0; i < len; i++) if (tok.charAt(i) != hay.charAt(s + i)) return false;
+        return true;
+    }
+
+    private static boolean startsWith(String hay, int s, String tok) {
+        for (int i = 0; i < tok.length(); i++) if (hay.charAt(s + i) != tok.charAt(i)) return false;
+        return true;
+    }
+
+    private static boolean contains(String outer, String inner) {
+        if (inner.length() == 0) return false;
+        int last = outer.length() - inner.length();
+        for (int i = 0; i <= last; i++) {
+            int k = 0;
+            while (k < inner.length() && outer.charAt(i + k) == inner.charAt(k)) k++;
+            if (k == inner.length()) return true;
+        }
+        return false;
+    }
+
+    private static String[] longest(String[] toks, int k) {
+        String[] c = toks.clone();
+        java.util.Arrays.sort(c, new Comparator<String>() {
+            public int compare(String a, String b) { return b.length() - a.length(); }
+        });
+        String[] out = new String[Math.min(k, c.length)];
+        System.arraycopy(c, 0, out, 0, out.length);
+        return out;
+    }
+}
