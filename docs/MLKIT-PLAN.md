@@ -38,3 +38,43 @@ ML Kit v2 محتاج **API 21+**. إحنا على 24 ✓ (تابلت أندرو�
 - الخطة ب: نبني الـAARs في مشروع Gradle منفصل ونطلّع `classes.jar` + `res` مدمجة جاهزة،
   ونستخدمها في البناء الحالي كـjar + res عادي.
 - الخطة ج: نفضل على Tesseract مع القصّة الذكية (اللي بتشتغل أحيانًا) — وضع مؤقت مش حل.
+
+---
+
+## الحالة الفعلية (27 ديسمبر 22:05) — تصحيح للخطة الأصلية
+
+الخطة فوق كانت بتفترض `com.google.mlkit:text-recognition-arabic`. **الحزمة دي مش موجودة**
+في Google Maven. الموجود بس: `text-recognition` (لاتيني)، `-chinese`، `-devanagari`،
+`-japanese`، `-korean`. يعني **مفيش محرك عربي من ML Kit**.
+
+اللي اتعمل بدل كده: محركين مع بعض.
+
+| المكوّن | الإصدار | الحجم | إيه اللي بيعمله |
+|---|---|---|---|
+| `com.google.mlkit:text-recognition` | 16.0.1 | 1.4MB (الموديلات) | ML Kit لاتيني مدمج، أوفلاين |
+| `play-services-mlkit-text-recognition` | 19.0.1 | 3KB | واجهة `TextRecognition` |
+| `play-services-mlkit-text-recognition-common` | 19.1.0 | 520KB | كلاسات `Text`/`TextBlock`/`Line` |
+| `text-recognition-bundled-common` | 17.0.0 | 1MB + 18MB .so | خط أنابيب القراءة الأصلي |
+| `com.google.mlkit:common` | 18.11.0 | 500KB | MlKitContext + تهيئة |
+| `firebase-components` + `datatransport` | — | ~450KB | اكتشاف المكوّنات (تهيئة) |
+| androidx (core/fragment/activity/lifecycle/collection/savedstate/exif/odml) | — | — | تبعيات ML Kit |
+| `com.google.android.gms:play-services-*` | base 18.5 / basement 18.4 / tasks 18.2 | 1.4MB | مش محتاج Play Services على الجهاز، بس الكلاسات لازم تبقى موجودة |
+
+الدمج في نظام البناء بتاعنا (من غير Gradle):
+1. كل `classes.jar` من الـAARs اتحط في `tools/libs/mlkit-*.jar`.
+2. `jni/arm64-v8a` و`armeabi-v7a` في `tools/jni/`.
+3. `assets/mlkit-google-ocr-models/` في `assets/`.
+4. موارد المكتبات في `tools/mlkit-res/<name>/` و`tools/mlkit-res/packages.txt`؛
+   `build-apk.sh` بيعمل compile لكل واحدة ويمرّرها `-R` ويولّد R لكل باكدج بـ`--extra-packages`.
+5. المانيفست فيه `MlKitInitProvider` (authority `com.nafez.app.mlkitinitprovider`) و
+   `MlKitComponentDiscoveryService` بالتلات registrars.
+6. `proguard-rules.pro` بيحفظ أسماء كلاسات التهيئة (بتتنادى بالاسم من meta-data).
+7. `tools/mlkit-proguard.pro` = قواعد الـAARs نفسها.
+
+الكود: `src/com/nafez/app/Mlkit.java` (بلوكات بأبعاد + ثقة)، و`Ocr.read()` بيدمج نص
+ML Kit مع نص Tesseract، و`Result.blockDump()` بيطبع البلوكات في سطر التشخيص.
+
+**الحجم:** 12.6MB → 43.9MB (ML Kit ~10MB + tessdata_best ~28MB بدل fast ~5.5MB).
+
+**اللي لسه:** اختيار البراند بأكبر ارتفاع حروف من بلوكات ML Kit، قائمة الكلمات الممنوعة،
+والرسايل التلاتة. محتاج قراية حقيقية من تليفونه الأول (ML Kit مش بيشتغل على لينكس).
