@@ -110,6 +110,9 @@ final class Pharmacy {
         buildIndex(a, d);
     }
 
+    /** دواء مطلوب من الكاميرا قبل ما الفهرس يخلص: بنفتحه أول ما يجهز */
+    private static int pendingOpenId = 0;
+
     private static void buildIndex(final MainActivity a, final DrugDb d) {
         state = ST_BUILDING;
         new Thread(new Runnable() {
@@ -140,6 +143,11 @@ final class Pharmacy {
                 a.runOnUiThread(new Runnable() {
                     public void run() {
                         if (a.screen == MainActivity.SCR_PHARMACY) showHome(a);
+                        if (pendingOpenId > 0 && state == ST_READY) {
+                            int id = pendingOpenId;
+                            pendingOpenId = 0;
+                            showDrug(a, id);
+                        }
                     }
                 });
             }
@@ -469,7 +477,15 @@ final class Pharmacy {
     // ===================== شاشة الدواء =====================
 
     static void showDrug(final MainActivity a, int id) {
-        DrugDb.Drug d = db(a).byId(id);
+        DrugDb d0 = db(a);
+        if (!d0.ready()) {
+            // لسه في أول تشغيل: بنفتح شاشة الصيدلية، والفهرس لما يجهز بيفتح الدواء لوحده
+            pendingOpenId = id;
+            showHome(a);
+            start(a);
+            return;
+        }
+        DrugDb.Drug d = d0.byId(id);
         if (d == null) {
             Toast.makeText(a, "الدواء مش موجود في القاعدة", Toast.LENGTH_SHORT).show();
             return;

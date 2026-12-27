@@ -249,7 +249,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 String note = "";
                 String ocrText = "";
                 try {
-                    Bitmap bmp = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+                    Bitmap bmp = decodeJpeg(jpeg);
                     if (bmp == null) throw new IllegalStateException("الصورة مش مقروءة");
                     bmp = rotate(bmp, displayRotation());
                     bmp = scale(bmp, 1600);
@@ -378,6 +378,19 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private static boolean has(List<DrugDb.Drug> l, int id) {
         for (int i = 0; i < l.size(); i++) if (l.get(i).id == id) return true;
         return false;
+    }
+
+    /** فك الصورة على قد الحاجة: صورة 12 ميجا بكسل بتاخد 48 ميجا في الرام لو فكّناها كاملة */
+    private static Bitmap decodeJpeg(byte[] jpeg) {
+        BitmapFactory.Options probe = new BitmapFactory.Options();
+        probe.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, probe);
+        int sample = 1;
+        int big = Math.max(probe.outWidth, probe.outHeight);
+        while (big > 0 && big / sample > 2400) sample *= 2;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inSampleSize = sample;
+        return BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
     }
 
     private static Bitmap scale(Bitmap b, int max) {
