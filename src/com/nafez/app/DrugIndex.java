@@ -49,6 +49,32 @@ final class DrugIndex {
             "with","without","plus","free","natural","food","medical","nutrition","nutraceutical","product",
             "products","manufactured","manufacturer","marketed","distributed","imported","agent","division"));
 
+    /**
+     * أشكال وأوصاف إنجليزية بتتكرر على كل علبة ومش بتدل على دوا بعينه.
+     * بتتشال قبل ما تبقى مفتاح بحث، زي نظيرتها العربية في PACK.
+     */
+    private static final java.util.HashSet<String> FORM_EN = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "ophthalmic","lubricant","lubricating","sterile","solution","solutions","suspension","emulsion",
+            "film","coated","tablet","tablets","tab","tabs","capsule","capsules","cap","caps","softgel",
+            "drops","drop","syrup","susp","inj","injection","injections","ampoule","ampoules","vial","vials",
+            "sachet","sachets","sachet","powder","granules","cream","ointment","lotion","gel","spray",
+            "shampoo","soap","mouthwash","gargle","suppository","suppositories","vaginal","rectal","topical",
+            "oral","nasal","otic","dental","eye","ear","nose","skin","hair","baby","kids","child","adult",
+            "forte","plus","max","extra","advance","advanced","original","new","improved","formula",
+            "release","prolonged","extended","delayed","gastro","resistant","enteric","effervescent",
+            "soluble","dispersible","chewable","orodispersible","modified","sustained","action",
+            "single","dose","use","day","per","each","pack","strip","box","bottle","blister","tube",
+            "manufactured","marketed","distributed","imported","agent","division","company","labs",
+            "laboratories","laboratory","pharmaceuticals","industries","group","international"));
+
+    /** كلمة ممنوعة تبقى مفتاح بحث في أي لغة. */
+    static boolean bannedWord(String t) {
+        if (t == null) return true;
+        return GENERIC.contains(t) || PACK.contains(t) || FORM_EN.contains(t);
+    }
+
+    static boolean isDigitsToken(String t) { return isDigits(t); }
+
     static final class Hit {
         int id;
         float score;
@@ -60,6 +86,36 @@ final class DrugIndex {
     }
 
     /** كلمات شائعة في أسماء المنتجات (tablet, film, coated...) — بتتحسب من الداتا نفسها. */
+    /** براند لاتيني → براند عربي، والعكس. بتتبني من صفوف البيانات نفسها. */
+    private java.util.HashMap<String, String> latToAr = new java.util.HashMap<String, String>();
+    private java.util.HashMap<String, String> arToLat = new java.util.HashMap<String, String>();
+
+    /**
+     * أول كلمة/كلمتين في اسم المنتج، بشرط إنها مش شكل ولا وحدة ولا رقم.
+     * «polyfresh 0.2% eye drops» → «polyfresh»، «بولي فريش 0.2% قطرة» → «بولي فريش».
+     */
+    static String brandOf(String name) {
+        if (name == null) return "";
+        String[] toks = Arabic.tokens(Arabic.norm(name));
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < toks.length && i < 4; i++) {
+            String t = toks[i];
+            if (t.length() < 3 || isDigits(t) || bannedWord(t)) break;
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(t);
+        }
+        return sb.toString().trim();
+    }
+
+    /** لو المفتاح لاتيني، رجّع البراند العربي المقابل (والعكس). */
+    String crossOf(String q) {
+        String b = brandOf(q);
+        if (b.length() == 0) return "";
+        String v = latToAr.get(b);
+        if (v == null) v = arToLat.get(b);
+        return v == null ? "" : v;
+    }
+
     private java.util.HashSet<String> nameCommon = null;
 
     private java.util.HashSet<String> nameCommon() {
@@ -99,6 +155,7 @@ final class DrugIndex {
 
     void clear() {
         n = 0;
+        latToAr.clear(); arToLat.clear();
         ids = new int[cap]; nameN = new String[cap]; ingN = new String[cap];
         coN = new String[cap]; disp = new String[cap]; price = new String[cap];
         maskRaw = new long[cap]; maskSkel = new long[cap]; ntok = new short[cap]; sub = new String[cap];
@@ -120,6 +177,18 @@ final class DrugIndex {
         coN[n] = Arabic.norm(company == null ? "" : company);
         String d = (arabic != null && arabic.trim().length() > 0) ? arabic : (name == null ? "" : name);
         disp[n] = d;
+        try {
+            String lb = brandOf(name), ab = brandOf(arabic);
+            // لازم كل ناحية بسكربتها: عشان «diet tech» اللي عربيها لاتيني مايدخلش الخريطة
+            if (lb.length() >= 3 && ab.length() >= 2
+                    && Arabic.isArabic(ab) && !Arabic.isArabic(lb)) {
+                // بنفضّل أقصر مقابل عربي: «بولي فريش» مش «بولي فريش ادفانسد»
+                String prev = latToAr.get(lb);
+                if (prev == null || ab.length() < prev.length()) latToAr.put(lb, ab);
+                String prevL = arToLat.get(ab);
+                if (prevL == null || lb.length() < prevL.length()) arToLat.put(ab, lb);
+            }
+        } catch (Throwable ig) { }
         price[n] = priceTxt == null ? "" : priceTxt;
         String sb = (active != null && active.trim().length() > 0) ? active : (company == null ? "" : company);
         sub[n] = sb.length() > 34 ? sb.substring(0, 34) : sb;
@@ -643,11 +712,16 @@ final class DrugIndex {
         java.util.Arrays.sort(ii, new java.util.Comparator<Integer>() {
             public int compare(Integer a, Integer b) { return ingKey.get(b) - ingKey.get(a); }
         });
-        String[] out = new String[brand.size() + ing.size()];
-        int k = 0;
-        for (int i = 0; i < bi.length; i++) out[k++] = brand.get(bi[i]);
-        for (int i = 0; i < ii.length; i++) out[k++] = ing.get(ii[i]);
-        return out;
+        ArrayList<String> outList = new ArrayList<String>();
+        for (int i = 0; i < bi.length; i++) {
+            String line = brand.get(bi[i]);
+            outList.add(line);
+            // خريطة اللغتين: «Polyfresh» تجيب «بولي فريش» — بنحطها بعد السطر مباشرة
+            String cross = ix.crossOf(line);
+            if (cross.length() > 0 && !outList.contains(cross)) outList.add(cross);
+        }
+        for (int i = 0; i < ii.length; i++) outList.add(ing.get(ii[i]));
+        return outList.toArray(new String[0]);
     }
 
     /** النص ده كلام مقروء فعلاً ولا خربطة OCR؟ (عشان نقول «مقدرتش أقرا» بدل «مش في القاعدة») */

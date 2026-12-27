@@ -283,8 +283,13 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             return;
                         }
                         Ocr.Result r = ocr.read(bmp);
-                        ocrText = r.text;
-                        ocrInfo = "اتقرا باتجاه " + r.rotation + "° وثقة " + r.conf;
+                        // البراند = أطول بلوك حروف (مش أعلى ثقة)، من بلوكات ML Kit
+                        Brand.Pick bp = Brand.pick(r.blocks);
+                        String brandLine = bp.text;
+                        String readText = (brandLine.length() > 0 ? brandLine + "\n" : "") + r.text;
+                        ocrText = readText;
+                        ocrInfo = "اتقرا باتجاه " + r.rotation + "° وثقة " + r.conf
+                                + (brandLine.length() > 0 ? " · البراند: " + brandLine + " (h=" + bp.h + ")" : "");
                         // تشخيص: بلوكات ML Kit بارتفاع الحروف والثقة — بتظهر على الشاشة وفي logcat
                         String mlDump = r.blockDump(8);
                         if (mlDump.length() > 0) {
@@ -296,11 +301,11 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         DrugIndex ix = Pharmacy.index();
                         if (ix == null) {
                             note = "قاعدة الأدوية لسه بتتجهز — جرّب بعد شوية";
-                        } else if (!looksReadable(r.text)) {
+                        } else if (brandLine.length() == 0 && !looksReadable(r.text)) {
                             // (3) الاسم ماتقراش: ممنوع نقول إن الدوا مش في القاعدة
                             note = "مقدرتش أقرا اسم الدوا — قرّب الكاميرا من الاسم أو صوّر تاني";
                         } else {
-                            matchLines(ix, r.text, found, why);
+                            matchLines(ix, readText, found, why);
                             // محاولة تانية: علب كتير مكتوبة أبيض على لون غامق
                             if (found.isEmpty()) {
                                 Bitmap invBmp = invert(bmp);
@@ -317,15 +322,18 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                                 ocrText = (ocrText + "\n" + crop.text).trim();
                                 matchLines(ix, crop.text, found, why);
                             }
-                            if (found.isEmpty()) note = "مفيش دوا بالاسم ده في القاعدة";
+
                         }
                     }
                 } catch (Throwable e) {
                     note = "حصلت مشكلة: " + e.getClass().getSimpleName();
                 }
                 if (found.isEmpty() && note.length() == 0 && looksReadable(ocrText)) {
-                    // (2) اتقرا فعلاً ومش موجود: ده كلام عن القاعدة، بنقوله بصراحة
-                    note = "قريت النص بس مفيش دوا مطابق في قاعدة الأدوية";
+                    // (2) اتقرا فعلاً ومش موجود: بنقول قرينا إيه بالظبط
+                    String read = firstReadableLine(ocrText);
+                    note = read.length() > 0
+                            ? "قريت «" + read + "» بس مش موجود في قاعدة الأدوية"
+                            : "قريت النص بس مفيش دوا مطابق في قاعدة الأدوية";
                 }
                 show(found, note, ocrText, why);
             }
@@ -352,6 +360,20 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
      * والفئات/المصانع/الأشكال/الأعداد ممنوعة تبقى استعلام في أي لغة.
      */
     private static boolean looksReadable(String text) { return DrugIndex.looksReadable(text); }
+
+    /** أول سطر مقروء فعلاً (بنعرضه في رسالة «مش موجود») — أطول 40 حرف. */
+    private static String firstReadableLine(String text) {
+        if (text == null) return "";
+        String[] ls = text.split("\n");
+        for (int i = 0; i < ls.length; i++) {
+            String t = ls[i].trim();
+            if (t.startsWith("---")) break;
+            if (t.length() >= 4 && DrugIndex.looksReadable(t)) {
+                return t.length() > 40 ? t.substring(0, 40) : t;
+            }
+        }
+        return "";
+    }
 
     private void matchLines(DrugIndex ix, String text, List<DrugDb.Drug> found, java.util.Map<Integer, String> why) {
         String[] queries = DrugIndex.pickQueries(ix, text);
