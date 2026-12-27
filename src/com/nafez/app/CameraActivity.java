@@ -521,6 +521,6 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
 
     private static String shorten(String s) {
         String t = s.replace("\n", " · ");
-        return t.length() > 220 ? t.substring(0, 220) + "…" : t;
+        return t.length() > 700 ? t.substring(0, 700) + "…" : t;
     }
 }

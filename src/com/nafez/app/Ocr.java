@@ -8,7 +8,11 @@ import com.googlecode.tesseract.android.TessBaseAPI;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Matrix;
+import android.graphics.Paint;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -91,46 +95,120 @@ final class Ocr {
     }
 
     /** يقرا صورة ويرجّع السطور. conf = ثقة Tesseract للسطر (0-100). */
+    /**
+     * سلم القراية: نفس الصورة بأوضاع ومقاسات مختلفة، وكل النتايج بتتدمج.
+     * السبب: Tesseract بيقرا الحروف اللي ارتفاعها بين ~16 و64 بكسل. البراند على علبة
+     * قريبة بيكون 200-400 بكسل، فبيتجاهله، بينما الكتابة الصغيرة بتطلع نضيفة.
+     */
     synchronized Result read(Bitmap bmp) {
         long t0 = System.currentTimeMillis();
         if (!ready || api == null) return new Result();
-        Result best = null;
-        int bestRot = 0;
-        // العلبة على الترابيزة ممكن تبقى في أي اتجاه: بنقرا الأربع اتجاهات
-        // وبناخد الأعلى ثقة. المحركين مع بعض (عربي + إنجليزي) في كل اتجاه.
-        for (int i = 0; i < 4; i++) {
-            int rot = i * 90;
-            Bitmap frame = rot == 0 ? bmp : rotate(bmp, rot);
-            Result merged = merge(
-                    apiAr == null ? null : readOne(apiAr, frame),
-                    apiEn == null ? null : readOne(apiEn, frame));
-            if (frame != bmp) frame.recycle();
-            if (merged == null) continue;
-            if (best == null || merged.conf > best.conf) { best = merged; bestRot = rot; }
-            // قراية واضحة: مش محتاجين نلف أكتر
-            if (best.conf >= 70 && best.text.trim().length() >= 10) break;
-        }
-        if (best == null) best = new Result();
-        best.rotation = bestRot;
+        StringBuilder merged = new StringBuilder();
+        int bestConf = 0, rot = 0;
 
-        // ثقة ضعيفة: جرّب مرة على وسط الصورة مكبّر بنفس الاتجاه
-        if (best.conf < 60 || best.text.trim().length() < 12) {
-            Bitmap up = upscaleCenter(bmp, 1800);
-            if (up != null) {
-                Bitmap frame = bestRot == 0 ? up : rotate(up, bestRot);
-                Result merged = merge(
-                        apiAr == null ? null : readOne(apiAr, frame),
-                        apiEn == null ? null : readOne(apiEn, frame));
-                if (frame != up && frame != bmp) frame.recycle();
-                if (up != bmp) up.recycle();
-                if (merged != null && merged.conf > best.conf + 3) {
-                    merged.rotation = bestRot;
-                    best = merged;
-                }
+        int[] c1 = pass(bmp, merged, 0, false);
+        bestConf = Math.max(bestConf, c1[0]);
+        // لسه مفيش اسم دوا معقول؟ جرّب الاتجاهات التانية
+        if (!hasBrandish(merged.toString())) {
+            int[] rots = {90, 180, 270};
+            for (int i = 0; i < rots.length; i++) {
+                if (hasBrandish(merged.toString())) break;
+                int[] c = pass(bmp, merged, rots[i], true);
+                if (c[0] > bestConf) { bestConf = c[0]; rot = rots[i]; }
             }
         }
-        best.ms = System.currentTimeMillis() - t0;
-        return best;
+        Result out = new Result();
+        out.text = merged.toString().trim();
+        out.conf = bestConf;
+        out.rotation = rot;
+        String[] ls = out.text.split("\n");
+        for (int i = 0; i < ls.length; i++) if (ls[i].trim().length() >= 2) out.lines.add(new Line(ls[i].trim(), bestConf));
+        out.ms = System.currentTimeMillis() - t0;
+        return out;
+    }
+
+    /** مجموعة قرايات على اتجاه واحد. cheap=نسخة مختصرة للاتجاهات التانية. */
+    private int[] pass(Bitmap bmp, StringBuilder merged, int rot, boolean cheap) {
+        int[] out = {0};
+        Bitmap frame = rot == 0 ? bmp : rotate(bmp, rot);
+        // 1) إنجليزي على الأصل: بيقرا البراند اللاتيني (Polyfresh)
+        add(frame, merged, out, apiEn, "as-is", 1600, false);
+        // 2) عربي بتباين عالي: بيقرا الأبيض على ألوان غامقة (بولي فريش على تركواز)
+        add(frame, merged, out, apiAr, "contrast", 1600, false);
+        if (!cheap) {
+            // 3) عربي على الأصل: الكتابة العربية العادية
+            add(frame, merged, out, apiAr, "as-is", 1600, false);
+            // 4) إنجليزي بتباين: بيكمّل سطور زي Eye Lubricant / Sterile
+            add(frame, merged, out, apiEn, "contrast", 1600, false);
+            // 5) أعلى الصورة مكبّر: البراند الكبير بيطلع هنا (Po lyfre sh)
+            add(frame, merged, out, apiEn, "crop-top", 2200, false);
+        }
+        if (frame != bmp) frame.recycle();
+        return out;
+    }
+
+    private void add(Bitmap src, StringBuilder merged, int[] best, TessBaseAPI engine,
+                     String variant, int scale, boolean dummy) {
+        if (engine == null) return;
+        Bitmap v = variant(src, variant, scale);
+        if (v == null) return;
+        Result r = readOne(engine, v);
+        if (v != src) v.recycle();
+        String t = r.text == null ? "" : r.text.trim();
+        if (t.length() == 0) return;
+        if (merged.indexOf(t) < 0) {
+            if (merged.length() > 0) merged.append('\n');
+            merged.append(t);
+        }
+        if (r.conf > best[0]) best[0] = r.conf;
+    }
+
+    private static Bitmap variant(Bitmap src, String kind, int scale) {
+        Bitmap out = src;
+        try {
+            if ("crop-top".equals(kind)) {
+                int w = out.getWidth(), h = out.getHeight();
+                int ch = (int) (h * 0.45f);
+                out = Bitmap.createBitmap(out, 0, 0, w, ch);
+            } else if ("contrast".equals(kind)) {
+                Bitmap c = Bitmap.createBitmap(out.getWidth(), out.getHeight(), Bitmap.Config.ARGB_8888);
+                Canvas cv = new Canvas(c);
+                Paint p = new Paint();
+                ColorMatrix cm = new ColorMatrix();
+                cm.set(new float[]{2f,0,0,0,-60, 0,2f,0,0,-60, 0,0,2f,0,-60, 0,0,0,1,0});
+                p.setColorFilter(new ColorMatrixColorFilter(cm));
+                cv.drawBitmap(out, 0, 0, p);
+                if (out != src) out.recycle();
+                out = c;
+            }
+            int w = out.getWidth(), h = out.getHeight();
+            int big = Math.max(w, h);
+            if (big > scale) {
+                float k = (float) scale / big;
+                Bitmap sc = Bitmap.createScaledBitmap(out, Math.max(1,(int)(w*k)), Math.max(1,(int)(h*k)), true);
+                if (sc != out && out != src) out.recycle();
+                out = sc;
+            }
+            return out;
+        } catch (Throwable t) {
+            return out;
+        }
+    }
+
+    /** النص فيه حاجة تشبه اسم دوا؟ (عشان نعرف نجرب اتجاهات تانية ولا لأ) */
+    private static boolean hasBrandish(String text) {
+        if (text == null || text.trim().length() < 6) return false;
+        String[] toks = text.split("\\s+");
+        int long_ = 0;
+        for (int i = 0; i < toks.length; i++) {
+            int n = 0;
+            for (int k = 0; k < toks[i].length(); k++) {
+                char c = toks[i].charAt(k);
+                if (Character.isLetter(c) || (c >= 0x0621 && c <= 0x064A)) n++;
+            }
+            if (n >= 4) long_++;
+        }
+        return long_ >= 2;
     }
 
     /** دمج نتايج المحركين: النص الأعلى ثقة أساس، وسطور التاني بتتضاف لو مش موجودة. */
