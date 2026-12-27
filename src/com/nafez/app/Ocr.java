@@ -134,14 +134,15 @@ final class Ocr {
         // 1) إنجليزي على الأصل: بيقرا البراند اللاتيني (Polyfresh)
         add(frame, merged, out, apiEn, "as-is", 1600, false);
         // 2) عربي بتباين عالي: بيقرا الأبيض على ألوان غامقة (بولي فريش على تركواز)
-        add(frame, merged, out, apiAr, "contrast", 1600, false);
+        add(frame, merged, out, apiAr, "contrast", 2000, false);
         if (!cheap) {
             // 3) عربي على الأصل: الكتابة العربية العادية
             add(frame, merged, out, apiAr, "as-is", 1600, false);
             // 4) إنجليزي بتباين: بيكمّل سطور زي Eye Lubricant / Sterile
-            add(frame, merged, out, apiEn, "contrast", 1600, false);
-            // 5) أعلى الصورة مكبّر: البراند الكبير بيطلع هنا (Po lyfre sh)
-            add(frame, merged, out, apiEn, "crop-top", 2200, false);
+            add(frame, merged, out, apiEn, "contrast", 2000, false);
+            // 5-6) شريط اسم الدوا مكبّر ومحدّد: ده اللي بيقرا البراند الكبير
+            add(frame, merged, out, apiEn, "band-sharp", 2600, false);
+            add(frame, merged, out, apiAr, "band-sharp", 2600, false);
         }
         if (frame != bmp) frame.recycle();
         return out;
@@ -166,7 +167,12 @@ final class Ocr {
     private static Bitmap variant(Bitmap src, String kind, int scale) {
         Bitmap out = src;
         try {
-            if ("crop-top".equals(kind)) {
+            if ("band-sharp".equals(kind)) {
+                int w = out.getWidth(), h = out.getHeight();
+                int x1 = (int) (w * 0.10f), y1 = (int) (h * 0.15f);
+                int x2 = (int) (w * 0.95f), y2 = (int) (h * 0.45f);
+                if (x2 - x1 > 10 && y2 - y1 > 10) out = sharpen(Bitmap.createBitmap(out, x1, y1, x2 - x1, y2 - y1));
+            } else if ("crop-top".equals(kind)) {
                 int w = out.getWidth(), h = out.getHeight();
                 int ch = (int) (h * 0.45f);
                 out = Bitmap.createBitmap(out, 0, 0, w, ch);
@@ -194,6 +200,38 @@ final class Ocr {
             return out;
         }
     }
+
+    /** تحديد الحروف: 3×3 sharpen — ده اللي بيخلي «Polyfresh» تتقرا بدل «Polytre». */
+    private static Bitmap sharpen(Bitmap src) {
+        try {
+            int w = src.getWidth(), h = src.getHeight();
+            int[] px = new int[w * h];
+            src.getPixels(px, 0, w, 0, 0, w, h);
+            int[] out = new int[w * h];
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int i = y * w + x;
+                    if (x == 0 || y == 0 || x == w - 1 || y == h - 1) { out[i] = px[i]; continue; }
+                    int c = px[i];
+                    int r = 5 * ((c >> 16) & 255) - ((px[i-1] >> 16) & 255) - ((px[i+1] >> 16) & 255)
+                            - ((px[i-w] >> 16) & 255) - ((px[i+w] >> 16) & 255);
+                    int g = 5 * ((c >> 8) & 255) - ((px[i-1] >> 8) & 255) - ((px[i+1] >> 8) & 255)
+                            - ((px[i-w] >> 8) & 255) - ((px[i+w] >> 8) & 255);
+                    int b = 5 * (c & 255) - (px[i-1] & 255) - (px[i+1] & 255)
+                            - (px[i-w] & 255) - (px[i+w] & 255);
+                    out[i] = 0xFF000000 | (clamp(r) << 16) | (clamp(g) << 8) | clamp(b);
+                }
+            }
+            Bitmap res = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            res.setPixels(out, 0, w, 0, 0, w, h);
+            if (res != src) src.recycle();
+            return res;
+        } catch (Throwable t) {
+            return src;
+        }
+    }
+
+    private static int clamp(int v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
 
     /** النص فيه حاجة تشبه اسم دوا؟ (عشان نعرف نجرب اتجاهات تانية ولا لأ) */
     private static boolean hasBrandish(String text) {
