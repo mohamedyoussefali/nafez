@@ -45,6 +45,42 @@ public final class PhotoRegressionTest {
         forbiddenLine(ix, "بولي فريش هيالورونات الصوديوم 0.2%", "لاكتات");
         forbiddenLine(ix, "Polyfresh Sodium hyaluronate 0.2% Eye Lubricant 10 ml Orchidia", "فوليت");
 
+        // صورة 4: نفس علبة أرتيسوي بالإنجليزي، والشكل والعدد مكتوبين بالإنجليزي
+        String artisoyEn = "APEX Pharma\nDietary Supplement\nARTISOY\nSupports Joints' Health\n"
+                + "AVOCADO-SOYBEAN UNSAPONIFIABLES CHONDROITIN + GLUCOSAMINE\n30 FILM COATED TABLETS";
+        String[] picks = DrugIndex.pickQueries(ix, artisoyEn);
+        if (picks.length == 0 || picks[0].toUpperCase().indexOf("ARTISOY") < 0) {
+            fail("اختيار الاستعلام لصورة أرتيسوي الإنجليزية = " + (picks.length == 0 ? "مفيش" : picks[0]));
+        } else {
+            System.out.println("ok   query pick [" + short_(artisoyEn) + "] -> " + picks[0]);
+        }
+        ArrayList<DrugIndex.Hit> art = ix.searchLineList("ARTISOY", 1.6f, 3);
+        if (art.isEmpty() || ix.display(art.get(0).id).indexOf("ارتيسوي") < 0) {
+            fail("ARTISOY رجّع " + (art.isEmpty() ? "ولا حاجة" : ix.display(art.get(0).id)));
+        } else {
+            System.out.println("ok   ARTISOY -> " + ix.display(art.get(0).id) + " / " + ix.priceOf(art.get(0).id));
+        }
+        emptyLine(ix, "FILM COATED TABLETS 30");
+        emptyLine(ix, "DIETARY SUPPLEMENT");
+
+        // صورة 5: OCR خربان (الصورة الخامسة على التابلت) — لازم تتقال «مقدرتش أقرا» مش «مش في القاعدة»
+        String junk = "9·7·3·un · as·&·in · as·3·7·9";
+        if (DrugIndex.looksReadable(junk)) fail("نص خربان اتقال عليه مقروء: " + junk);
+        else System.out.println("ok   junk [" + junk + "] -> مش مقروء");
+        String[] junkPicks = DrugIndex.pickQueries(ix, junk);
+        if (junkPicks.length > 0) fail("نص خربان طلّع استعلام: " + junkPicks[0]);
+        else System.out.println("ok   junk -> مفيش استعلام");
+
+        // صورة 6: ظهر علبة بولي فريش بالعربي (بعد تصحيح اتجاه الصورة)
+        String back = "بولي فريش\nهيالورونات الصوديوم ٠.٢٪\nمرطب للعين\nمحلول معقم للعين";
+        String[] backPicks = DrugIndex.pickQueries(ix, back);
+        if (backPicks.length == 0 || backPicks[0].indexOf("بولي فريش") < 0) {
+            fail("اختيار الاستعلام لظهر العلبة = " + (backPicks.length == 0 ? "مفيش" : backPicks[0]));
+        } else {
+            System.out.println("ok   query pick [ظهر العلبة] -> " + backPicks[0]);
+        }
+        checkLine(ix, backPicks.length > 0 ? backPicks[0] : "بولي فريش", "بولي فريش");
+
         // كلمة عامة لوحدها ماتجيبش دوا
         emptyLine(ix, "الصوديوم");
         emptyLine(ix, "اوركيديا");

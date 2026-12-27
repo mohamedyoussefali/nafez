@@ -38,11 +38,16 @@ final class DrugIndex {
             "صوديوم","كلوريد","هيدروكلوريد","هيدروكسيد","كبريتات","سترات","لاكتات","بيكربونات","فوسفات",
             "حقن","اقراص","قرص","شراب","مرهم","كريم","موضعي","نقط","قطره","كبسولات","امبول","فيال",
             "مل","جم","مجم","ميكروجرام","وحده","وحدات","تركيز","معلق","محلول","بودره","جل","لبوس",
-            "مكمل","مكملات","غذائي","غذاي","غذائيه","مغلف","مغلفه","فوار","مدعم","فيتامين","فيتامينات","دواء","دوا","علاج","مستحضر","منتج","منتجات",
+            "مكمل","مكملات","غذائي","غذاي","غذائيه","مغلف","مغلفه","فوار","مدعم","مرطب","معكم","معكمه","معقم","معقمه","للعين","لعين","للجلد","للبشره","للفم","فيتامين","فيتامينات","دواء","دوا","علاج","مستحضر","منتج","منتجات",
             "sodium","chloride","hydrochloride","hydroxide","sulphate","sulfate","citrate","lactate","phosphate",
             "eye","eyes","drops","drop","solution","sterile","ophthalmic","lubricant","pharmaceutical","pharma",
             "ind","ltd","co","inc","ml","mg","gm","g","w","v","tablet","tablets","capsule","capsules",
-            "syrup","ointment","cream","injection","spray","gel","suspension","sachet","vial","ampoule"));
+            "syrup","ointment","cream","injection","spray","gel","suspension","sachet","vial","ampoule",
+            "film","coated","softgel","soft","gelatin","dietary","supplement","supplements","iu","pack","strip",
+            "bottle","box","sachet","suppository","suppositories","lozenge","lozenges","powder","granules",
+            "health","supports","support","joints","joint","sterile","single","dose","use","day","per","each",
+            "with","without","plus","free","natural","food","medical","nutrition","nutraceutical","product",
+            "products","manufactured","manufacturer","marketed","distributed","imported","agent","division"));
 
     static final class Hit {
         int id;
@@ -52,6 +57,28 @@ final class DrugIndex {
         boolean confident;
         int matched;
         int ntok;
+    }
+
+    /** كلمات شائعة في أسماء المنتجات (tablet, film, coated...) — بتتحسب من الداتا نفسها. */
+    private java.util.HashSet<String> nameCommon = null;
+
+    private java.util.HashSet<String> nameCommon() {
+        if (nameCommon != null) return nameCommon;
+        java.util.HashMap<String, Integer> df = new java.util.HashMap<String, Integer>();
+        for (int r = 0; r < n; r++) {
+            String[] t = Arabic.tokens(nameN[r]);
+            for (int i = 0; i < t.length; i++) {
+                Integer v = df.get(t[i]);
+                df.put(t[i], v == null ? 1 : v + 1);
+            }
+        }
+        int limit = Math.max(120, n / 100);   // 1% من الصفوف
+        java.util.HashSet<String> out = new java.util.HashSet<String>();
+        for (java.util.Map.Entry<String, Integer> e : df.entrySet()) {
+            if (e.getValue() >= limit) out.add(e.getKey());
+        }
+        nameCommon = out;
+        return out;
     }
 
     /** كلمات أسماء المصانع (Orchidia, Eva, Amoun...) — بتتحسب من عمود الشركة نفسه. */
@@ -272,11 +299,13 @@ final class DrugIndex {
         // وإلا أي دواء فيه «صوديوم» هيطلع لصورة فيها «هيالورونات الصوديوم».
         if (lineMode && !anyDistinctWord(toks)) return out;
         java.util.HashSet<String> manufacturers = lineMode ? coWords() : null;
+        java.util.HashSet<String> common = lineMode ? nameCommon() : null;
         boolean[] distinct = new boolean[m];
         boolean anyDistinct = false;
         for (int i = 0; i < m; i++) {
             distinct[i] = !GENERIC.contains(toks[i]) && !isDigits(toks[i]) && toks[i].length() >= 4
-                    && (manufacturers == null || !manufacturers.contains(toks[i]));
+                    && (manufacturers == null || !manufacturers.contains(toks[i]))
+                    && (common == null || !common.contains(toks[i]));
             if (distinct[i]) anyDistinct = true;
         }
         // جملة المادة الفعالة: أندر كلمتين مميّزتين ورا بعض في السطر لازم يبقوا ورا بعض في الصف
@@ -551,10 +580,109 @@ final class DrugIndex {
         return out;
     }
 
+    /**
+     * اختيار الاستعلام من سطور الـOCR: البراند الأول (أقل كلمات مميّزة وأقصر سطر)،
+     * وبعده سطور المكونات كاملة. السطور اللي كلها فئات/مصانع/أشكال/أعداد بتتشال.
+     * المنطق هنا (مش في الشاشة) عشان يتختبر على الكمبيوتر.
+     */
+    static String[] pickQueries(DrugIndex ix, String ocrText) {
+        String[] lines = ocrText == null ? new String[0] : ocrText.split("\n");
+        ArrayList<String> brand = new ArrayList<String>();
+        final ArrayList<int[]> brandKey = new ArrayList<int[]>();
+        ArrayList<String> ing = new ArrayList<String>();
+        final ArrayList<Integer> ingKey = new ArrayList<Integer>();
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.length() < 3) continue;
+            String[] toks = Arabic.tokens(Arabic.norm(line));
+            int distinct = 0, latin = 0, inNames = 0, rarest = Integer.MAX_VALUE;
+            for (int k = 0; k < toks.length; k++) {
+                if (!ix.distinctWord(toks[k])) continue;
+                distinct++;
+                if (!Arabic.isArabic(toks[k])) latin++;
+                int df = ix.dfOf(toks[k]);
+                if (df >= 1) { inNames++; if (df < rarest) rarest = df; }
+            }
+            if (distinct == 0) continue;
+            // كلمة براند = كلمة مميّزة وموجودة فعلاً في أسماء منتجات.
+            // سطر كله كلام مش موجود في الأسماء (Supports Joints Health) مش براند.
+            if (inNames > 0 && distinct <= 4) {
+                brand.add(line);
+                brandKey.add(new int[]{distinct, rarest == Integer.MAX_VALUE ? 999999 : rarest,
+                        latin > 0 ? 0 : 1, line.length()});
+            } else {
+                ing.add(line);
+                ingKey.add(distinct);
+            }
+        }
+        Integer[] bi = new Integer[brand.size()];
+        for (int i = 0; i < bi.length; i++) bi[i] = i;
+        java.util.Arrays.sort(bi, new java.util.Comparator<Integer>() {
+            public int compare(Integer a, Integer b) {
+                int[] ka = brandKey.get(a), kb = brandKey.get(b);
+                if (ka[0] != kb[0]) return ka[0] - kb[0];      // أقل كلمات = اسم دوا
+                if (ka[1] != kb[1]) return ka[1] - kb[1];      // الأندر أولاً
+                if (ka[2] != kb[2]) return ka[2] - kb[2];      // اللاتيني قبل العربي
+                return ka[3] - kb[3];
+            }
+        });
+        Integer[] ii = new Integer[ing.size()];
+        for (int i = 0; i < ii.length; i++) ii[i] = i;
+        java.util.Arrays.sort(ii, new java.util.Comparator<Integer>() {
+            public int compare(Integer a, Integer b) { return ingKey.get(b) - ingKey.get(a); }
+        });
+        String[] out = new String[brand.size() + ing.size()];
+        int k = 0;
+        for (int i = 0; i < bi.length; i++) out[k++] = brand.get(bi[i]);
+        for (int i = 0; i < ii.length; i++) out[k++] = ing.get(ii[i]);
+        return out;
+    }
+
+    /** النص ده كلام مقروء فعلاً ولا خربطة OCR؟ (عشان نقول «مقدرتش أقرا» بدل «مش في القاعدة») */
+    static boolean looksReadable(String text) {
+        if (text == null) return false;
+        int letters = 0, longTokens = 0, longest = 0;
+        String[] toks = text.split("\\s+");
+        for (int i = 0; i < toks.length; i++) {
+            int n = 0;
+            for (int k = 0; k < toks[i].length(); k++) {
+                char c = toks[i].charAt(k);
+                if (Character.isLetter(c) || (c >= 0x0621 && c <= 0x064A)) n++;
+            }
+            letters += n;
+            if (n >= 4) longTokens++;
+            if (n > longest) longest = n;
+        }
+        // الخربطة بتطلع كسر كلمات قصيرة: لازم كلمة 6 حروف أو كلمتين 4+
+        return letters >= 8 && (longTokens >= 2 || longest >= 6);
+    }
+
+    /** كام صف فيه الكلمة دي في أسماء المنتجات — بتحدد ندرتها. */
+    int dfOf(String tok) {
+        Integer v = nameDf().get(tok);
+        return v == null ? 0 : v;
+    }
+
+    private java.util.HashMap<String, Integer> nameDfMap = null;
+
+    private java.util.HashMap<String, Integer> nameDf() {
+        if (nameDfMap != null) return nameDfMap;
+        java.util.HashMap<String, Integer> df = new java.util.HashMap<String, Integer>();
+        for (int r = 0; r < n; r++) {
+            String[] t = Arabic.tokens(nameN[r]);
+            for (int i = 0; i < t.length; i++) {
+                Integer v = df.get(t[i]);
+                df.put(t[i], v == null ? 1 : v + 1);
+            }
+        }
+        nameDfMap = df;
+        return df;
+    }
+
     /** كلمة تصلح إنها مفتاح بحث: مش فئة، مش مصنع، مش رقم، وطويلة كفاية. */
     boolean distinctWord(String tok) {
         return tok != null && !GENERIC.contains(tok) && !isDigits(tok) && tok.length() >= 4
-                && !coWords().contains(tok);
+                && !coWords().contains(tok) && !nameCommon().contains(tok);
     }
 
     static boolean anyDistinctWord(String[] toks) {

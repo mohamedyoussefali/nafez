@@ -249,6 +249,8 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 final java.util.HashMap<Integer, String> why = new java.util.HashMap<Integer, String>();
                 confidentHit = false;
                 alternatives = false;
+                queryUsed = "";
+                ocrInfo = "";
                 String note = "";
                 String ocrText = "";
                 try {
@@ -282,11 +284,13 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         }
                         Ocr.Result r = ocr.read(bmp);
                         ocrText = r.text;
+                        ocrInfo = "اتقرا باتجاه " + r.rotation + "° وثقة " + r.conf;
                         DrugIndex ix = Pharmacy.index();
                         if (ix == null) {
                             note = "قاعدة الأدوية لسه بتتجهز — جرّب بعد شوية";
-                        } else if (r.text.trim().length() < 3 || r.conf < 25) {
-                            note = "الصورة مش واضحة — قرّب الكاميرا من الاسم وخد صورة تانية";
+                        } else if (!looksReadable(r.text)) {
+                            // (3) الاسم ماتقراش: ممنوع نقول إن الدوا مش في القاعدة
+                            note = "مقدرتش أقرا اسم الدوا — قرّب الكاميرا من الاسم أو صوّر تاني";
                         } else {
                             matchLines(ix, r.text, found, why);
                             // محاولة تانية: علب كتير مكتوبة أبيض على لون غامق
@@ -311,6 +315,10 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 } catch (Throwable e) {
                     note = "حصلت مشكلة: " + e.getClass().getSimpleName();
                 }
+                if (found.isEmpty() && note.length() == 0 && looksReadable(ocrText)) {
+                    // (2) اتقرا فعلاً ومش موجود: ده كلام عن القاعدة، بنقوله بصراحة
+                    note = "قريت النص بس مفيش دوا مطابق في قاعدة الأدوية";
+                }
                 show(found, note, ocrText, why);
             }
         }).start();
@@ -321,61 +329,44 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private boolean confidentHit = false;
     /** النتايج دي بديل بنفس المكونات، مش نفس الدوا */
     private boolean alternatives = false;
+    /** الاستعلام اللي اتبحث بيه فعلاً — بيظهر تحت النتيجة */
+    private String queryUsed = "";
+    /** اتجاه الصورة وثقة القراية — بيظهروا تحت النتيجة */
+    private String ocrInfo = "";
 
     /**
      * اختيار الاستعلام قبل أي بحث: البراند هو المفتاح، مش أي سطر بيرجّع نتايج.
      * الفئات (مكمل غذائي)، المصانع (APEX, Orchidia)، الأملاح (صوديوم)،
      * والتركيزات (0.2%، 30 قرص) ممنوعة تبقى مفتاح بحث.
      */
+    /**
+     * الاختيار بقى في DrugIndex.pickQueries: البراند أولاً، وبعده جملة المكونات،
+     * والفئات/المصانع/الأشكال/الأعداد ممنوعة تبقى استعلام في أي لغة.
+     */
+    private static boolean looksReadable(String text) { return DrugIndex.looksReadable(text); }
+
     private void matchLines(DrugIndex ix, String text, List<DrugDb.Drug> found, java.util.Map<Integer, String> why) {
-        String[] lines = text == null ? new String[0] : text.split("\n");
-        ArrayList<String> brandLines = new ArrayList<String>();
-        ArrayList<String> ingredientLines = new ArrayList<String>();
-        for (int i = 0; i < lines.length; i++) {
-            String line = lines[i].trim();
-            if (line.length() < 3) continue;
-            if (mostlyDigits(line)) continue;
-            String[] toks = Arabic.tokens(Arabic.norm(line));
-            int distinct = 0;
-            boolean latin = false;
-            for (int k = 0; k < toks.length; k++) {
-                if (!ix.distinctWord(toks[k])) continue;
-                distinct++;
-                if (!Arabic.isArabic(toks[k])) latin = true;
-            }
-            if (distinct == 0) continue;          // السطر كله فئة/مصنع/تركيز: مايبقاش مفتاح بحث
-            if (distinct <= 3) brandLines.add(line); else ingredientLines.add(line);
-        }
-
-        // 1) البراند أولاً
-        for (int i = 0; i < brandLines.size() && found.size() < 6; i++) {
-            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(brandLines.get(i), 1.6f, 3);
+        String[] queries = DrugIndex.pickQueries(ix, text);
+        for (int i = 0; i < queries.length && found.size() < 6; i++) {
+            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(queries[i], 1.6f, 3);
+            if (hits.isEmpty()) continue;
+            boolean brandQuery = found.isEmpty() && i == 0;
             for (int k = 0; k < hits.size(); k++) {
                 DrugDb.Drug d = Pharmacy.db(this).byId(hits.get(k).id);
                 if (d != null && !has(found, d.id)) {
-                    if (found.isEmpty()) confidentHit = hits.get(k).confident;
+                    if (found.isEmpty()) confidentHit = hits.get(k).confident && brandQuery;
                     found.add(d);
-                    why.put(d.id, brandLines.get(i));
+                    why.put(d.id, queries[i]);
                 }
             }
-            if (!found.isEmpty()) return;
-        }
-
-        // 2) لو البراند مش موجود: جملة المكونات كاملة، وبتتعلن كبديل مش كإجابة
-        for (int i = 0; i < ingredientLines.size() && found.size() < 6; i++) {
-            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(ingredientLines.get(i), 1.6f, 3);
-            for (int k = 0; k < hits.size(); k++) {
-                DrugDb.Drug d = Pharmacy.db(this).byId(hits.get(k).id);
-                if (d != null && !has(found, d.id)) {
-                    if (found.isEmpty()) confidentHit = false;
-                    found.add(d);
-                    why.put(d.id, ingredientLines.get(i));
-                }
+            if (!found.isEmpty()) {
+                alternatives = !confidentHit;
+                queryUsed = queries[i];
+                return;
             }
-            if (!found.isEmpty()) { alternatives = true; return; }
         }
-        // 3) مفيش حاجة: الشاشة بتفضل فاضية بقول صريح، مش بنخترع نتيجة
     }
+
 
 
     /** نسخة معكوسة (نص أبيض على خلفية غامقة). */
@@ -455,10 +446,15 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                     shoot.setText("صوّر تاني");
                     shoot.setEnabled(true);
                     addText(ocrText.length() > 0 ? "النص اللي اتقرا: " + shorten(ocrText) : "", 11, 0xFFAAAAAA);
+                    if (queryUsed.length() > 0) addText("اللي بحثنا بيه: " + queryUsed, 11, 0xFFAAAAAA);
+                    if (ocrInfo.length() > 0) addText(ocrInfo, 11, 0xFFAAAAAA);
                     return;
                 }
                 if (confidentHit && !alternatives) {
                     status.setText(found.size() == 1 ? "لاقينا الدوا" : "لاقينا " + found.size() + " أدوية");
+                if (ocrText.length() > 0) addText("النص اللي اتقرا: " + shorten(ocrText), 11, 0xFFAAAAAA);
+                if (ocrInfo.length() > 0) addText(ocrInfo, 11, 0xFFAAAAAA);
+                if (queryUsed.length() > 0) addText("اللي بحثنا بيه: " + queryUsed, 11, 0xFFAAAAAA);
                 } else {
                     status.setText("منتجات بنفس المكونات، مش نفس الدوا — اتأكد من الاسم قبل ما تعتمد عليها");
                 }
