@@ -127,9 +127,18 @@ final class DrugDb extends SQLiteOpenHelper {
     Result importFile(File f, Progress p) {
         Result r = new Result();
         try {
+            // بنبص على أول بايتين مش على امتداد الاسم: السيرفر ساعات بيسمّي الملف .gz
+            // وهو في الحقيقة CSV عادي (أو العكس)، والامتداد لوحده بيخلّي الاستيراد يفشل
             Reader rd;
-            if (f.getName().endsWith(".gz")) rd = new InputStreamReader(new GZIPInputStream(new FileInputStream(f), 1 << 16), "UTF-8");
-            else rd = new InputStreamReader(new FileInputStream(f), "UTF-8");
+            java.io.BufferedInputStream bin = new java.io.BufferedInputStream(new FileInputStream(f), 1 << 16);
+            bin.mark(2);
+            int b1 = bin.read(), b2 = bin.read();
+            bin.reset();
+            if (b1 == 0x1f && b2 == 0x8b) {
+                rd = new InputStreamReader(new GZIPInputStream(bin, 1 << 16), "UTF-8");
+            } else {
+                rd = new InputStreamReader(bin, "UTF-8");
+            }
             r = importStream(rd, p);
         } catch (Throwable e) {
             r.error = e.getClass().getSimpleName() + ": " + e.getMessage();
