@@ -370,11 +370,18 @@ public class MainActivity extends Activity {
     }
 
     // a feed notification carries the site or product it is about; open it inside the app
+    private int pendingDrugId = 0;
+
     private void openDrug(android.content.Intent it) {
         if (it == null) return;
         int id = it.getIntExtra("drug_id", 0);
         if (id <= 0) return;
-        try { Pharmacy.showDrug(this, id); } catch (Throwable ig) { }
+        // الشاشة بتتفتح بعد شاشة البداية، وإلا السبلاش بيمسحها
+        pendingDrugId = id;
+        if (firstFrameDone) {
+            pendingDrugId = 0;
+            try { Pharmacy.showDrug(this, id); } catch (Throwable ig) { }
+        }
     }
 
     private void openFromNotification(android.content.Intent it) {
@@ -881,6 +888,12 @@ public class MainActivity extends Activity {
                 firstFrameDone = true;
                 try {
                     if (screen == SPLASH) showHome();
+                    if (pendingDrugId > 0) {
+                        int id = pendingDrugId;
+                        pendingDrugId = 0;
+                        try { Pharmacy.showDrug(MainActivity.this, id); } catch (Throwable ig) { }
+                        return;
+                    }
                     if (pendingQuery != null || pendingCat >= 0) { applyPending(); return; }
                 } catch (Throwable e) {
                     android.util.Log.e("NAFEZ", "home", e);
@@ -2372,6 +2385,11 @@ public class MainActivity extends Activity {
             if (!path.isEmpty()) showSubs(); else showHome();
             return;
         }
+        if (screen == MainActivity.SCR_PHARMACY_SEARCH || screen == MainActivity.SCR_PHARMACY_DRUG) {
+            Pharmacy.showHome(this);
+            return;
+        }
+        if (screen == MainActivity.SCR_PHARMACY) { showHome(); return; }
         if (screen == SPLASH) { showHome(); return; }
         super.onBackPressed();
     }
@@ -3182,6 +3200,11 @@ public class MainActivity extends Activity {
                 st2.setStrokeWidth(w * 0.09f);
                 android.graphics.RectF rf = new android.graphics.RectF(w * 0.30f, h * 0.10f, w * 0.70f, h * 0.50f);
                 cv.drawArc(rf, 180f, 180f, false, st2);
+            } else if (kind == 4) {
+                // صليب الصيدلية
+                float bw = w * 0.26f, bh = h * 0.86f, bw2 = w * 0.86f, bh2 = h * 0.26f;
+                cv.drawRect(w * 0.5f - bw / 2f, h * 0.5f - bh / 2f, w * 0.5f + bw / 2f, h * 0.5f + bh / 2f, paint);
+                cv.drawRect(w * 0.5f - bw2 / 2f, h * 0.5f - bh2 / 2f, w * 0.5f + bw2 / 2f, h * 0.5f + bh2 / 2f, paint);
             } else {
                 android.graphics.Path st = new android.graphics.Path();
                 float cx = w / 2f, cy = h / 2f, R = w * 0.46f, r = w * 0.13f;

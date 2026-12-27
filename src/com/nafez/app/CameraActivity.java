@@ -263,8 +263,8 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                     }
                     if (found.isEmpty()) {
                         // 2) OCR للإطار كامل
-                        Ocr ocr = new Ocr();
-                        if (!ocr.init(CameraActivity.this)) {
+                        Ocr ocr = Pharmacy.ocr(CameraActivity.this);
+                        if (!ocr.ready()) {
                             note = "محرك القراءة مش جاهز: " + ocr.error();
                             show(found, note, "", why);
                             return;
@@ -280,13 +280,17 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             matchLines(ix, r.text, found, why);
                             // محاولة تانية: علب كتير مكتوبة أبيض على لون غامق
                             if (found.isEmpty()) {
-                                Ocr.Result inv = ocr.read(invert(bmp));
+                                Bitmap invBmp = invert(bmp);
+                                Ocr.Result inv = ocr.read(invBmp);
+                                if (invBmp != bmp) invBmp.recycle();
                                 ocrText = (ocrText + "\n" + inv.text).trim();
                                 matchLines(ix, inv.text, found, why);
                             }
-                            // محاولة تالتة: نص الصورة مكبّر (لو الاسم صغير أو بعيد)
+                            // محاولة تالتة: وسط الصورة مكبّر (لو الاسم صغير أو بعيد)
                             if (found.isEmpty()) {
-                                Ocr.Result crop = ocr.read(centerCrop(bmp));
+                                Bitmap cropBmp = centerCrop(bmp);
+                                Ocr.Result crop = ocr.read(cropBmp);
+                                if (cropBmp != bmp) cropBmp.recycle();
                                 ocrText = (ocrText + "\n" + crop.text).trim();
                                 matchLines(ix, crop.text, found, why);
                             }

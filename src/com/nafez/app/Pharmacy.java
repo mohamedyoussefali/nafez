@@ -35,6 +35,7 @@ final class Pharmacy {
     static final int ST_EMPTY = 0, ST_BUILDING = 1, ST_READY = 2, ST_FAILED = 3;
 
     private static DrugDb db;
+    private static Ocr ocr;   // محرك قراءة واحد يتعاد استخدامه (كل محرك بيحجز ذاكرة كبيرة)
     private static DrugIndex idx;
     private static int state = ST_EMPTY;
     private static int built = 0, total = 0;
@@ -52,6 +53,17 @@ final class Pharmacy {
     static synchronized int state() { return state; }
     static synchronized int built() { return built; }
     static synchronized String err() { return err; }
+
+    /** محرك OCR مشترك — بيتفتح مرة ويتقفل مع التطبيق. */
+    static synchronized Ocr ocr(Context c) {
+        if (ocr == null) ocr = new Ocr();
+        if (!ocr.ready() && !ocr.init(c)) return ocr;
+        return ocr;
+    }
+
+    static synchronized void closeOcr() {
+        if (ocr != null) { ocr.close(); ocr = null; }
+    }
 
     static synchronized DrugDb db(Context c) {
         if (db == null) db = new DrugDb(c);
