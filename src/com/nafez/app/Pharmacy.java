@@ -115,15 +115,26 @@ final class Pharmacy {
         new Thread(new Runnable() {
             public void run() {
                 DrugIndex ix = new DrugIndex();
-                d.fillIndex(ix, new DrugDb.Progress() {
-                    public void progress(int done, int t, String phase) { built = done; }
-                });
+                try {
+                    d.fillIndex(ix, new DrugDb.Progress() {
+                        public void progress(int done, int t, String phase) { built = done; }
+                    });
+                } catch (Throwable e) {
+                    // قاعدة تالفة أو ذاكرة قليلة: لازم نقول للمستخدم، مش نفضل «بيتجهز» للأبد
+                    synchronized (Pharmacy.class) {
+                        state = ST_FAILED;
+                        err = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+                        started = false;
+                    }
+                    a.runOnUiThread(new Runnable() { public void run() { if (a.screen == MainActivity.SCR_PHARMACY) showHome(a); } });
+                    return;
+                }
                 synchronized (Pharmacy.class) {
                     idx = ix;
                     built = ix.size();
                     total = ix.size();
                     state = ix.size() > 100 ? ST_READY : ST_FAILED;
-                    if (state == ST_FAILED) err = "الفهرس فاضي";
+                    if (state == ST_FAILED) { err = "الفهرس فاضي"; started = false; }
                     readyAt = System.currentTimeMillis();
                 }
                 a.runOnUiThread(new Runnable() {

@@ -195,6 +195,14 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         super.onResume();
         if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{android.Manifest.permission.CAMERA}, REQ_CAM);
+        } else if (camera == null && preview != null) {
+            // رجع من تطبيق تاني: الكاميرا اتقفلت في onPause ولازم تتفتح تاني
+            try {
+                if (preview.getHolder().getSurface() != null && preview.getHolder().getSurface().isValid()) {
+                    openCamera(preview.getHolder());
+                }
+            } catch (Throwable ignored) {
+            }
         }
     }
 
