@@ -280,6 +280,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        registerBackIfNeeded();
         if (!SignatureCheck.ok(this)) {
             android.widget.TextView tv = new android.widget.TextView(this);
             tv.setText("النسخة دي مش موقعة بمفتاحنا، فمش هتشتغل. نزّل النسخة الأصلية من مكانها.");
@@ -2349,51 +2350,94 @@ public class MainActivity extends Activity {
     }
 
     public void onBackPressed() {
-        android.util.Log.e("NAFEZ","back screen="+screen);
-        if (screen == BROWSER) {
-            if (web != null && web.canGoBack()) { web.goBack(); return; }
-            if (web != null) { web.stopLoading(); web.destroy(); web = null; }
-            showSources();
-            return;
-        }
-        if (screen == SOURCES) { showHome(); return; }
-        if (screen == WEB) { if (lastShown != null) showDetail(lastShown); else showHome(); return; }
-        if (screen == CHANGES || screen == CATS) { showHome(); return; }
-        if (screen == DETAIL) {
-            if (detailFrom == 1) {                       // came from a category or the search results
-                if (lastQuery.length() > 0) openSearch(lastQuery); else openCategory(openCat);
+        if (!handleBack()) super.onBackPressed();
+    }
+
+    /**
+     * زرار الرجوع: true = اتعاملنا معاه جوه التطبيق، false = اطلع بره.
+     *
+     * القاعدة اللي الكود بيمشي عليها: مفيش شاشة بتخرج من التطبيق غير الرئيسية.
+     * أي شاشة تانية بترجع خطوة واحدة لفوق، وأي شاشة مش معروفة (رقم غلط، أو شاشة
+     * اتفتحت من غير ما تسجل نفسها) بترجع للرئيسية — مش بتقفل التطبيق.
+     */
+    boolean handleBack() {
+        try {
+            android.util.Log.e("NAFEZ", "back screen=" + screen);
+            if (screen == BROWSER) {
+                if (web != null && web.canGoBack()) { web.goBack(); return true; }
+                if (web != null) { web.stopLoading(); web.destroy(); web = null; }
+                showSources();
+                return true;
+            }
+            if (screen == SOURCES) { showHome(); return true; }
+            if (screen == WEB) { if (lastShown != null) showDetail(lastShown); else showHome(); return true; }
+            if (screen == CHANGES || screen == CATS) { showHome(); return true; }
+            if (screen == DETAIL) {
+                if (detailFrom == 1) {                       // came from a category or the search results
+                    if (lastQuery.length() > 0) openSearch(lastQuery); else openCategory(openCat);
+                    detailFrom = 0;
+                    return true;
+                }
                 detailFrom = 0;
-                return;
+                openSection(secTitle, secKey, currentCollections());
+                return true;
             }
-            detailFrom = 0;
-            openSection(secTitle, secKey, currentCollections());
-            return;
-        }
-        // a category or search screen pops back to the home screen, never out of the app
-        if (screen == SEARCH) { showHome(); return; }
-        if (screen == LIST) {
-            if (!listStack.isEmpty()) {
-                ListState s = listStack.remove(listStack.size() - 1);
-                secFilters = s.filters;
-                openSection(s.title, s.key, s.colls);
-                return;
+            // a category or search screen pops back to the home screen, never out of the app
+            if (screen == SEARCH) { showHome(); return true; }
+            if (screen == LIST) {
+                if (!listStack.isEmpty()) {
+                    ListState s = listStack.remove(listStack.size() - 1);
+                    secFilters = s.filters;
+                    openSection(s.title, s.key, s.colls);
+                    return true;
+                }
+                if (!path.isEmpty()) path.remove(path.size() - 1);
+                if (!path.isEmpty()) showSubs(); else showHome();
+                return true;
             }
-            if (!path.isEmpty()) path.remove(path.size() - 1);
-            if (!path.isEmpty()) showSubs(); else showHome();
-            return;
+            if (screen == SUBS) {
+                if (!path.isEmpty()) path.remove(path.size() - 1);
+                if (!path.isEmpty()) showSubs(); else showHome();
+                return true;
+            }
+            // الدواء: لو جاي من نتايج البحث، الرجوع بيرجّعه للبحث بنفس النص
+            if (screen == SCR_PHARMACY_DRUG && Pharmacy.drugFrom == 1) {
+                Pharmacy.backToSearch(this);
+                return true;
+            }
+            if (screen == SCR_PHARMACY_SEARCH || screen == SCR_PHARMACY_DRUG) {
+                Pharmacy.showHome(this);
+                return true;
+            }
+            if (screen == SCR_PHARMACY) { showHome(); return true; }
+            if (screen == SPLASH) { showHome(); return true; }
+            if (screen == HOME) return false;
+            // أي شاشة تانية: ارجع للرئيسية، وماتخرجش من التطبيق
+            showHome();
+            return true;
+        } catch (Throwable e) {
+            android.util.Log.e("NAFEZ", "back failed", e);
+            try { showHome(); return true; } catch (Throwable ig) { return false; }
         }
-        if (screen == SUBS) {
-            if (!path.isEmpty()) path.remove(path.size() - 1);
-            if (!path.isEmpty()) showSubs(); else showHome();
-            return;
+    }
+
+    /** أندرويد 13+ بيسأل الرجوع من خلال OnBackInvokedDispatcher، فبنربط نفس المنطق هناك كمان. */
+    private static final class BackApi33 {
+        static void register(final MainActivity a) {
+            a.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    new android.window.OnBackInvokedCallback() {
+                        public void onBackInvoked() {
+                            if (!a.handleBack()) a.finish();
+                        }
+                    });
         }
-        if (screen == MainActivity.SCR_PHARMACY_SEARCH || screen == MainActivity.SCR_PHARMACY_DRUG) {
-            Pharmacy.showHome(this);
-            return;
+    }
+
+    private void registerBackIfNeeded() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            try { BackApi33.register(this); } catch (Throwable e) { android.util.Log.e("NAFEZ", "back dispatcher", e); }
         }
-        if (screen == MainActivity.SCR_PHARMACY) { showHome(); return; }
-        if (screen == SPLASH) { showHome(); return; }
-        super.onBackPressed();
     }
 
     protected void onDestroy() {

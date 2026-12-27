@@ -307,7 +307,17 @@ final class Pharmacy {
 
     // ===================== شاشة البحث =====================
 
-    static void showSearch(final MainActivity a) {
+    /** نص آخر بحث — بيرجع زي ما هو لما ترجع من شاشة الدواء */
+    static String lastQuery = "";
+    /** الدواء اتفتح منين: 0 = الصيدلية، 1 = نتايج البحث */
+    static int drugFrom = 0;
+
+    static void showSearch(final MainActivity a) { lastQuery = ""; showSearch(a, ""); }
+
+    /** رجوع من شاشة الدواء: نفس البحث اللي كان مكتوب */
+    static void backToSearch(final MainActivity a) { showSearch(a, lastQuery); }
+
+    static void showSearch(final MainActivity a, final String initial) {
         a.screen = MainActivity.SCR_PHARMACY_SEARCH;
         chrome(a);
         a.root.removeAllViews();
@@ -431,10 +441,15 @@ final class Pharmacy {
             public void beforeTextChanged(CharSequence s, int st, int c, int af) { }
             public void onTextChanged(CharSequence s, int st, int b, int c) { }
             public void afterTextChanged(Editable s) {
+                lastQuery = s.toString();
                 a.handler.removeCallbacks(run);
                 a.handler.postDelayed(run, 160);
             }
         });
+        if (initial != null && initial.length() > 0) {
+            q.setText(initial);
+            q.setSelection(initial.length());
+        }
         q.requestFocus();
         run.run();
     }
@@ -490,6 +505,7 @@ final class Pharmacy {
             Toast.makeText(a, "الدواء مش موجود في القاعدة", Toast.LENGTH_SHORT).show();
             return;
         }
+        drugFrom = (a.screen == MainActivity.SCR_PHARMACY_SEARCH) ? 1 : 0;
         a.screen = MainActivity.SCR_PHARMACY_DRUG;
         chrome(a);
         rememberRecent(a, id);
