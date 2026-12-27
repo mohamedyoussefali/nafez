@@ -31,6 +31,10 @@ final class Ocr {
     private TessBaseAPI apiEn;    // إنجليزي لوحده
     private boolean ready = false;
     private String err = "";
+    private Context ctx;
+    private Result mlBlocks;
+    private String mlErr = "";
+    String mlkitError() { return mlErr; }
 
     String error() { return err; }
     boolean ready() { return ready; }
@@ -38,6 +42,7 @@ final class Ocr {
     /** يجهّز المحرك. بيرجّع false لو فشل، والسبب في error(). */
     synchronized boolean init(Context c) {
         if (api != null) return ready;
+        ctx = c;
         try {
             File root = c.getFilesDir();
             File dir = new File(root, "tessdata");
@@ -92,6 +97,20 @@ final class Ocr {
         int rotation = 0;      // الاتجاه اللي اتقرا بيه (0/90/180/270)
         long ms = 0;
         final List<Line> lines = new ArrayList<Line>();
+        final List<Mlkit.Blk> blocks = new ArrayList<Mlkit.Blk>();
+        /** كل بلوك من ML Kit بسطر: h=ارتفاع الحروف، conf، النص. */
+        String blockDump(int max) {
+            StringBuilder b = new StringBuilder();
+            int n = Math.min(max, blocks.size());
+            for (int i = 0; i < n; i++) {
+                Mlkit.Blk k = blocks.get(i);
+                String t = k.text.replace('\n', ' ').trim();
+                if (t.length() > 42) t = t.substring(0, 42);
+                b.append("[h=").append(k.h).append(" w=").append(k.w)
+                 .append(" c=").append(Math.round(k.conf)).append("] ").append(t).append('\n');
+            }
+            return b.toString();
+        }
     }
 
     /** يقرا صورة ويرجّع السطور. conf = ثقة Tesseract للسطر (0-100). */
@@ -117,7 +136,32 @@ final class Ocr {
                 if (c[0] > bestConf) { bestConf = c[0]; rot = rots[i]; }
             }
         }
+        // ML Kit اللاتيني المدمج: بيقرا البراند اللاتيني اللي Tesseract بيضيّعه،
+        // وبيعطينا البلوكات بأبعادها عشان نختار البراند بأكبر ارتفاع حروف.
+        try {
+            Bitmap m1 = variant(bmp, "as-is", 1600);
+            if (m1 != null) {
+                List<Mlkit.Blk> bs = Mlkit.blocks(m1);
+                if (m1 != bmp) m1.recycle();
+                for (int i = 0; i < bs.size(); i++) {
+                    Mlkit.Blk k = bs.get(i);
+                    String t = k.text == null ? "" : k.text.trim();
+                    if (t.length() < 2) continue;
+                    if (scriptPurity(t) < 0.85f) continue;      // لاتيني مخلوط بحروف تانية
+                    if (merged.indexOf(t) < 0) {
+                        if (merged.length() > 0) merged.append('\n');
+                        merged.append(t);
+                    }
+                }
+                Result tmp = new Result();
+                tmp.blocks.addAll(bs);
+                mlBlocks = tmp;
+            }
+        } catch (Throwable t) {
+            mlErr = t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
         Result out = new Result();
+        if (mlBlocks != null) out.blocks.addAll(mlBlocks.blocks);
         out.text = merged.toString().trim();
         out.conf = bestConf;
         out.rotation = rot;

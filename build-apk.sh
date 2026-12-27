@@ -60,8 +60,25 @@ rm -f "$W/AndroidManifest.xml.bak"
 say "1/5 resources (shrink + compile)"
 python3 "$ROOT/shrink-res.py" res "$W/res-shrunk"
 "$AAPT2" compile --dir "$W/res-shrunk" -o "$W/res.zip"
+RESARGS=(-R "$W/res.zip")
+EXTRAPKGS=""
+if [ -d "$ROOT/tools/mlkit-res" ]; then
+  i=0
+  for d in "$ROOT"/tools/mlkit-res/*/; do
+    [ -d "$d" ] || continue
+    "$AAPT2" compile --dir "$d" -o "$W/resx$i.zip" || die "mlkit res compile failed: $d"
+    RESARGS+=(-R "$W/resx$i.zip")
+    i=$((i+1))
+  done
+fi
+# مكتبات ML Kit بتستخدم R بتاعها، فلازم نولّد R لكل باكدج فيه موارد
+if [ -f "$ROOT/tools/mlkit-res/packages.txt" ]; then
+  EXTRAPKGS=$(paste -sd: "$ROOT/tools/mlkit-res/packages.txt")
+fi
+LINKEXTRA=""
+[ -n "$EXTRAPKGS" ] && LINKEXTRA="--extra-packages $EXTRAPKGS"
 "$AAPT2" link -o "$W/base.apk" -I "$AJ" --manifest "$W/AndroidManifest.xml" -A assets \
-  --min-sdk-version 24 --target-sdk-version 34 -R "$W/res.zip" --auto-add-overlay --java "$W/gen"
+  --min-sdk-version 24 --target-sdk-version 34 "${RESARGS[@]}" --auto-add-overlay $LINKEXTRA --java "$W/gen"
 
 LIBDIR="${NAFEZ_LIB:-$ROOT/tools/libs}"
 [ -d "$LIBDIR" ] || die "missing third-party libs folder: $LIBDIR (tesseract4android classes.jar, zxing core.jar)"
@@ -69,7 +86,7 @@ LIBDIR="${NAFEZ_LIB:-$ROOT/tools/libs}"
 say "2/5 java"
 CP="$AJ"; for j in "$LIBDIR"/*.jar; do CP="$CP:$j"; done
 if ! "$JC" -encoding UTF-8 -nowarn -source 8 -target 8 -bootclasspath "$AJ" -cp "$CP" -d "$W/cls" \
-  "$W"/*.java "$W"/gen/com/nafez/app/R.java > "$W/javac.log" 2>&1; then
+  "$W"/*.java $(find "$W/gen" -name '*.java') > "$W/javac.log" 2>&1; then
   grep -v '^Note:' "$W/javac.log" || true
   die "javac failed, the APK was not built"
 fi
@@ -80,7 +97,7 @@ say "3/5 dex (R8: minify + shrink + optimize)"
 [ -f "$ROOT/proguard-rules.pro" ] || die "proguard-rules.pro is missing"
 "$JDIR/bin/java" -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 \
   --release --min-api 24 --lib "$AJ" --output "$W/dex" \
-  --pg-conf "$ROOT/proguard-rules.pro" \
+  --pg-conf "$ROOT/proguard-rules.pro" --pg-conf "$ROOT/tools/mlkit-proguard.pro" \
   --pg-map-output "$W/mapping.txt" "$W/classes.jar" "$LIBDIR"/*.jar
 (cd "$W/dex" && "$JAR" ufM "$W/base.apk" classes.dex)
 

@@ -285,6 +285,14 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         Ocr.Result r = ocr.read(bmp);
                         ocrText = r.text;
                         ocrInfo = "اتقرا باتجاه " + r.rotation + "° وثقة " + r.conf;
+                        // تشخيص: بلوكات ML Kit بارتفاع الحروف والثقة — بتظهر على الشاشة وفي logcat
+                        String mlDump = r.blockDump(8);
+                        if (mlDump.length() > 0) {
+                            ocrText = (ocrText + "\n--- ML Kit ---\n" + mlDump).trim();
+                            android.util.Log.i("NAFEZ-MLKIT", mlDump);
+                        } else if (ocr.mlkitError().length() > 0) {
+                            ocrText = (ocrText + "\nML Kit: " + ocr.mlkitError()).trim();
+                        }
                         DrugIndex ix = Pharmacy.index();
                         if (ix == null) {
                             note = "قاعدة الأدوية لسه بتتجهز — جرّب بعد شوية";

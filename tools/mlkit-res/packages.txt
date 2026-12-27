@@ -1,0 +1,9 @@
+com.google.android.gms.base
+com.google.android.gms.common
+androidx.lifecycle.runtime
+androidx.lifecycle.viewmodel
+androidx.annotation.experimental
+androidx.core
+androidx.activity
+androidx.savedstate
+androidx.fragment

@@ -24,3 +24,17 @@
 -keep public class * extends android.app.Application { *; }
 -keep public class * extends android.content.BroadcastReceiver { *; }
 -keep public class * extends android.content.ContentProvider { *; }
+
+# ML Kit: الكلاسات دي بتتنادى بالاسم من المانيفست ومن meta-data، فلو R8 غيّر اسمها
+# التطبيق مايلاقيهاش وقت التشغيل والكاميرا تفضل فاضية.
+-keep class com.google.mlkit.common.internal.MlKitInitProvider { *; }
+-keep class com.google.mlkit.common.internal.MlKitComponentDiscoveryService { *; }
+-keep class com.google.mlkit.common.internal.CommonComponentRegistrar { *; }
+-keep class com.google.mlkit.vision.common.internal.VisionCommonRegistrar { *; }
+-keep class com.google.mlkit.vision.text.internal.TextRegistrar { *; }
+-keep class com.google.mlkit.vision.text.latin.** { *; }
+-keep class com.google.mlkit.vision.text.bundled.** { *; }
+-keep class com.google.mlkit.vision.text.TextRecognition { *; }
+-keep class com.google.firebase.components.** { *; }
+-keep class com.google.android.datatransport.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_text_bundled_common.** { *; }
