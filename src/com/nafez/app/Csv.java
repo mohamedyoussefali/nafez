@@ -17,7 +17,11 @@ final class Csv {
         boolean quoted = false;
         boolean any = false;
         int c;
-        while ((c = in.read()) != -1) {
+        int pending = -1;   // حرف اتقرا زيادة (لما السطر بينتهي بـCR لوحده)
+        while (true) {
+            if (pending != -1) { c = pending; pending = -1; }
+            else c = in.read();
+            if (c == -1) break;
             char ch = (char) c;
             if (quoted) {
                 if (ch == '"') {
@@ -34,7 +38,7 @@ final class Csv {
                                 fields[nf++] = field.toString(); field.setLength(0);
                                 if (any || nf > 1) cb.row(trim(fields, nf));
                                 nf = 0; any = false;
-                                if (next == '\r') { int n2 = in.read(); if (n2 != '\n' && n2 != -1) { push(ch); } }
+                                if (next == '\r') { int n2 = in.read(); if (n2 != '\n' && n2 != -1) pending = n2; }
                             } else {
                                 field.append((char) next);
                             }
@@ -60,7 +64,7 @@ final class Csv {
                 nf = 0; any = false;
                 if (ch == '\r') {
                     int n2 = in.read();
-                    if (n2 != '\n' && n2 != -1) { /* سطر جديد من نوع CR بس */ }
+                    if (n2 != '\n' && n2 != -1) pending = n2;   // سطر جديد من نوع CR بس
                 }
                 continue;
             }
@@ -73,8 +77,6 @@ final class Csv {
             cb.row(trim(fields, nf));
         }
     }
-
-    private static void push(char c) { /* غير مستخدم: بنتعامل مع CRLF كسطر واحد */ }
 
     private static String[] grow(String[] a) {
         String[] b = new String[a.length + 8];
