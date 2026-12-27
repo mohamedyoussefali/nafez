@@ -472,11 +472,12 @@ final class DrugIndex {
             if (d == 2) return 0.66f;
         }
         if (cheap) return 0f;
-        if (tokSkel != null && tokSkel.length() >= 2 && tokArabic != hayArabic) {
+        if (tokSkel != null && tokSkel.length() >= 3 && tn >= 4 && tokArabic != hayArabic) {
             String hs = Arabic.skel(hay.substring(s, s + len));
-            if (hs.length() > 0) {
-                if (hs.equals(tokSkel)) return 0.86f;
-                if (Math.min(hs.length(), tokSkel.length()) >= 3 && Arabic.dist(hs, tokSkel, 1) == 1) return 0.70f;
+            // سكل قصير (زي dt أو kb) بيتطابق مع حاجات كتير، فمش بنقبله غير لو طويل كفاية
+            if (hs.length() >= 3) {
+                if (hs.equals(tokSkel)) return 0.80f;
+                if (Math.min(hs.length(), tokSkel.length()) >= 4 && Arabic.dist(hs, tokSkel, 1) == 1) return 0.66f;
             }
         }
         if (Math.min(len, tn) >= 4 && diff >= 3) {
