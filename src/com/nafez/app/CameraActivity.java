@@ -120,6 +120,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     public void surfaceDestroyed(SurfaceHolder h) { releaseCamera(); }
 
     private void openCamera(SurfaceHolder h) {
+        if (camera != null) return;   // مفتوحة خلاص: مانفتحهاش مرتين
         try {
             cameraId = 0;
             Camera.CameraInfo info = new Camera.CameraInfo();
