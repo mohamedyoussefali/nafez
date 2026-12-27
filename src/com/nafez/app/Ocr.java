@@ -140,9 +140,11 @@ final class Ocr {
             add(frame, merged, out, apiAr, "as-is", 1600, false);
             // 4) إنجليزي بتباين: بيكمّل سطور زي Eye Lubricant / Sterile
             add(frame, merged, out, apiEn, "contrast", 2000, false);
-            // 5-6) شريط اسم الدوا مكبّر ومحدّد: ده اللي بيقرا البراند الكبير
-            add(frame, merged, out, apiEn, "band-sharp", 2600, false);
-            add(frame, merged, out, apiAr, "band-sharp", 2600, false);
+            // 5-7) شرايط اسم الدوا: العلبة ممكن تكون في أي مكان في الصورة
+            add(frame, merged, out, apiEn, "strip1", 2400, false);
+            add(frame, merged, out, apiAr, "strip1", 2400, false);
+            add(frame, merged, out, apiAr, "strip2", 2400, false);
+            add(frame, merged, out, apiEn, "strip3", 2400, false);
         }
         if (frame != bmp) frame.recycle();
         return out;
@@ -157,6 +159,12 @@ final class Ocr {
         if (v != src) v.recycle();
         String t = r.text == null ? "" : r.text.trim();
         if (t.length() == 0) return;
+        // محرك إنجليزي بيقرا حروف عربية بيطلع خربطة لاتينية — ومحرك عربي بيقرا لاتيني نفس الحكاية.
+        // بنقيس نقاء النص: نسبة الحروف من سكربت واحد. النص المخلوط بيتشال.
+        float purity = scriptPurity(t);
+        boolean arabicText = isMostlyArabic(t);
+        if (arabicText && engine == apiEn && purity < 0.85f) return;   // إنجليزي بيقرا عربي
+        if (!arabicText && engine == apiAr && purity < 0.85f) return;  // عربي بيقرا لاتيني
         if (merged.indexOf(t) < 0) {
             if (merged.length() > 0) merged.append('\n');
             merged.append(t);
@@ -167,10 +175,12 @@ final class Ocr {
     private static Bitmap variant(Bitmap src, String kind, int scale) {
         Bitmap out = src;
         try {
-            if ("band-sharp".equals(kind)) {
+            if (kind != null && kind.startsWith("strip")) {
                 int w = out.getWidth(), h = out.getHeight();
-                int x1 = (int) (w * 0.10f), y1 = (int) (h * 0.15f);
-                int x2 = (int) (w * 0.95f), y2 = (int) (h * 0.45f);
+                float y1f = "strip1".equals(kind) ? 0.10f : ("strip2".equals(kind) ? 0.30f : 0.50f);
+                float y2f = "strip1".equals(kind) ? 0.40f : ("strip2".equals(kind) ? 0.60f : 0.85f);
+                int x1 = (int) (w * 0.05f), y1 = (int) (h * y1f);
+                int x2 = (int) (w * 0.98f), y2 = (int) (h * y2f);
                 if (x2 - x1 > 10 && y2 - y1 > 10) out = sharpen(Bitmap.createBitmap(out, x1, y1, x2 - x1, y2 - y1));
             } else if ("crop-top".equals(kind)) {
                 int w = out.getWidth(), h = out.getHeight();
@@ -189,7 +199,7 @@ final class Ocr {
             }
             int w = out.getWidth(), h = out.getHeight();
             int big = Math.max(w, h);
-            if (big > scale) {
+            if (big > scale || (kind != null && kind.startsWith("strip"))) {
                 float k = (float) scale / big;
                 Bitmap sc = Bitmap.createScaledBitmap(out, Math.max(1,(int)(w*k)), Math.max(1,(int)(h*k)), true);
                 if (sc != out && out != src) out.recycle();
@@ -229,6 +239,29 @@ final class Ocr {
         } catch (Throwable t) {
             return src;
         }
+    }
+
+    /** نسبة الحروف اللي من سكربت واحد (عربي أو لاتيني) لكل الحروف. */
+    static float scriptPurity(String s) {
+        int ar = 0, la = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= 0x0621 && c <= 0x064A) ar++;
+            else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) la++;
+        }
+        int tot = ar + la;
+        if (tot == 0) return 0f;
+        return Math.max(ar, la) / (float) tot;
+    }
+
+    static boolean isMostlyArabic(String s) {
+        int ar = 0, la = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= 0x0621 && c <= 0x064A) ar++;
+            else if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) la++;
+        }
+        return ar > la;
     }
 
     private static int clamp(int v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }

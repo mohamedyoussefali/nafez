@@ -940,6 +940,9 @@ public class MainActivity extends Activity {
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
             public void run() {
                 firstFrameDone = true;
+                // الفهرس بيتجهّز من أول فتحة للتطبيق، مش عند أول دخول للصيدلية —
+                // عشان «بتتجهز» ماتظهرش كل مرة يفتح التطبيق بعد تحديث
+                try { Pharmacy.start(MainActivity.this); } catch (Throwable ig) { }
                 try {
                     if (screen == SPLASH) showHome();
                     if (pendingDrugId > 0) {

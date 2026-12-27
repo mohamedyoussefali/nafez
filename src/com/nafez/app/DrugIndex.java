@@ -509,6 +509,18 @@ final class DrugIndex {
                 // المصنّع والشكل والتركيز لوحدهم مايكفيوش.
                 if (onlyNumbers) continue;
                 boolean ingPhrase = distinctPhraseInIng;
+                // كام كلمة مميّزة اتطابقت فعلاً؟
+                int distinctMatched = 0;
+                int distinctCount = 0;
+                for (int i = 0; i < m; i++) {
+                    if (!distinct[i]) continue;
+                    distinctCount++;
+                    float qq = Math.max(qn[i], Math.max(qi[i], qc[i]));
+                    if (qq >= 0.78f) distinctMatched++;
+                }
+                // كلمة واحدة غامضة مش كفاية لما السطر فيه أكتر من كلمة مميّزة:
+                // «GLIAN» مش «جلوكوزامين»، ومطابقة حرف أو اتنين بتطلّع غسول للسيدات.
+                if (!brandPhrase && !distinctPhraseInIng && distinctCount > 1 && distinctMatched < 2) continue;
                 // براند = كلمة مميّزة في أول كلمتين من الاسم (البراند بيبدأ الاسم دايماً).
                 // «اوركيديا» في «ميثيل فوليت اوركيديا» مش براند، فهي في آخر الاسم.
                 boolean brandWord = false;
