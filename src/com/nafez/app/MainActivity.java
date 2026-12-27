@@ -362,6 +362,8 @@ public class MainActivity extends Activity {
 
     protected void onNewIntent(android.content.Intent intent) {
         super.onNewIntent(intent);
+        // التطبيق شغال والكاميرا رجّعت نتيجة: لازم تفتح شاشة الدواء
+        try { openDrug(intent); } catch (Throwable ig) { }
         try {
             setIntent(intent);
             if (intent != null && intent.getBooleanExtra("open_update", false)) guardedCheck();

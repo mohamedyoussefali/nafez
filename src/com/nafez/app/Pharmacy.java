@@ -147,9 +147,19 @@ final class Pharmacy {
 
     // ===================== الشاشة الرئيسية =====================
 
+    /** شاشات الصيدلية من غير شريط عنوان ومن غير زر الدعم. */
+    private static void chrome(MainActivity a) {
+        try {
+            android.app.ActionBar ab = a.getActionBar();
+            if (ab != null) ab.hide();
+        } catch (Throwable ignored) {
+        }
+        try { Support.setVisible(false); } catch (Throwable ignored) { }
+    }
+
     static void showHome(final MainActivity a) {
         a.screen = MainActivity.SCR_PHARMACY;
-        try { Support.setVisible(false); } catch (Throwable ignored) { }
+        chrome(a);
         a.root.removeAllViews();
         ScrollView sc = new ScrollView(a);
         sc.setBackgroundColor(a.BG);
@@ -280,6 +290,7 @@ final class Pharmacy {
 
     static void showSearch(final MainActivity a) {
         a.screen = MainActivity.SCR_PHARMACY_SEARCH;
+        chrome(a);
         a.root.removeAllViews();
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -453,6 +464,7 @@ final class Pharmacy {
             return;
         }
         a.screen = MainActivity.SCR_PHARMACY_DRUG;
+        chrome(a);
         rememberRecent(a, id);
         a.root.removeAllViews();
         ScrollView sc = new ScrollView(a);
