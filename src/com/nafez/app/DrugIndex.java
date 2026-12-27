@@ -30,14 +30,32 @@ final class DrugIndex {
             "سعر","جمهور","مصر","جمهوريه","عربيه","اطفال","ادويه","شركه","جم","جرام","مجم","مل","مصنع","مستورد","عبوه",
             "دوليه","وحده","وحدات","حقن","عضل","وريد","فموي","للفم","بالفم","مضغ","قابل","للاستعمال"));
 
+    /**
+     * كلمات مالهاش قوة تمييز في الكتالوج ده: أملاح شايعة، أشكال دواء، وحدات.
+     * مطابقة واحدة من دول عمرها ما تكفي لوحدها إننا نعرض دواء.
+     */
+    private static final java.util.HashSet<String> GENERIC = new java.util.HashSet<String>(java.util.Arrays.asList(
+            "صوديوم","كلوريد","هيدروكلوريد","هيدروكسيد","كبريتات","سترات","لاكتات","بيكربونات","فوسفات",
+            "حقن","اقراص","قرص","شراب","مرهم","كريم","موضعي","نقط","قطره","كبسولات","امبول","فيال",
+            "مل","جم","مجم","ميكروجرام","وحده","وحدات","تركيز","معلق","محلول","بودره","جل","لبوس",
+            "مكمل","مكملات","غذائي","غذاي","غذائيه","مغلف","مغلفه","فوار","مدعم","فيتامين","فيتامينات","دواء","دوا","علاج","مستحضر","منتج","منتجات",
+            "sodium","chloride","hydrochloride","hydroxide","sulphate","sulfate","citrate","lactate","phosphate",
+            "eye","eyes","drops","drop","solution","sterile","ophthalmic","lubricant","pharmaceutical","pharma",
+            "ind","ltd","co","inc","ml","mg","gm","g","w","v","tablet","tablets","capsule","capsules",
+            "syrup","ointment","cream","injection","spray","gel","suspension","sachet","vial","ampoule"));
+
     static final class Hit {
         int id;
         float score;
         float abs;
         boolean nameHit;
+        boolean confident;
         int matched;
         int ntok;
     }
+
+    /** كلمات أسماء المصانع (Orchidia, Eva, Amoun...) — بتتحسب من عمود الشركة نفسه. */
+    private java.util.HashSet<String> coWords = null;
 
     private int n = 0;
     private int cap = 4096;
@@ -172,8 +190,8 @@ final class DrugIndex {
         ArrayList<Hit> hits = run(line, 3, true);
         if (hits.isEmpty()) return null;
         Hit h = hits.get(0);
-        // البوابة: لازم المطابقة تبقى في الاسم، ومجموع الوزن يكفي. مفيش تخمين.
-        if (!h.nameHit || h.abs < minAbs) return null;
+        // البوابة: براند أو جملة مادة فعالة كاملة، ومجموع الوزن يكفي. مفيش تخمين.
+        if (!h.confident || h.abs < minAbs) return null;
         return h;
     }
 
@@ -183,10 +201,10 @@ final class DrugIndex {
         ArrayList<Hit> out = new ArrayList<Hit>();
         if (hits.isEmpty()) return out;
         Hit best = hits.get(0);
-        if (!best.nameHit || best.abs < minAbs) return out;
+        if (!best.confident || best.abs < minAbs) return out;
         for (int i = 0; i < hits.size() && out.size() < max; i++) {
             Hit h = hits.get(i);
-            if (!h.nameHit) continue;
+            if (!h.confident) continue;
             if (h.abs < best.abs * 0.72f) continue;
             out.add(h);
         }
@@ -202,6 +220,7 @@ final class DrugIndex {
         if (toks.length > 12) toks = longest(toks, 12);
 
         int m = toks.length;
+        if (m == 0) return out;
         String[] skel = new String[m];
         boolean[] arab = new boolean[m];
         long[] tMask = new long[m], tSkel = new long[m];
@@ -229,8 +248,9 @@ final class DrugIndex {
             for (int i = 0; i < m; i++) {
                 double dfEst = Math.max(1.0, (double) df[i] * step);
                 double idf = Math.log(1.0 + n / dfEst) / Math.log(2.0);
-                w[i] = (float) (Math.pow(toks[i].length(), 0.9) * Math.max(0.35, Math.min(4.0, idf)));
+                w[i] = (float) (Math.pow(toks[i].length(), 0.9) * Math.max(0.35, Math.min(12.0, idf)));
                 if (PACK.contains(toks[i])) w[i] *= 0.35f;   // «لوشن» و«اقراص» مش هي اللي بتفرّق الدوا
+                if (GENERIC.contains(toks[i])) w[i] *= 0.15f;  // «صوديوم» لوحدها مش دوا
                 totalW += w[i];
             }
         } else {
@@ -238,6 +258,47 @@ final class DrugIndex {
                 w[i] = (float) Math.pow(toks[i].length(), 1.25);
                 totalW += w[i];
             }
+        }
+
+        // شكل الدواء في السطر (قطرة، مرهم، كبسولة...) — لو اتحدد، بيلغي أي شكل تاني
+        String qForm = null;
+        for (int i = 0; i < m; i++) {
+            String f = formOf(toks[i]);
+            if (f != null) { qForm = f; break; }
+        }
+
+        // ---------- الكلمات اللي بتفرّق الدوا فعلاً ----------
+        // كلمة مميّزة = مش عامة، مش رقم، وطويلة كفاية. لازم واحدة منها تتطابق،
+        // وإلا أي دواء فيه «صوديوم» هيطلع لصورة فيها «هيالورونات الصوديوم».
+        if (lineMode && !anyDistinctWord(toks)) return out;
+        java.util.HashSet<String> manufacturers = lineMode ? coWords() : null;
+        boolean[] distinct = new boolean[m];
+        boolean anyDistinct = false;
+        for (int i = 0; i < m; i++) {
+            distinct[i] = !GENERIC.contains(toks[i]) && !isDigits(toks[i]) && toks[i].length() >= 4
+                    && (manufacturers == null || !manufacturers.contains(toks[i]));
+            if (distinct[i]) anyDistinct = true;
+        }
+        // جملة المادة الفعالة: أندر كلمتين مميّزتين ورا بعض في السطر لازم يبقوا ورا بعض في الصف
+        // كل جملتين مميّزتين ورا بعض: أي واحدة فيهم تطابق الصف تكفي
+        String[] phrases = new String[0];
+        if (lineMode && m > 1) {
+            String[] tmp = new String[3];
+            float[] pw = new float[3];
+            int k = 0;
+            for (int i = 0; i + 1 < m; i++) {
+                if (!distinct[i] || !distinct[i + 1]) continue;
+                String ph = toks[i] + " " + toks[i + 1];
+                float p = w[i] + w[i + 1];
+                if (k < 3) { tmp[k] = ph; pw[k] = p; k++; }
+                else {
+                    int lo = 0;
+                    for (int j = 1; j < 3; j++) if (pw[j] < pw[lo]) lo = j;
+                    if (p > pw[lo]) { tmp[lo] = ph; pw[lo] = p; }
+                }
+            }
+            phrases = new String[k];
+            System.arraycopy(tmp, 0, phrases, 0, k);
         }
 
         // ---------- فلتر الحروف: بنشوف الكلمة الأهم بس ----------
@@ -252,20 +313,44 @@ final class DrugIndex {
         for (int i = 0; i < m; i++) if (toks[i].length() > toks[longest].length()) longest = i;
 
         // ---------- مرحلة 1: أطول/أهم كلمة على كل الصفوف (رخيصة، وبدون سقف عشوائي) ----------
-        int ti = lineMode ? order[0] : longest;
-        int allowed = toks[ti].length() >= 8 ? 2 : (toks[ti].length() >= 4 ? 1 : 0);
+        // المرشحين: في البحث المكتوب كلمة واحدة (الأطول)، وفي سطر OCR بنجمع
+        // من أهم 3 كلمات مميّزة — عشان سطر فيه براند + مادة فعالة مايتحسمش بكلمة واحدة.
+        int[] cand;
+        if (lineMode) {
+            int[] tmp = new int[3];
+            int k = 0;
+            for (int oi = 0; oi < m && k < 3; oi++) {
+                int idx = order[oi];
+                if (!distinct[idx]) continue;
+                tmp[k++] = idx;
+            }
+            if (k == 0) tmp[k++] = order[0];
+            cand = new int[k];
+            System.arraycopy(tmp, 0, cand, 0, k);
+        } else {
+            cand = new int[]{longest};
+        }
         int[] survivors = new int[Math.min(n, 20000)];
         int sc = 0;
         float[] one = new float[1];
-        String[] oneTok = {toks[ti]};
-        String[] oneSkel = {skel[ti]};
-        boolean[] oneArab = {arab[ti]};
+        String[] oneTok = new String[1];
+        String[] oneSkel = new String[1];
+        boolean[] oneArab = new boolean[1];
         // الأول الاسم بس (ده اللي بيسأل عنه الناس)، وبعدين المادة الفعالة والشركة لو النتايج قليلة
         for (int r = 0; r < n; r++) {
-            if (missing(maskRaw[r], tMask[ti]) > allowed && missing(maskSkel[r], tSkel[ti]) > allowed) continue;
-            one[0] = 0f;
-            fillField(one, 1, oneTok, oneSkel, oneArab, nameN[r], false);
-            if (one[0] > 0.05f) {
+            boolean ok = false;
+            for (int ci = 0; ci < cand.length && !ok; ci++) {
+                int ti = cand[ci];
+                int allowed = toks[ti].length() >= 8 ? 2 : (toks[ti].length() >= 4 ? 1 : 0);
+                if (missing(maskRaw[r], tMask[ti]) > allowed && missing(maskSkel[r], tSkel[ti]) > allowed) continue;
+                oneTok[0] = toks[ti];
+                oneSkel[0] = skel[ti];
+                oneArab[0] = arab[ti];
+                one[0] = 0f;
+                fillField(one, 1, oneTok, oneSkel, oneArab, nameN[r], false);
+                if (one[0] > 0.05f) ok = true;
+            }
+            if (ok) {
                 if (sc == survivors.length) break;
                 survivors[sc++] = r;
             }
@@ -275,14 +360,23 @@ final class DrugIndex {
                 boolean dup = false;
                 for (int k = 0; k < sc; k++) if (survivors[k] == r) { dup = true; break; }
                 if (dup) continue;
-                if (missing(maskRaw[r], tMask[ti]) > allowed && missing(maskSkel[r], tSkel[ti]) > allowed) continue;
-                one[0] = 0f;
-                fillField(one, 1, oneTok, oneSkel, oneArab, ingN[r], false);
-                if (one[0] < 0.05f) {
+                boolean ok = false;
+                for (int ci = 0; ci < cand.length && !ok; ci++) {
+                    int ti = cand[ci];
+                    int allowed = toks[ti].length() >= 8 ? 2 : (toks[ti].length() >= 4 ? 1 : 0);
+                    if (missing(maskRaw[r], tMask[ti]) > allowed && missing(maskSkel[r], tSkel[ti]) > allowed) continue;
+                    oneTok[0] = toks[ti];
+                    oneSkel[0] = skel[ti];
+                    oneArab[0] = arab[ti];
                     one[0] = 0f;
-                    fillField(one, 1, oneTok, oneSkel, oneArab, coN[r], false);
+                    fillField(one, 1, oneTok, oneSkel, oneArab, ingN[r], false);
+                    if (one[0] < 0.05f) {
+                        one[0] = 0f;
+                        fillField(one, 1, oneTok, oneSkel, oneArab, coN[r], false);
+                    }
+                    if (one[0] > 0.05f) ok = true;
                 }
-                if (one[0] > 0.05f) {
+                if (ok) {
                     if (sc == survivors.length) break;
                     survivors[sc++] = r;
                 }
@@ -333,9 +427,30 @@ final class DrugIndex {
             fillField(qn, m, toks, skel, arab, nameN[r], false);
             fillField(qi, m, toks, skel, arab, ingN[r], false);
             fillField(qc, m, toks, skel, arab, coN[r], false);
+            boolean distinctPhraseInIng = false;
+            {
+                boolean any = false, all = true;
+                for (int i = 0; i < m; i++) {
+                    if (!distinct[i]) continue;
+                    any = true;
+                    if (qi[i] < 0.78f) { all = false; break; }
+                }
+                distinctPhraseInIng = any && all;
+            }
+            boolean phraseOk = phrases.length == 0;
+            boolean brandPhrase = false;
+            for (int pi = 0; pi < phrases.length; pi++) {
+                if (nameN[r].indexOf(phrases[pi]) >= 0) { phraseOk = true; brandPhrase = true; }
+                else if (ingN[r].indexOf(phrases[pi]) >= 0) phraseOk = true;
+            }
+            // شكل الدواء: «قطرة عين» في الصورة مايصحّش يتجاوب عليها «كبسولة»
+            if (qForm != null) {
+                String docForm = formOfText(nameN[r]);
+                if (docForm != null && !qForm.equals(docForm)) continue;
+            }
             float got = 0f, matchedW = 0f, abs = 0f;
             int matched = 0;
-            boolean nameHit = false, longestOk = false;
+            boolean nameHit = false, longestOk = false, distinctHit = false;
             float bestNameQ = 0f;
             int bestNameLen = 0;
             String bestNameTok = null;
@@ -348,6 +463,8 @@ final class DrugIndex {
                     matchedW += w[i];
                     matched++;
                     if (qn[i] >= 0.5f) nameHit = true;
+                    // المصنّع (Orchidia, Eva, Amoun...) عمره ما يبقى سبب كافي لوحده
+                    if (distinct[i] && (qn[i] >= 0.78f || qi[i] >= 0.78f)) distinctHit = true;
                     if (i == longest) longestOk = true;
                     if (!PACK.contains(toks[i]) && toks[i].length() >= 4 && qn[i] > bestNameQ) {
                         bestNameQ = qn[i]; bestNameLen = toks[i].length(); bestNameTok = toks[i];
@@ -359,17 +476,37 @@ final class DrugIndex {
             if (!lineMode) {
                 if (!longestOk) continue;
             } else {
-                // سطر OCR: لازم مطابقة قوية (اسم قريب من الحرف) في كلمة طولها 4+،
-                // ومش أرقام بس. من غير كده أي سطر تغليف زي «سعر الجمهور 157 جنيه» بيطلّع أدوية غلط.
-                if (matchedW < totalW * 0.25f) continue;
+                // سطر OCR: لازم اتفاق على البراند أو على جملة المادة الفعالة.
+                // المصنّع والشكل والتركيز لوحدهم مايكفيوش.
                 if (onlyNumbers) continue;
-                if (bestNameQ < 0.78f || bestNameLen < 4) continue;
+                boolean ingPhrase = distinctPhraseInIng;
+                // براند = كلمة مميّزة في أول كلمتين من الاسم (البراند بيبدأ الاسم دايماً).
+                // «اوركيديا» في «ميثيل فوليت اوركيديا» مش براند، فهي في آخر الاسم.
+                boolean brandWord = false;
+                String[] dw = Arabic.tokens(nameN[r]);
+                String head = dw.length == 0 ? "" : (dw.length == 1 ? dw[0] : dw[0] + " " + dw[1]);
+                if (head.length() > 0) {
+                    for (int i = 0; i < m; i++) {
+                        if (!distinct[i]) continue;
+                        if (bestIn(head, toks[i], skel[i], arab[i]) >= 0.78f) { brandWord = true; break; }
+                    }
+                }
+                if (!brandWord && !brandPhrase && !ingPhrase) continue;
+                if (!phraseOk && !ingPhrase) continue;
+                if (!brandPhrase && !ingPhrase && matchedW < totalW * 0.20f) continue;
             }
             float score = got / Math.max(0.0001f, totalW);
             if (!lineMode && score < MIN_SCORE) continue;
             if (matched == m) score += 0.08f;
+            // اتفاق التركيز/الحجم (0.2 و10 مل) بيفرّق بين علبتين من نفس البراند
+            if (lineMode) {
+                int digits = 0;
+                for (int i = 0; i < m; i++) if (isDigits(toks[i]) && Math.max(qn[i], Math.max(qi[i], qc[i])) >= 0.5f) digits++;
+                score += Math.min(3, digits) * 0.03f;
+            }
             if (nameHit) score += 0.05f;
             Hit h = new Hit();
+            h.confident = nameHit || brandPhrase || distinctPhraseInIng;
             h.id = ids[r];
             h.score = score;
             h.abs = abs;
@@ -390,6 +527,65 @@ final class DrugIndex {
         int lim = Math.min(limit, keep.size());
         for (int i = 0; i < lim; i++) out.add(keep.get(i));
         return out;
+    }
+
+    /**
+     * كلمة مصنع = كلمة ظهرت في عمود الشركة في صفوف كتير. المصنع عمره ما يبقى سبب
+     * كافي لعرض دواء، حتى لو اسمه جوه اسم المنتج («ميثيل فوليت اوركيديا»).
+     */
+    private java.util.HashSet<String> coWords() {
+        if (coWords != null) return coWords;
+        java.util.HashMap<String, Integer> df = new java.util.HashMap<String, Integer>();
+        for (int r = 0; r < n; r++) {
+            String[] t = Arabic.tokens(coN[r]);
+            for (int i = 0; i < t.length; i++) {
+                Integer v = df.get(t[i]);
+                df.put(t[i], v == null ? 1 : v + 1);
+            }
+        }
+        java.util.HashSet<String> out = new java.util.HashSet<String>();
+        for (java.util.Map.Entry<String, Integer> e : df.entrySet()) {
+            if (e.getValue() >= 8) out.add(e.getKey());
+        }
+        coWords = out;
+        return out;
+    }
+
+    /** كلمة تصلح إنها مفتاح بحث: مش فئة، مش مصنع، مش رقم، وطويلة كفاية. */
+    boolean distinctWord(String tok) {
+        return tok != null && !GENERIC.contains(tok) && !isDigits(tok) && tok.length() >= 4
+                && !coWords().contains(tok);
+    }
+
+    static boolean anyDistinctWord(String[] toks) {
+        for (int i = 0; i < toks.length; i++) {
+            if (!GENERIC.contains(toks[i]) && !isDigits(toks[i]) && toks[i].length() >= 4) return true;
+        }
+        return false;
+    }
+
+    /** شكل الدواء لكلمة واحدة، أو null لو مش شكل. */
+    static String formOf(String t) {
+        if (t == null) return null;
+        if (t.equals("قطره") || t.equals("قطرة") || t.equals("نقط") || t.equals("قطرات")) return "قطرة";
+        if (t.equals("مرهم") || t.equals("مراهم")) return "مرهم";
+        if (t.equals("كبسوله") || t.equals("كبسولات") || t.equals("كبسولة") || t.equals("قرص") || t.equals("اقراص") || t.equals("اقرص")) return "كبسولة";
+        if (t.equals("شراب") || t.equals("معلق")) return "شراب";
+        if (t.equals("حقن") || t.equals("امبول") || t.equals("فيال") || t.equals("امبولات")) return "حقن";
+        if (t.equals("كريم") || t.equals("لوشن") || t.equals("جل")) return "كريم";
+        if (t.equals("لبوس") || t.equals("تحاميل")) return "لبوس";
+        return null;
+    }
+
+    /** شكل الدواء في نص مطبّع (أول شكل موجود). */
+    static String formOfText(String normed) {
+        if (normed == null) return null;
+        String[] t = Arabic.tokens(normed);
+        for (int i = 0; i < t.length; i++) {
+            String f = formOf(t[i]);
+            if (f != null) return f;
+        }
+        return null;
     }
 
     /** أعلى جودة لكل كلمة استعلام على الحقول التلاتة، بقراءة كلمات الصف مرة واحدة. */

@@ -247,6 +247,8 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
             public void run() {
                 final ArrayList<DrugDb.Drug> found = new ArrayList<DrugDb.Drug>();
                 final java.util.HashMap<Integer, String> why = new java.util.HashMap<Integer, String>();
+                confidentHit = false;
+                alternatives = false;
                 String note = "";
                 String ocrText = "";
                 try {
@@ -315,30 +317,66 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     }
 
     /** مطابقة سطور نص الـOCR مع الفهرس، وإضافة الأدوية اللي اتلاقت. */
+    /** أول نتيجة: مطابقة مؤكدة (براند أو جملة مادة فعالة) ولا مجرد احتمال. */
+    private boolean confidentHit = false;
+    /** النتايج دي بديل بنفس المكونات، مش نفس الدوا */
+    private boolean alternatives = false;
+
+    /**
+     * اختيار الاستعلام قبل أي بحث: البراند هو المفتاح، مش أي سطر بيرجّع نتايج.
+     * الفئات (مكمل غذائي)، المصانع (APEX, Orchidia)، الأملاح (صوديوم)،
+     * والتركيزات (0.2%، 30 قرص) ممنوعة تبقى مفتاح بحث.
+     */
     private void matchLines(DrugIndex ix, String text, List<DrugDb.Drug> found, java.util.Map<Integer, String> why) {
         String[] lines = text == null ? new String[0] : text.split("\n");
-        int used = 0;
-        for (int i = 0; i < lines.length && used < 12; i++) {
+        ArrayList<String> brandLines = new ArrayList<String>();
+        ArrayList<String> ingredientLines = new ArrayList<String>();
+        for (int i = 0; i < lines.length; i++) {
             String line = lines[i].trim();
-            if (line.length() < 4) continue;
+            if (line.length() < 3) continue;
             if (mostlyDigits(line)) continue;
-            used++;
-            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(line, 1.6f, 3);
-            if (hits.isEmpty()) {
-                String[] words = line.split("\\s+");
-                for (int k = 0; k < words.length && hits.isEmpty(); k++) {
-                    if (words[k].length() < 4) continue;
-                    hits = ix.searchLineList(words[k], 2.2f, 3);
-                }
+            String[] toks = Arabic.tokens(Arabic.norm(line));
+            int distinct = 0;
+            boolean latin = false;
+            for (int k = 0; k < toks.length; k++) {
+                if (!ix.distinctWord(toks[k])) continue;
+                distinct++;
+                if (!Arabic.isArabic(toks[k])) latin = true;
             }
+            if (distinct == 0) continue;          // السطر كله فئة/مصنع/تركيز: مايبقاش مفتاح بحث
+            if (distinct <= 3) brandLines.add(line); else ingredientLines.add(line);
+        }
+
+        // 1) البراند أولاً
+        for (int i = 0; i < brandLines.size() && found.size() < 6; i++) {
+            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(brandLines.get(i), 1.6f, 3);
             for (int k = 0; k < hits.size(); k++) {
                 DrugDb.Drug d = Pharmacy.db(this).byId(hits.get(k).id);
-                if (d != null && !has(found, d.id)) { found.add(d); why.put(d.id, line); }
-                if (found.size() >= 12) break;
+                if (d != null && !has(found, d.id)) {
+                    if (found.isEmpty()) confidentHit = hits.get(k).confident;
+                    found.add(d);
+                    why.put(d.id, brandLines.get(i));
+                }
             }
-            if (found.size() >= 8) break;
+            if (!found.isEmpty()) return;
         }
+
+        // 2) لو البراند مش موجود: جملة المكونات كاملة، وبتتعلن كبديل مش كإجابة
+        for (int i = 0; i < ingredientLines.size() && found.size() < 6; i++) {
+            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(ingredientLines.get(i), 1.6f, 3);
+            for (int k = 0; k < hits.size(); k++) {
+                DrugDb.Drug d = Pharmacy.db(this).byId(hits.get(k).id);
+                if (d != null && !has(found, d.id)) {
+                    if (found.isEmpty()) confidentHit = false;
+                    found.add(d);
+                    why.put(d.id, ingredientLines.get(i));
+                }
+            }
+            if (!found.isEmpty()) { alternatives = true; return; }
+        }
+        // 3) مفيش حاجة: الشاشة بتفضل فاضية بقول صريح، مش بنخترع نتيجة
     }
+
 
     /** نسخة معكوسة (نص أبيض على خلفية غامقة). */
     private static Bitmap invert(Bitmap src) {
@@ -412,13 +450,18 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 results.removeAllViews();
                 results.setVisibility(View.VISIBLE);
                 if (found.isEmpty()) {
-                    status.setText(note.length() > 0 ? note : "مفيش نتيجة");
+                    status.setText(note.length() > 0 ? note
+                            : "مش عارفين نحدد الدوا — صوّر تاني بحيث اسم العلبة يبان، أو اكتب الاسم في البحث");
                     shoot.setText("صوّر تاني");
                     shoot.setEnabled(true);
                     addText(ocrText.length() > 0 ? "النص اللي اتقرا: " + shorten(ocrText) : "", 11, 0xFFAAAAAA);
                     return;
                 }
-                status.setText(found.size() == 1 ? "لاقينا الدوا" : "لاقينا " + found.size() + " أدوية");
+                if (confidentHit && !alternatives) {
+                    status.setText(found.size() == 1 ? "لاقينا الدوا" : "لاقينا " + found.size() + " أدوية");
+                } else {
+                    status.setText("منتجات بنفس المكونات، مش نفس الدوا — اتأكد من الاسم قبل ما تعتمد عليها");
+                }
                 for (int i = 0; i < found.size(); i++) {
                     final DrugDb.Drug d = found.get(i);
                     LinearLayout row = new LinearLayout(CameraActivity.this);
