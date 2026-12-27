@@ -458,6 +458,11 @@ final class DrugIndex {
     static float pair(String hay, int s, int len, String tok, String tokSkel, boolean tokArabic,
                       boolean hayArabic, boolean cheap) {
         int tn = tok.length();
+        boolean tokNum = isDigits(tok);
+        if (tokNum) {
+            // رقم (تركيز، عدد أقراص، وزن) لازم يتطابق بالظبط: 140 مش 10
+            return (len == tn && regionEquals(hay, s, tok)) ? 1.0f : 0f;
+        }
         if (len == tn && regionEquals(hay, s, tok)) return 1.0f;
         int diff = Math.abs(len - tn);
         if (diff <= 3 && Math.min(len, tn) >= 3) {

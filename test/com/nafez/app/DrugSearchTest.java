@@ -21,7 +21,7 @@ import java.util.Random;
 public final class DrugSearchTest {
 
     static final class Row {
-        int id; String name = "", arabic = "", active = "", company = "", price = "";
+        int id; String srcId = ""; String name = "", arabic = "", active = "", company = "", price = "";
     }
 
     public static void main(String[] a) throws Exception {
@@ -206,10 +206,11 @@ public final class DrugSearchTest {
                 }
                 String[] h = header[0].split(",", -1);
                 Row r = new Row();
+                r.id = out.size() + 1;   // نفس مفتاح التطبيق: رقم الصف (فريد)
                 for (int i = 0; i < h.length && i < f.length; i++) {
                     String k = h[i].trim();
                     String v = f[i];
-                    if ("id".equals(k)) { try { r.id = Integer.parseInt(v.trim()); } catch (Exception e) { r.id = out.size() + 1; } }
+                    if ("id".equals(k)) r.srcId = v;
                     else if ("name".equals(k)) r.name = v;
                     else if ("arabic".equals(k)) r.arabic = v;
                     else if ("active".equals(k)) r.active = v;

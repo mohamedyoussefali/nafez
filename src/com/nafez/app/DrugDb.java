@@ -22,7 +22,7 @@ import java.util.zip.GZIPInputStream;
 final class DrugDb extends SQLiteOpenHelper {
 
     static final String FILE = "drugs.db";
-    static final int VER = 1;
+    static final int VER = 2;   // 2: مفتاح الصف بقى رقم الصف، وid الأصلي في src_id
 
     static final String COLS = "id,name,arabic,active,company,price,oldprice,barcode,barcode_valid,slug,units,description,uses,image,price_source,image_source,source,source_date,dwa_id,dwa_url";
     static final String[] COLS_ARRAY = COLS.split(",");
@@ -30,7 +30,7 @@ final class DrugDb extends SQLiteOpenHelper {
             "id INTEGER PRIMARY KEY, name TEXT, arabic TEXT, active TEXT, company TEXT, price TEXT, " +
             "oldprice TEXT, barcode TEXT, barcode_valid TEXT, slug TEXT, units TEXT, description TEXT, " +
             "uses TEXT, image TEXT, price_source TEXT, image_source TEXT, source TEXT, source_date TEXT, " +
-            "dwa_id TEXT, dwa_url TEXT";
+            "dwa_id TEXT, dwa_url TEXT, src_id TEXT";
 
     interface Progress { void progress(int done, int total, String phase); }
 
@@ -55,7 +55,10 @@ final class DrugDb extends SQLiteOpenHelper {
     }
 
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
-        // النسخة الأولى: مفيش ترقية
+        // القاعدة بتتبني من الملف المدمج تاني، فبنمسح ونستورد من الأول
+        db.execSQL("DROP TABLE IF EXISTS drugs");
+        db.execSQL("DROP TABLE IF EXISTS meta");
+        onCreate(db);
     }
 
     // ---------- معلومات ----------
@@ -108,7 +111,16 @@ final class DrugDb extends SQLiteOpenHelper {
         } catch (Throwable e) {
             r.error = e.getClass().getSimpleName() + ": " + e.getMessage();
         }
+        if (r.ok()) clearRecents(ctx);
         return r;
+    }
+
+    /** مفاتيح الصفوف بتتغير مع كل استيراد، فقائمة «آخر أدوية» القديمة مبتنفعش. */
+    private static void clearRecents(Context ctx) {
+        try {
+            ctx.getSharedPreferences("nafez", Context.MODE_PRIVATE).edit().remove("drug_recent").apply();
+        } catch (Throwable ignored) {
+        }
     }
 
     /** يستورد من ملف نزّلناه (تحديث السيرفر). */
@@ -135,7 +147,7 @@ final class DrugDb extends SQLiteOpenHelper {
             db.execSQL("DROP TABLE IF EXISTS drugs_new");
             db.execSQL("CREATE TABLE drugs_new(" + COLS_DDL + ")");
             st = db.compileStatement("INSERT OR REPLACE INTO drugs_new VALUES " +
-                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
             final SQLiteStatement ins = st;
             final String[] header = {null};
             final int[][] map = {null};
@@ -170,17 +182,17 @@ final class DrugDb extends SQLiteOpenHelper {
                         int at = m[c];
                         vals[c] = (at >= 0 && at < f.length) ? f[at] : null;
                     }
-                    // id لازم يبقى رقم
-                    int id = 0;
-                    try { id = Integer.parseInt(vals[0] == null ? "" : vals[0].trim()); } catch (Throwable e) { id = 0; }
-                    if (id <= 0) id = done[0] + 1;
+                    // مفتاح الصف = رقم الصف نفسه (مضمون إنه فريد)،
+                    // وid الأصلي من الملف بيتحفظ في src_id لأنه مش فريد (فيه تكرار في الملف)
                     ins.clearBindings();
-                    ins.bindLong(1, id);
+                    ins.bindLong(1, done[0] + 1);
                     for (int c = 1; c < m.length; c++) {
                         String v = vals[c];
                         if (v == null) ins.bindNull(c + 1);
                         else ins.bindString(c + 1, v);
                     }
+                    String srcId = vals[0];
+                    if (srcId == null) ins.bindNull(21); else ins.bindString(21, srcId);
                     ins.executeInsert();
                     done[0]++;
                     long now = System.currentTimeMillis();
