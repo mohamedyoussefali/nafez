@@ -25,6 +25,7 @@ final class Ocr {
 
     private static final String[] FILES = {"ara.traineddata", "eng.traineddata"};
     private static final String LANG = "ara+eng";
+    private static final String MODELS_MARK = "models-best-v1";
 
     private TessBaseAPI api;      // ara+eng (الافتراضي)
     private TessBaseAPI apiAr;    // عربي لوحده
@@ -47,9 +48,23 @@ final class Ocr {
             File root = c.getFilesDir();
             File dir = new File(root, "tessdata");
             if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("مش قادرين نعمل مجلد tessdata");
+            // الموديلات اتغيرت من fast لـbest في 0.11.92: التحديث لازم يستبدل اللي على الجهاز
+            // وإلا التطبيق يفضل شغال بالموديلات القديمة اللي اتحطت أول مرة.
+            File marker = new File(dir, MODELS_MARK);
+            if (!marker.exists()) {
+                for (int i = 0; i < FILES.length; i++) {
+                    File old = new File(dir, FILES[i]);
+                    if (old.exists()) old.delete();
+                }
+            }
             for (int i = 0; i < FILES.length; i++) {
                 File f = new File(dir, FILES[i]);
                 if (!f.exists() || f.length() < 100000) copy(c, "tessdata/" + FILES[i], f);
+            }
+            if (!marker.exists()) {
+                FileOutputStream mo = new FileOutputStream(marker);
+                mo.write(MODELS_MARK.getBytes("UTF-8"));
+                mo.close();
             }
             api = new TessBaseAPI();
             ready = api.init(root.getAbsolutePath(), LANG, TessBaseAPI.OEM_LSTM_ONLY);
