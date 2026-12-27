@@ -37,9 +37,9 @@ public final class GithubRelease {
     static final String LATEST = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/releases/latest";
 
     static final int CONNECT_TIMEOUT = 20000;
-    static final int READ_TIMEOUT = 60000;
+    static final int READ_TIMEOUT = 20000;   // 20 ثانية من غير داتا = وقف، مش نستنى دقيقة
 
-    public interface Progress { void onProgress(int percent); }
+    public interface Progress { void onProgress(int percent, long done, long total); }
 
     /** What a release says about itself. Every number comes from the build. */
     public static final class Meta {
@@ -176,15 +176,20 @@ public final class GithubRelease {
             long done = 0;
             int last = -1;
             int r;
-            while ((r = in.read(buf)) > 0) {
-                fo.write(buf, 0, r);
-                done += r;
-                if (total > 0 && p != null) {
-                    int pct = (int) ((100 * done) / total);
-                    if (pct != last) { last = pct; p.onProgress(Math.min(100, pct)); }
+            try {
+                while ((r = in.read(buf)) > 0) {
+                    fo.write(buf, 0, r);
+                    done += r;
+                    int pct = total > 0 ? (int) Math.min(100, (100 * done) / total) : -1;
+                    if (pct != last) { last = pct; if (p != null) p.onProgress(pct, done, total); }
                 }
+            } catch (java.io.IOException e) {
+                // وقف في النص: لازم نقول كام وصل، مش نسيب الشريط على صفر
+                throw new Exception("التنزيل وقف في النص: وصل " + done
+                        + (total > 0 ? " من " + total : "") + " بايت (" + e.getClass().getSimpleName() + ")");
             }
             fo.flush();
+            if (total > 0 && done == 0) throw new Exception("السيرفر فتح الاتصال بس مابعتش ولا بايت");
         } finally {
             try { if (in != null) in.close(); } catch (Throwable ig) { }
             try { if (fo != null) fo.close(); } catch (Throwable ig) { }
@@ -196,9 +201,14 @@ public final class GithubRelease {
     }
 
     static void verifyApk(File f, Meta m) throws Exception {
+        verify(f, m.apkSize, m.apkSha);
+    }
+
+    /** نفس التحقق، بس بالأرقام على طول (لما ننزّل من رابط مش من الـrelease). */
+    static void verify(File f, long wantSize, String wantSha) throws Exception {
         long size = f.length();
-        if (m.apkSize > 0 && size != m.apkSize) {
-            throw new Exception("الملف نزل ناقص: المتوقع " + m.apkSize + " بايت، اللي وصل " + size);
+        if (wantSize > 0 && size != wantSize) {
+            throw new Exception("الملف نزل ناقص: المتوقع " + wantSize + " بايت، اللي وصل " + size);
         }
         byte[] head = new byte[2];
         FileInputStream fis = new FileInputStream(f);
@@ -210,10 +220,10 @@ public final class GithubRelease {
         if (head[0] != 'P' || head[1] != 'K') {
             throw new Exception("اللي نزل مش ملف APK (بدايته مش PK) — غالباً صفحة خطأ من الشبكة");
         }
-        if (m.apkSha != null && m.apkSha.length() == 64) {
+        if (wantSha != null && wantSha.length() == 64) {
             String got = sha256(f);
-            if (!got.equalsIgnoreCase(m.apkSha)) {
-                throw new Exception("بصمة الملف مش مطابقة: المتوقع " + m.apkSha + "، اللي وصل " + got);
+            if (!got.equalsIgnoreCase(wantSha)) {
+                throw new Exception("بصمة الملف مش مطابقة: المتوقع " + wantSha + "، اللي وصل " + got);
             }
         }
     }

@@ -544,8 +544,6 @@ public class MainActivity extends Activity {
     // ---------- update gate: version file, blocking gate, in-app download ----------
     private android.app.Dialog gateDlg;
     private boolean gateForced = false;
-    private long dlId = -1;
-    private int dlStall = 0, dlLast = -1;
     private ProgressBar gateBar;
     private TextView gateStatus;
     private Button gateBtn, gateRetry;
@@ -580,7 +578,8 @@ public class MainActivity extends Activity {
         checking = true;
         new Thread(new Runnable() { public void run() {
             int latest = 0, min = 0;
-            String url = "", notes = "";
+            String url = "", notes = "", sha = "";
+            long apkSize = 0;
             boolean ok = false;
             String body = null;
             for (int attempt = 0; attempt < 2 && body == null; attempt++) {
@@ -612,6 +611,8 @@ public class MainActivity extends Activity {
                 min = o.optInt("minimum_supported_version_code", latest);
                 url = o.optString("apk_url", "");
                 notes = o.optString("notes", "");
+                sha = o.optString("apk_sha256", "");
+                apkSize = o.optLong("apk_size_bytes", 0);
                 ok = latest > 0 && url.length() > 0;
             } catch (Exception e) {
                 ok = false;
@@ -621,9 +622,11 @@ public class MainActivity extends Activity {
                 // only remember a "you must update" answer. a clean answer is never cached,
                 // so a new version shows up on the next launch even if we read it earlier
                 if (min > have || latest > have) {
-                    prefs.edit().putInt("up_latest", latest).putInt("up_min", min).putString("up_url", url).apply();
+                    prefs.edit().putInt("up_latest", latest).putInt("up_min", min).putString("up_url", url)
+                         .putString("up_sha", sha).putLong("up_size", apkSize).apply();
                 } else {
-                    prefs.edit().remove("up_latest").remove("up_min").remove("up_url").apply();
+                    prefs.edit().remove("up_latest").remove("up_min").remove("up_url")
+                         .remove("up_sha").remove("up_size").apply();
                 }
             } else {
                 latest = prefs.getInt("up_latest", 0);
@@ -755,83 +758,131 @@ public class MainActivity extends Activity {
         startDownload(url);
     }
 
-    private void startDownload(final String url) {
-        try {
-            File dir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
-            if (dir != null) {
-                File old = new File(dir, ApkProvider.APK_NAME);
-                if (old.exists()) old.delete();
-            }
-            android.app.DownloadManager.Request r =
-                    new android.app.DownloadManager.Request(Uri.parse(url));
-            r.setTitle("تحديث " + appName);
-            r.setDescription("بينزّل النسخة الجديدة");
-            r.setMimeType("application/vnd.android.package-archive");
-            r.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE);
-            r.setDestinationInExternalFilesDir(this, android.os.Environment.DIRECTORY_DOWNLOADS, ApkProvider.APK_NAME);
-            android.app.DownloadManager dm =
-                    (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-            dlId = dm.enqueue(r);
-            dlStall = 0;
-            dlLast = -1;
-            gateBar.setVisibility(View.VISIBLE);
-            gateBar.setProgress(0);
-            gateStatus.setText(upDl);
-            gateRetry.setVisibility(View.GONE);
-            gateBtn.setEnabled(false);
-            pollDownload();
-        } catch (Exception e) {
-            downloadFailed();
-        }
-    }
+    private volatile boolean downloading = false;
 
-    private void pollDownload() {
-        gateH.postDelayed(new Runnable() { public void run() {
+    /** التحميل بقى جوه التطبيق: بنعرف كل بايت وصل، وبنقول السبب بالعربي لو وقف. */
+    private void startDownload(final String url) {
+        if (downloading) return;
+        downloading = true;
+        gateBar.setVisibility(View.VISIBLE);
+        gateBar.setProgress(0);
+        gateStatus.setText("بنحاول نتصل بالسيرفر…");
+        gateRetry.setVisibility(View.GONE);
+        gateBtn.setEnabled(false);
+        new Thread(new Runnable() { public void run() {
+            File got = null;
+            String err = null;
             try {
-                android.app.DownloadManager dm =
-                        (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-                android.database.Cursor c = dm.query(
-                        new android.app.DownloadManager.Query().setFilterById(dlId));
-                if (c == null) { downloadFailed(); return; }
-                boolean done = false, bad = false;
-                int pct = 0, so = 0;
-                if (c.moveToFirst()) {
-                    int st = c.getInt(c.getColumnIndex(android.app.DownloadManager.COLUMN_STATUS));
-                    so = c.getInt(c.getColumnIndex(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
-                    int tot = c.getInt(c.getColumnIndex(android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
-                    if (tot > 0) pct = (int) (so * 100L / tot);
-                    if (st == android.app.DownloadManager.STATUS_SUCCESSFUL) done = true;
-                    else if (st == android.app.DownloadManager.STATUS_FAILED) bad = true;
+                File dir = getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS);
+                if (dir == null) dir = getFilesDir();
+                if (!GithubRelease.allowedNow(MainActivity.this)) {
+                    throw new Exception("التحديث بيستنى واي فاي — وصّل واي فاي وجرّب تاني");
                 }
-                c.close();
-                if (done) {
+                try {
+                    // الأساس: ملف الـAPK من صفحة الإصدار على GitHub (سيرفر ملفات عادي)
+                    GithubRelease.Meta m = GithubRelease.latest(MainActivity.this);
+                    got = GithubRelease.downloadApk(MainActivity.this, m, dir, progress);
+                } catch (Throwable gh) {
+                    android.util.Log.e("NAFEZ", "github download failed", gh);
+                    if (url == null || url.length() == 0) throw gh;
+                    // احتياطي: نفس الرابط اللي في ملف الإصدار، بنفس التحقق
+                    got = plainDownload(url, dir);
+                }
+            } catch (Throwable e) {
+                err = explainDownload(e);
+                android.util.Log.e("NAFEZ", "download failed", e);
+            }
+            final File f = got;
+            final String em = err;
+            runOnUiThread(new Runnable() { public void run() {
+                downloading = false;
+                if (f != null) {
                     gateBar.setProgress(100);
                     gateStatus.setText(upDone);
                     installDownloaded();
                     return;
                 }
-                if (bad) { downloadFailed(); return; }
-                gateBar.setProgress(pct);
-                gateStatus.setText(upDl + " " + pct + " \u0645\u0646 100");
-                // nothing moving for ~20 seconds: offer the retry, but keep watching
-                if (so == dlLast) dlStall++; else { dlStall = 0; dlLast = so; }
-                if (dlStall == 34) showRetry();
-                gateH.postDelayed(this, 600);
-            } catch (Exception e) {
-                downloadFailed();
+                gateBar.setVisibility(View.GONE);
+                gateStatus.setText(em == null ? upFail : em);
+                gateBtn.setEnabled(true);
+                gateRetry.setVisibility(View.VISIBLE);
+            }});
+        }}).start();
+    }
+
+    private final GithubRelease.Progress progress = new GithubRelease.Progress() {
+        public void onProgress(final int percent, final long done, final long total) {
+            runOnUiThread(new Runnable() { public void run() {
+                if (percent >= 0) {
+                    gateBar.setProgress(percent);
+                    gateStatus.setText(upDl + " " + percent + " من 100");
+                } else {
+                    gateStatus.setText(upDl + " " + (done / 1024) + " كيلو بايت");
+                }
+            }});
+        }
+    };
+
+    /** تنزيل مباشر من رابط، بنفس التحقق: الحجم، بداية PK، والبصمة. */
+    private File plainDownload(String url, File dir) throws Exception {
+        File out = new File(dir, ApkProvider.APK_NAME);
+        if (out.exists()) out.delete();
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", UA);
+            int code = c.getResponseCode();
+            if (code != 200) throw new Exception("السيرفر رد " + code);
+            String ct = c.getContentType();
+            if (ct != null && ct.toLowerCase().indexOf("text/html") >= 0) {
+                throw new Exception("اللي وصل صفحة ويب مش ملف تحديث — يمكن النت ورا بوابة (شبكة شركة)");
             }
-        }}, 600);
+            long total = c.getContentLength();
+            InputStream in = c.getInputStream();
+            FileOutputStream fo = new FileOutputStream(out);
+            byte[] b = new byte[65536];
+            long done = 0;
+            int last = -1, r;
+            try {
+                while ((r = in.read(b)) > 0) {
+                    fo.write(b, 0, r);
+                    done += r;
+                    int pct = total > 0 ? (int) Math.min(100, (100 * done) / total) : -1;
+                    if (pct != last) { last = pct; progress.onProgress(pct, done, total); }
+                }
+            } catch (java.io.IOException e) {
+                throw new Exception("التنزيل وقف في النص: وصل " + done
+                        + (total > 0 ? " من " + total : "") + " بايت");
+            } finally {
+                try { fo.close(); } catch (Throwable ig) { }
+                try { in.close(); } catch (Throwable ig) { }
+            }
+            GithubRelease.verify(out, prefs.getLong("up_size", 0), prefs.getString("up_sha", ""));
+            return out;
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
-    private void showRetry() {
-        if (gateBar != null) gateBar.setVisibility(View.GONE);
-        if (gateStatus != null) gateStatus.setText(upFail);
-        if (gateBtn != null) gateBtn.setEnabled(true);
-        if (gateRetry != null) gateRetry.setVisibility(View.VISIBLE);
-    }
-
-    private void downloadFailed() {
-        showRetry();
+    /** سبب الفشل بالعربي: نت مقطوع، سيرفر رافض، صفحة بدل ملف، أو وقف في النص. */
+    private String explainDownload(Throwable e) {
+        String m = e.getMessage() == null ? "" : e.getMessage();
+        String cn = e.getClass().getSimpleName();
+        if (m.indexOf("واي فاي") >= 0) return m;
+        if (e instanceof java.net.UnknownHostException || e instanceof java.net.ConnectException
+                || cn.indexOf("Connect") >= 0 || cn.indexOf("UnknownHost") >= 0) {
+            return "مفيش اتصال بالنت — وصّل النت وجرّب تاني.";
+        }
+        if (e instanceof java.net.SocketTimeoutException || cn.indexOf("Timeout") >= 0) {
+            return "التنزيل وقف: مفيش داتا وصلت من السيرفر. جرّب تاني، ولو نفس الحكاية جرّب شبكة تانية.";
+        }
+        if (m.indexOf("رد ") >= 0) return "السيرفر رفض التنزيل (" + m + "). جرّب تاني بعد شوية.";
+        if (m.indexOf("صفحة") >= 0 || m.indexOf("مش ملف APK") >= 0) return m;
+        if (m.indexOf("ناقص") >= 0 || m.indexOf("وقف") >= 0) return m + " — جرّب تاني.";
+        return "مش قادر ينزّل التحديث" + (m.length() > 0 ? ": " + m : " (" + cn + ")") + " — جرّب تاني.";
     }
 
     private void installDownloaded() {

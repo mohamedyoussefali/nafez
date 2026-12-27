@@ -73,24 +73,33 @@ final class DrugUpdater {
     private static long download(String url, File out) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(20000);
-        c.setReadTimeout(120000);
+        c.setReadTimeout(30000);   // 30 ثانية من غير داتا = وقف، ماينفعش نستنى دقيقتين
         c.setInstanceFollowRedirects(true);
         c.setRequestProperty("User-Agent", "nafez-app/1.0");
         try {
             int code = c.getResponseCode();
             if (code != 200) throw new IllegalStateException("HTTP " + code);
+            String ct = c.getContentType();
+            if (ct != null && ct.toLowerCase().indexOf("text/html") >= 0) {
+                throw new IllegalStateException("اللي وصل صفحة ويب مش ملف بيانات — يمكن النت ورا بوابة");
+            }
             InputStream in = c.getInputStream();
             FileOutputStream fo = new FileOutputStream(out);
             byte[] b = new byte[1 << 16];
             long total = 0;
             int r;
-            while ((r = in.read(b)) > 0) {
-                fo.write(b, 0, r);
-                total += r;
+            try {
+                while ((r = in.read(b)) > 0) {
+                    fo.write(b, 0, r);
+                    total += r;
+                }
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("التنزيل وقف في النص: وصل " + total + " بايت");
+            } finally {
+                try { fo.flush(); fo.close(); } catch (Throwable ig) { }
+                try { in.close(); } catch (Throwable ig) { }
             }
-            fo.flush();
-            fo.close();
-            in.close();
+            if (total <= 0) throw new IllegalStateException("السيرفر مابعتش ولا بايت");
             return total;
         } finally {
             c.disconnect();
