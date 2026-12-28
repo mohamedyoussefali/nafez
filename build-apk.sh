@@ -57,6 +57,13 @@ cp AndroidManifest.xml "$W/AndroidManifest.xml"
 sed -i.bak "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$CODE\"/; s/android:versionName=\"[^\"]*\"/android:versionName=\"$VER\"/" "$W/AndroidManifest.xml"
 rm -f "$W/AndroidManifest.xml.bak"
 
+# الفهرس الثنائي لازم يكون موجود وحديث قبل أي بناء — ده اللي كان ناقص وخلّى
+# الشاشة الرئيسية تقول «تعذّر التحميل» وهي شايلة الـTSV بس.
+if [ ! -f assets/nafez-index.bin ] || [ assets/nafez-index.tsv -nt assets/nafez-index.bin ]; then
+  say "0/5 index (nafez-index.bin من الـTSV)"
+  bash "$ROOT/make-index.sh" || die "بناء الفهرس فشل"
+fi
+
 say "1/5 resources (shrink + compile)"
 python3 "$ROOT/shrink-res.py" res "$W/res-shrunk"
 "$AAPT2" compile --dir "$W/res-shrunk" -o "$W/res.zip"
@@ -126,7 +133,10 @@ say "manifest classes: ok"
 say "3c/5 check: الأصول والمكتبات اللي الصيدلية والكاميرا محتاجينها"
 unzip -l "$W/base.apk" > "$W/list.txt"
 for need in assets/drugs.csv.gz assets/tessdata/ara.traineddata assets/tessdata/eng.traineddata \
-            lib/arm64-v8a/libtesseract.so lib/armeabi-v7a/libtesseract.so; do
+            assets/nafez-index.bin assets/nafez-index.tsv assets/sections.json assets/sources.json \
+            assets/feed.json assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/tflite_langid.tflite \
+            lib/arm64-v8a/libtesseract.so lib/armeabi-v7a/libtesseract.so \
+            lib/arm64-v8a/libmlkit_google_ocr_pipeline.so lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so; do
   grep -q " $need\$" "$W/list.txt" || die "ناقص في الـAPK: $need"
 done
 grep -q 'android.permission.CAMERA' "$W/AndroidManifest.xml" || die "إذن الكاميرا مش في المانيفست"

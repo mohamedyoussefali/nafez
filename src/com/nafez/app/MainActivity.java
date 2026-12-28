@@ -2654,7 +2654,10 @@ public class MainActivity extends Activity {
         body.addView(webStoresCard());
         // diagnostics: one small line he can screenshot, so a failure is visible instead of silent
         String diag;
-        if (idx == null && idxErr.length() > 0) diag = "الفهرس: تعذّر التحميل — " + idxErr;
+        if (idx == null && idxErr.length() > 0) {
+            android.util.Log.e("NAFEZ", "index load failed: " + idxErr);
+            diag = "الفهرس مش جاهز — دوس لإعادة المحاولة";
+        }
         else if (idx == null) diag = "الفهرس: بيتحمّل…";
         else diag = "الفهرس " + appVersion() + " · " + idx.size() + " منتج · "
                 + idx.storesInCategory(-2).size() + " متجر · " + idxMs + " مللي";

@@ -157,15 +157,30 @@ final class DrugDb extends SQLiteOpenHelper {
         try {
             db.execSQL("DROP TABLE IF EXISTS drugs_new");
             db.execSQL("CREATE TABLE drugs_new(" + COLS_DDL + ")");
-            st = db.compileStatement("INSERT OR REPLACE INTO drugs_new VALUES " +
-                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+            // الأعمدة بتتقرا من الجدول نفسه (PRAGMA) مش من الملف: أي عمود يتضاف
+            // بعدين مايكسرش الاستيراد، ومفيش عدّ بالإيد يتغلط.
+            java.util.ArrayList<String> tcols = new java.util.ArrayList<String>();
+            Cursor tc = db.rawQuery("PRAGMA table_info(drugs_new)", null);
+            while (tc.moveToNext()) tcols.add(tc.getString(1));
+            tc.close();
+            final String[] tcol = tcols.toArray(new String[0]);
+            if (tcol.length < 3) throw new IllegalStateException("الجدول الجديد مالوش أعمدة");
+            StringBuilder q = new StringBuilder("INSERT OR REPLACE INTO drugs_new(");
+            for (int i = 0; i < tcol.length; i++) { if (i > 0) q.append(','); q.append(tcol[i]); }
+            q.append(") VALUES (");
+            for (int i = 0; i < tcol.length; i++) { if (i > 0) q.append(','); q.append('?'); }
+            q.append(')');
+            st = db.compileStatement(q.toString());
             final SQLiteStatement ins = st;
             final String[] header = {null};
             final boolean[] badHeader = {false};
-            final int[][] map = {null};
+            final int[] hdrLen = {0};
+            final int[] srcColAt = {-1};
+            final int[] hdrAt = new int[tcol.length];
+            for (int i = 0; i < hdrAt.length; i++) hdrAt[i] = -1;
             final int[] done = {0};
+            final int[] badWidth = {-1};
             final long[] lastTick = {0};
-            final String[] vals = new String[COLS_ARRAY.length];
             Csv.parse(rd, new Csv.Row() {
                 public void row(String[] f) {
                     if (header[0] == null) {
@@ -178,41 +193,32 @@ final class DrugDb extends SQLiteOpenHelper {
                         }
                         header[0] = sb.toString();
                         String[] hs = header[0].split(",", -1);
-                        int[] m = new int[COLS_ARRAY.length];
-                        for (int i = 0; i < m.length; i++) m[i] = -1;
+                        hdrLen[0] = hs.length;
                         for (int i = 0; i < hs.length; i++) {
-                            for (int c = 0; c < COLS_ARRAY.length; c++) {
-                                if (COLS_ARRAY[c].equals(hs[i])) { m[c] = i; break; }
+                            if ("id".equals(hs[i]) && srcColAt[0] < 0) srcColAt[0] = i;
+                            for (int c = 0; c < tcol.length; c++) {
+                                if (tcol[c].equals(hs[i])) { hdrAt[c] = i; break; }
                             }
                         }
-                        map[0] = m;
-                        // لازم الأعمدة الأساسية موجودة، وإلا الملف مش بتاعنا
                         int needName = -1, needAr = -1;
-                        for (int c = 0; c < COLS_ARRAY.length; c++) {
-                            if (COLS_ARRAY[c].equals("name")) needName = m[c];
-                            if (COLS_ARRAY[c].equals("arabic")) needAr = m[c];
+                        for (int c = 0; c < tcol.length; c++) {
+                            if (tcol[c].equals("name")) needName = hdrAt[c];
+                            if (tcol[c].equals("arabic")) needAr = hdrAt[c];
                         }
                         if (needName < 0 && needAr < 0) badHeader[0] = true;
                         return;
                     }
-                    int[] m = map[0];
-                    if (m == null) return;
-                    for (int c = 0; c < m.length; c++) {
-                        int at = m[c];
-                        vals[c] = (at >= 0 && at < f.length) ? f[at] : null;
-                    }
-                    // مفتاح الصف = رقم الصف نفسه (مضمون إنه فريد)،
-                    // وid الأصلي من الملف بيتحفظ في src_id لأنه مش فريد (فيه تكرار في الملف)
+                    if (f.length != hdrLen[0] && badWidth[0] < 0) badWidth[0] = f.length;
+                    // مفتاح الصف = رقم الصف نفسه (مضمون إنه فريد)، وid الأصلي في src_id
                     ins.clearBindings();
-                    ins.bindLong(1, done[0] + 1);
-                    for (int c = 1; c < m.length; c++) {
-                        String v = vals[c];
-                        if (v == null) ins.bindNull(c + 1);
-                        else ins.bindString(c + 1, v);
+                    for (int c = 0; c < tcol.length; c++) {
+                        String name = tcol[c];
+                        int at = hdrAt[c];
+                        if ("id".equals(name)) { ins.bindLong(c + 1, done[0] + 1); continue; }
+                        if ("src_id".equals(name)) at = srcColAt[0];
+                        String v = (at >= 0 && at < f.length) ? f[at] : null;
+                        if (v == null) ins.bindNull(c + 1); else ins.bindString(c + 1, v);
                     }
-                    String srcId = vals[0];
-                    int srcAt = m.length + 1;   // آخر عمود = src_id
-                    if (srcId == null) ins.bindNull(srcAt); else ins.bindString(srcAt, srcId);
                     ins.executeInsert();
                     done[0]++;
                     long now = System.currentTimeMillis();
@@ -222,6 +228,10 @@ final class DrugDb extends SQLiteOpenHelper {
                     }
                 }
             });
+            if (badWidth[0] >= 0) {
+                throw new IllegalStateException("صفوف بعدد أعمدة مختلف: الهيدر " + hdrLen[0]
+                        + " عمود وفي صف " + badWidth[0] + " عمود — الملف مش سليم");
+            }
             if (badHeader[0]) throw new IllegalStateException("الملف الجديد مش فيه عمود الاسم — مش بنستبدل");
             if (done[0] < 100) throw new IllegalStateException("الملف فيه " + done[0] + " صف بس");
             // حماية من ملف ناقص: لو الجديد أقل من نص اللي عندنا، مانستبدلش

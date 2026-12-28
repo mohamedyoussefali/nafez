@@ -272,7 +272,11 @@ final class Pharmacy {
             if (total <= 0 && built <= 0) return "بنجهّز قاعدة الأدوية أول مرة…";
             return "الفهرس لسه بيتجهز: " + built + " من " + Math.max(total, built) + " دوا";
         }
-        if (state == ST_FAILED) return "مش قادرين نجهّز قاعدة الأدوية" + (err.length() > 0 ? ": " + err : "") + " — جرّب «تحديث بيانات الأدوية».";
+        if (state == ST_FAILED) {
+            // السبب التقني في اللوج مش في وش المستخدم
+            android.util.Log.e("NAFEZ", "pharmacy index failed: " + err);
+            return "تعذر تجهيز قاعدة الأدوية — النسخة القديمة شغالة";
+        }
         DrugDb d = db(a);
         int n = idx == null ? d.count() : idx.size();
         String date = d.meta("source_date");
