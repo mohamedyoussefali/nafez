@@ -41,7 +41,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private static final int REQ_CAM = 7101;
     private static final int REQ_PICK = 7102;
     // الإطار: نفس النسب بتتطبق على المعاينة وعلى الصورة الملتقطة
-    static final float F_L = 0.07f, F_T = 0.28f, F_R = 0.93f, F_B = 0.70f;
+    static final float F_L = 0.03f, F_T = 0.24f, F_R = 0.97f, F_B = 0.74f;
 
     private Camera camera;
     private SurfaceView preview;
@@ -50,6 +50,8 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private TextView status;
     private ProgressBar busy;
     private Button shoot, close;
+    private LinearLayout btnRow;
+    private ScrollView resultsScroll;
     private boolean barcodeOnly = false;
     private boolean multiMode = false;
     private FrameView frameView;
@@ -127,7 +129,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         shoot.setText("صوّر");
         shoot.setAllCaps(false);
         shoot.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { capture(); } });
-        LinearLayout btnRow = new LinearLayout(this);
+        btnRow = new LinearLayout(this);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.addView(shoot, new LinearLayout.LayoutParams(0, dp(52), 2f));
         Button pick = new Button(this);
@@ -141,8 +143,11 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
 
         results = new LinearLayout(this);
         results.setOrientation(LinearLayout.VERTICAL);
-        results.setVisibility(View.GONE);
-        bottom.addView(results);
+        resultsScroll = new ScrollView(this);
+        resultsScroll.addView(results, new LinearLayout.LayoutParams(-1, -2));
+        resultsScroll.setVisibility(View.GONE);
+        int maxH = (int) (getResources().getDisplayMetrics().heightPixels * 0.56f);
+        bottom.addView(resultsScroll, new LinearLayout.LayoutParams(-1, maxH));
 
         root.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
     }
@@ -596,94 +601,137 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     }
 
     private void show(final List<DrugDb.Drug> found, final String note, final String ocrText, final java.util.Map<Integer, String> why) {
+        // نص القراية الخام مابيتعرضش للمستخدم — بيروح لسجل التشخيص بس
+        if (ocrText != null && ocrText.length() > 0) {
+            android.util.Log.i("NAFEZ-OCR", ocrText + "\n-- " + ocrInfo + " --\n-- بحث: " + queryUsed + " --");
+        }
         runOnUiThread(new Runnable() {
             public void run() {
                 shooting = false;
                 busy.setVisibility(View.GONE);
+                if (btnRow != null) btnRow.setVisibility(View.GONE);
                 results.removeAllViews();
-                results.setVisibility(View.VISIBLE);
+                resultsScroll.setVisibility(View.VISIBLE);
                 if (found.isEmpty()) {
                     status.setText(note.length() > 0 ? note
-                            : "مش عارفين نحدد الدوا — صوّر تاني بحيث اسم العلبة يبان، أو اكتب الاسم في البحث");
-                    shoot.setText("صوّر تاني");
-                    shoot.setEnabled(true);
-                    addText(ocrText.length() > 0 ? "النص اللي اتقرا: " + shorten(ocrText) : "", 11, 0xFFAAAAAA);
-                    if (queryUsed.length() > 0) addText("اللي بحثنا بيه: " + queryUsed, 11, 0xFFAAAAAA);
-                    if (ocrInfo.length() > 0) addText(ocrInfo, 11, 0xFFAAAAAA);
+                            : "مش عارفين نحدد الدوا — صوّر تاني بحيث اسم العلبة يبان");
+                    addAgainButton("جرّب تاني");
                     return;
                 }
                 if (confidentHit && !alternatives) {
-                    status.setText(found.size() == 1 ? "لاقينا الدوا" : "لاقينا " + found.size() + " أدوية");
-                if (ocrText.length() > 0) addText("النص اللي اتقرا: " + shorten(ocrText), 11, 0xFFAAAAAA);
-                if (ocrInfo.length() > 0) addText(ocrInfo, 11, 0xFFAAAAAA);
-                if (queryUsed.length() > 0) addText("اللي بحثنا بيه: " + queryUsed, 11, 0xFFAAAAAA);
+                    status.setText(found.size() == 1 ? "لاقيناه" : "لاقينا " + found.size() + " أدوية");
                 } else {
-                    status.setText("منتجات بنفس المكونات، مش نفس الدوا — اتأكد من الاسم قبل ما تعتمد عليها");
+                    status.setText("منتجات بنفس المكونات — اتأكد من الاسم قبل ما تعتمد عليها");
                 }
                 for (int i = 0; i < found.size(); i++) {
                     final DrugDb.Drug d = found.get(i);
-                    LinearLayout row = new LinearLayout(CameraActivity.this);
-                    row.setOrientation(LinearLayout.VERTICAL);
-                    row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-                    row.setPadding(dp(8), dp(8), dp(8), dp(8));
+                    LinearLayout card = new LinearLayout(CameraActivity.this);
+                    card.setOrientation(LinearLayout.VERTICAL);
+                    card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+                    card.setPadding(dp(16), dp(14), dp(16), dp(14));
                     GradientDrawable bg = new GradientDrawable();
-                    bg.setColor(0xFF151515);
-                    bg.setCornerRadius(dp(12));
-                    row.setBackground(bg);
+                    bg.setColor(0xFF1C1C1E);
+                    bg.setCornerRadius(dp(18));
+                    card.setBackground(bg);
+                    try { card.setElevation(dp(2)); } catch (Throwable ig) { }
+
                     TextView name = new TextView(CameraActivity.this);
                     name.setText(d.title());
-                    name.setTextColor(Color.WHITE);
-                    name.setTextSize(16);
-                    row.addView(name);
+                    name.setTextColor(0xFFFFFFFF);
+                    name.setTextSize(17);
+                    name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
+                    card.addView(name);
+
+                    String sub = d.company == null ? "" : d.company.trim();
+                    if (sub.length() > 0) {
+                        TextView c = new TextView(CameraActivity.this);
+                        c.setText(sub.length() > 34 ? sub.substring(0, 34) : sub);
+                        c.setTextColor(0xFF8E8E93);
+                        c.setTextSize(12);
+                        c.setPadding(0, dp(2), 0, 0);
+                        card.addView(c);
+                    }
+
+                    LinearLayout priceRow = new LinearLayout(CameraActivity.this);
+                    priceRow.setOrientation(LinearLayout.HORIZONTAL);
+                    priceRow.setGravity(Gravity.CENTER_VERTICAL);
+                    priceRow.setPadding(0, dp(8), 0, 0);
                     TextView price = new TextView(CameraActivity.this);
                     price.setText(d.priceText());
                     price.setTextColor(0xFFFFC857);
-                    price.setTextSize(16);
-                    row.addView(price);
-                    String src = why == null ? null : why.get(d.id);
-                    if (src != null && src.length() > 0) {
-                        TextView w = new TextView(CameraActivity.this);
-                        w.setText("اتقرا: " + (src.length() > 40 ? src.substring(0, 40) + "…" : src));
-                        w.setTextColor(0xFF9AA0B0);
-                        w.setTextSize(11);
-                        row.addView(w);
+                    price.setTextSize(19);
+                    price.setTypeface(price.getTypeface(), android.graphics.Typeface.BOLD);
+                    priceRow.addView(price, new LinearLayout.LayoutParams(0, -2, 1f));
+                    TextView open = new TextView(CameraActivity.this);
+                    open.setText("التفاصيل ›");
+                    open.setTextColor(0xFF64B5F6);
+                    open.setTextSize(14);
+                    priceRow.addView(open);
+                    card.addView(priceRow);
+
+                    String alt = d.priceAlt();
+                    if (alt.length() > 0) {
+                        TextView a = new TextView(CameraActivity.this);
+                        a.setText(alt);
+                        a.setTextColor(0xFF8E8E93);
+                        a.setTextSize(11);
+                        a.setPadding(0, dp(6), 0, 0);
+                        a.setMaxLines(3);
+                        card.addView(a);
                     }
-                    row.setOnClickListener(new View.OnClickListener() {
-                        public void onClick(View v) {
-                            Intent i = new Intent(CameraActivity.this, MainActivity.class);
-                            i.putExtra("drug_id", d.id);
-                            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                            startActivity(i);
-                            finish();
-                        }
+
+                    card.setOnClickListener(new View.OnClickListener() {
+                        public void onClick(View v) { openDrug(d.id); }
                     });
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-                    lp.bottomMargin = dp(6);
-                    results.addView(row, lp);
+                    lp.bottomMargin = dp(8);
+                    results.addView(card, lp);
                 }
-                Button again = new Button(CameraActivity.this);
-                again.setText("صوّر تاني");
-                again.setAllCaps(false);
-                again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { recreate(); } });
-                results.addView(again, new LinearLayout.LayoutParams(-1, dp(48)));
                 if (note.length() > 0) addText(note, 12, 0xFFFFB4B4);
+                addAgainButton("صوّر تاني");
             }
         });
     }
 
-    private void addText(String s, int size, int color) {
-        if (s.length() == 0) return;
+    /** سطر نص صغير تحت النتيجة. */
+    private void addText(String text, int sizeSp, int color) {
+        if (text == null || text.length() == 0) return;
         TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(size);
+        t.setText(text);
         t.setTextColor(color);
-        t.setPadding(0, dp(6), 0, dp(6));
+        t.setTextSize(sizeSp);
+        t.setPadding(dp(4), dp(6), dp(4), 0);
         results.addView(t);
     }
 
-    private static String shorten(String s) {
-        String t = s.replace("\n", " · ");
-        return t.length() > 700 ? t.substring(0, 700) + "…" : t;
+    /** فتح صفحة الدوا نفسها (مصدر وسعر ومشاركة). */
+    private void openDrug(int id) {
+        try {
+            Intent i = new Intent(CameraActivity.this, MainActivity.class);
+            i.putExtra("drug_id", id);
+            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+            finish();
+        } catch (Throwable e) {
+            Toast.makeText(this, "مش قادرين نفتح صفحة الدوا", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** زرار واحد أنيق أسفل النتيجة. */
+    private void addAgainButton(String label) {
+        Button again = new Button(this);
+        again.setText(label);
+        again.setAllCaps(false);
+        again.setTextColor(0xFFFFFFFF);
+        again.setTextSize(16);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF2C6BED);
+        bg.setCornerRadius(dp(26));
+        again.setBackground(bg);
+        again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { recreate(); } });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(50));
+        lp.topMargin = dp(10);
+        results.addView(again, lp);
     }
 
     /** بنقرا الإطار بس: المنطقة اللي المستخدم حط اسم العلبة فيها. */
@@ -711,7 +759,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
             float l = w * F_L, t = h * F_T, r = w * F_R, b = h * F_B;
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(4f);
+            p.setStrokeWidth(2.5f);
             p.setColor(0xF2FFFFFF);
             float rad = Math.min(28f, (b - t) / 4f);
             cv.drawRoundRect(new RectF(l, t, r, b), rad, rad, p);
