@@ -255,7 +255,7 @@ final class Pharmacy {
             LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
             row.addView(t, tlp);
             String price = ix.priceOf(id);
-            if (price.length() > 0) row.addView(a.tv(price + " ج.م", a.T_SMALL, a.PRICE));
+            if (price.length() > 0) row.addView(a.tv(price, a.T_SMALL, a.PRICE));
             final int fid = id;
             row.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { showDrug(a, fid); }
@@ -480,7 +480,7 @@ final class Pharmacy {
                 }
                 String price = ix.priceOf(h.id);
                 if (price.length() > 0) {
-                    TextView p = a.tv(price + " ج.م", a.T_PRICE - 3, a.PRICE);
+                    TextView p = a.tv(price, a.T_PRICE - 3, a.PRICE);
                     p.setPadding(0, a.dp(4), 0, 0);
                     row.addView(p);
                 }
@@ -531,7 +531,14 @@ final class Pharmacy {
         priceRow.setOrientation(LinearLayout.HORIZONTAL);
         priceRow.setGravity(Gravity.CENTER_VERTICAL);
         priceRow.setPadding(0, a.dp(14), 0, a.dp(14));
-        if (d.price.length() > 0) priceRow.addView(a.tv(d.price + " ج.م", 26, a.PRICE));
+        priceRow.addView(a.tv(d.priceText(), 26, a.PRICE));
+        String alt = d.priceAlt();
+        if (alt.length() > 0) {
+            TextView altTv = a.tv(alt, a.T_SUB - 2, a.MUT);
+            altTv.setPadding(0, a.dp(4), 0, 0);
+            altTv.setMaxLines(3);
+            priceRow.addView(altTv);
+        }
         if (d.oldprice.length() > 0 && !d.oldprice.equals(d.price)) {
             TextView old = a.tv(d.oldprice + " ج.م", a.T_SUB, a.MUT);
             old.setPaintFlags(old.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
@@ -610,7 +617,7 @@ final class Pharmacy {
         if (d.company.length() > 0) sb.append("\nالشركة: ").append(d.company);
         if (d.units.length() > 0) sb.append("\nالعبوة: ").append(d.units);
         if (d.barcode.length() > 0) sb.append("\nالباركود: ").append(d.barcode);
-        if (d.price.length() > 0) sb.append("\nالسعر: ").append(d.price).append(" ج.م (استرشادي)");
+        sb.append("\nالسعر: ").append(d.priceText());
         sb.append("\n\nمن تطبيق نفذ · المصدر: eg-drugs");
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType("text/plain");
@@ -627,7 +634,7 @@ final class Pharmacy {
         for (int i = 0; i < list.size(); i++) {
             DrugDb.Drug d = list.get(i);
             sb.append("• ").append(d.title());
-            if (d.price.length() > 0) sb.append(" — ").append(d.price).append(" ج.م");
+            sb.append(" — ").append(d.priceText());
             sb.append("\n");
         }
         sb.append("\nمن تطبيق نفذ · المصدر: eg-drugs");

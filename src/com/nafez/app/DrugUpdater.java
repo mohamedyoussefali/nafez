@@ -17,9 +17,12 @@ import java.net.URL;
  */
 final class DrugUpdater {
 
-    // نفس الملف اللي تطبيق 0.11.72 بينزّله
-    static final String URL = "https://drive.usercontent.google.com/download?id=1Pwgy14OeFxptPfv6306nimJrQ2tzKJQH&export=download&confirm=t";
-    static final long MIN_BYTES = 4L * 1024 * 1024;
+    // قاعدة الأدوية المدموجة (28 ديسمبر 2026): 34 عمود و37,208 صف.
+    // الملف القديم (1Pwgy14OeFxptPfv6306nimJrQ2tzKJQH) لسه موجود ومش بنلمسه.
+    static final String URL = "https://drive.usercontent.google.com/download?id=1qZX1IjI7Mn6N3elBJ4uavaxMwc3XV7gN&export=download&confirm=t";
+    static final long MIN_BYTES = 15L * 1024 * 1024;
+    /** أقل من كده = الملف مقطوع (المتوقع ~22.5 ميجا). */
+    static final long EXPECT_BYTES = 22486432L;
 
     private DrugUpdater() {}
 
@@ -48,10 +51,44 @@ final class DrugUpdater {
                 String msg;
                 File tmp = new File(a.getCacheDir(), "drugs-download.csv");
                 try {
-                    long n = download(URL, tmp);
-                    if (n < MIN_BYTES) throw new IllegalStateException("الملف صغير (" + n + " بايت)");
-                    DrugDb.Result r = Pharmacy.db(a).importFile(tmp, null);
+                    final long[] lastPct = {-1};
+                    long n = download(URL, tmp, new Pct() {
+                        public void pct(final int p) {
+                            if (p / 10 == lastPct[0] / 10) return;
+                            lastPct[0] = p;
+                            a.runOnUiThread(new Runnable() {
+                                public void run() {
+                                    Toast.makeText(a, "بننزّل قاعدة الأدوية… " + p + "%", Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        }
+                    });
+                    if (n < MIN_BYTES) throw new IllegalStateException("الملف صغير (" + n + " بايت) — شكله مقطوع");
+                    // لو نفس الملف اللي عندنا، مش بنعيد الاستيراد
+                    String sha = GithubRelease.sha256(tmp);
+                    String prev = a.prefs == null ? "" : a.prefs.getString("drugs_sha", "");
+                    if (sha != null && sha.length() > 0 && sha.equals(prev)) {
+                        tmp.delete();
+                        msg = "بيانات الأدوية محدّثة بالفعل — مش محتاجة تنزيل";
+                        a.runOnUiThread(new Runnable() { public void run() {
+                            Toast.makeText(a, "بيانات الأدوية محدّثة بالفعل", Toast.LENGTH_LONG).show();
+                        }});
+                        return;
+                    }
+                    final int[] lastRow = {0};
+                    DrugDb.Result r = Pharmacy.db(a).importFile(tmp, new DrugDb.Progress() {
+                        public void progress(final int done, int total, String phase) {
+                            if (done - lastRow[0] < 2000) return;
+                            lastRow[0] = done;
+                            a.runOnUiThread(new Runnable() {
+                                public void run() {
+                                    Toast.makeText(a, "بندرّج البيانات… " + done + " صف", Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        }
+                    });
                     if (!r.ok()) throw new IllegalStateException(r.error);
+                    if (a.prefs != null && sha != null) a.prefs.edit().putString("drugs_sha", sha).apply();
                     Pharmacy.reload(a);
                     msg = "اتحدّثت بيانات الأدوية: " + r.rows + " دوا";
                 } catch (Throwable e) {
@@ -70,7 +107,9 @@ final class DrugUpdater {
         }).start();
     }
 
-    private static long download(String url, File out) throws Exception {
+    interface Pct { void pct(int percent); }
+
+    private static long download(String url, File out, Pct cb) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(20000);
         c.setReadTimeout(30000);   // 30 ثانية من غير داتا = وقف، ماينفعش نستنى دقيقتين
@@ -87,11 +126,13 @@ final class DrugUpdater {
             FileOutputStream fo = new FileOutputStream(out);
             byte[] b = new byte[1 << 16];
             long total = 0;
+            long len = c.getContentLength();
             int r;
             try {
                 while ((r = in.read(b)) > 0) {
                     fo.write(b, 0, r);
                     total += r;
+                    if (cb != null && len > 0) cb.pct((int) Math.min(100, total * 100 / len));
                 }
             } catch (java.io.IOException e) {
                 throw new IllegalStateException("التنزيل وقف في النص: وصل " + total + " بايت");

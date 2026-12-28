@@ -22,15 +22,17 @@ import java.util.zip.GZIPInputStream;
 final class DrugDb extends SQLiteOpenHelper {
 
     static final String FILE = "drugs.db";
-    static final int VER = 2;   // 2: مفتاح الصف بقى رقم الصف، وid الأصلي في src_id
+    static final int VER = 3;   // 2: مفتاح الصف بقى رقم الصف، وid الأصلي في src_id
 
-    static final String COLS = "id,name,arabic,active,company,price,oldprice,barcode,barcode_valid,slug,units,description,uses,image,price_source,image_source,source,source_date,dwa_id,dwa_url";
+    static final String COLS = "id,name,arabic,active,company,price,oldprice,barcode,barcode_valid,slug,units,description,uses,image,price_source,image_source,source,source_date,dwa_id,dwa_url,price_date,price_prev,price_prev_date,price_candidates,price_disagree,price_confidence,category,strength,form,pack,sources_all,n_sources,review,source_ids";
     static final String[] COLS_ARRAY = COLS.split(",");
     static final String COLS_DDL =
             "id INTEGER PRIMARY KEY, name TEXT, arabic TEXT, active TEXT, company TEXT, price TEXT, " +
             "oldprice TEXT, barcode TEXT, barcode_valid TEXT, slug TEXT, units TEXT, description TEXT, " +
             "uses TEXT, image TEXT, price_source TEXT, image_source TEXT, source TEXT, source_date TEXT, " +
-            "dwa_id TEXT, dwa_url TEXT, src_id TEXT";
+            "dwa_id TEXT, dwa_url TEXT, price_date TEXT, price_prev TEXT, price_prev_date TEXT, price_candidates TEXT, " +
+            "price_disagree TEXT, price_confidence TEXT, category TEXT, strength TEXT, form TEXT, pack TEXT, " +
+            "sources_all TEXT, n_sources TEXT, review TEXT, source_ids TEXT, src_id TEXT";
 
     interface Progress { void progress(int done, int total, String phase); }
 
@@ -156,13 +158,14 @@ final class DrugDb extends SQLiteOpenHelper {
             db.execSQL("DROP TABLE IF EXISTS drugs_new");
             db.execSQL("CREATE TABLE drugs_new(" + COLS_DDL + ")");
             st = db.compileStatement("INSERT OR REPLACE INTO drugs_new VALUES " +
-                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+                    "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
             final SQLiteStatement ins = st;
             final String[] header = {null};
+            final boolean[] badHeader = {false};
             final int[][] map = {null};
             final int[] done = {0};
             final long[] lastTick = {0};
-            final String[] vals = new String[20];
+            final String[] vals = new String[COLS_ARRAY.length];
             Csv.parse(rd, new Csv.Row() {
                 public void row(String[] f) {
                     if (header[0] == null) {
@@ -183,6 +186,13 @@ final class DrugDb extends SQLiteOpenHelper {
                             }
                         }
                         map[0] = m;
+                        // لازم الأعمدة الأساسية موجودة، وإلا الملف مش بتاعنا
+                        int needName = -1, needAr = -1;
+                        for (int c = 0; c < COLS_ARRAY.length; c++) {
+                            if (COLS_ARRAY[c].equals("name")) needName = m[c];
+                            if (COLS_ARRAY[c].equals("arabic")) needAr = m[c];
+                        }
+                        if (needName < 0 && needAr < 0) badHeader[0] = true;
                         return;
                     }
                     int[] m = map[0];
@@ -201,7 +211,8 @@ final class DrugDb extends SQLiteOpenHelper {
                         else ins.bindString(c + 1, v);
                     }
                     String srcId = vals[0];
-                    if (srcId == null) ins.bindNull(21); else ins.bindString(21, srcId);
+                    int srcAt = m.length + 1;   // آخر عمود = src_id
+                    if (srcId == null) ins.bindNull(srcAt); else ins.bindString(srcAt, srcId);
                     ins.executeInsert();
                     done[0]++;
                     long now = System.currentTimeMillis();
@@ -211,7 +222,19 @@ final class DrugDb extends SQLiteOpenHelper {
                     }
                 }
             });
+            if (badHeader[0]) throw new IllegalStateException("الملف الجديد مش فيه عمود الاسم — مش بنستبدل");
             if (done[0] < 100) throw new IllegalStateException("الملف فيه " + done[0] + " صف بس");
+            // حماية من ملف ناقص: لو الجديد أقل من نص اللي عندنا، مانستبدلش
+            int prevRows = 0;
+            try {
+                Cursor mc = db.rawQuery("SELECT v FROM meta WHERE k='rows'", null);
+                if (mc.moveToFirst() && mc.getString(0) != null) prevRows = Integer.parseInt(mc.getString(0).trim());
+                mc.close();
+            } catch (Throwable ig) { }
+            if (prevRows > 0 && done[0] < prevRows / 2) {
+                throw new IllegalStateException("الملف الجديد فيه " + done[0] + " صف مقابل " + prevRows
+                        + " عندنا — شكله ناقص، مش هنستبدل");
+            }
             db.execSQL("DROP TABLE IF EXISTS drugs");
             db.execSQL("ALTER TABLE drugs_new RENAME TO drugs");
             db.execSQL("CREATE INDEX IF NOT EXISTS idx_drugs_barcode ON drugs(barcode)");
@@ -254,10 +277,10 @@ final class DrugDb extends SQLiteOpenHelper {
         Cursor c = null;
         try {
             c = getReadableDatabase().rawQuery(
-                    "SELECT id, name, arabic, active, company, price FROM drugs ORDER BY id", null);
+                    "SELECT id, name, arabic, active, company, price, price_date FROM drugs ORDER BY id", null);
             int i = 0;
             while (c.moveToNext()) {
-                idx.add(c.getInt(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4), c.getString(5));
+                idx.add(c.getInt(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4), priceLabel(c.getString(5), c.getString(6)));
                 i++;
                 if (p != null && (i & 2047) == 0) p.progress(i, 0, "index");
             }
@@ -271,13 +294,52 @@ final class DrugDb extends SQLiteOpenHelper {
         String name = "", arabic = "", active = "", company = "", price = "", oldprice = "",
                 barcode = "", units = "", description = "", uses = "", image = "", priceSource = "",
                 source = "", sourceDate = "", dwaUrl = "";
+        String priceDate = "", priceCandidates = "", priceDisagree = "", priceConfidence = "", category = "";
         String title() { return arabic.length() > 0 ? arabic : name; }
+
+        /** السعر للعرض: «19 ج.م» أو «سعر غير مؤكد» أو «السعر غير متاح». */
+        String priceText() { return priceLabel(price, priceDate); }
+
+        boolean disagree() {
+            String v = priceDisagree == null ? "" : priceDisagree.trim();
+            return v.equals("1") || v.equalsIgnoreCase("true") || v.equalsIgnoreCase("yes");
+        }
+
+        /** الأسعار المختلفة بالمصدر والتاريخ — لما المصادر تختلف. */
+        String priceAlt() {
+            if (!disagree() || priceCandidates == null || priceCandidates.trim().length() == 0) return "";
+            StringBuilder sb = new StringBuilder();
+            try {
+                org.json.JSONArray arr = new org.json.JSONArray(priceCandidates);
+                int shown = 0;
+                for (int i = 0; i < arr.length() && shown < 4; i++) {
+                    org.json.JSONObject o = arr.optJSONObject(i);
+                    if (o == null) continue;
+                    String src = o.optString("source", "");
+                    double pr = o.optDouble("price", -1);
+                    String dt = o.optString("date", "");
+                    if (src.length() == 0 || pr < 0) continue;
+                    if (sb.length() > 0) sb.append(" · ");
+                    sb.append(src).append(' ').append(fmt(pr));
+                    sb.append(dt.length() > 0 ? " (" + dt + ")" : " (بدون تاريخ)");
+                    shown++;
+                }
+            } catch (Throwable e) {
+                return "";
+            }
+            return sb.toString();
+        }
+
+        private static String fmt(double v) {
+            if (Math.abs(v - Math.round(v)) < 0.01) return Math.round(v) + " ج.م";
+            return String.format(java.util.Locale.US, "%.2f", v) + " ج.م";
+        }
     }
 
     Drug byId(int id) {
         Cursor c = null;
         try {
-            c = getReadableDatabase().rawQuery("SELECT id,name,arabic,active,company,price,oldprice,barcode,units,description,uses,image,price_source,source,source_date,dwa_url FROM drugs WHERE id=? LIMIT 1",
+            c = getReadableDatabase().rawQuery("SELECT id,name,arabic,active,company,price,oldprice,barcode,units,description,uses,image,price_source,source,source_date,dwa_url,price_date,price_candidates,price_disagree,price_confidence,category FROM drugs WHERE id=? LIMIT 1",
                     new String[]{"" + id});
             return c.moveToFirst() ? read(c) : null;
         } catch (Throwable e) {
@@ -297,7 +359,7 @@ final class DrugDb extends SQLiteOpenHelper {
             for (int i = 0; i < tries.length; i++) {
                 if (tries[i] == null || tries[i].length() == 0) continue;
                 c = getReadableDatabase().rawQuery(
-                        "SELECT id,name,arabic,active,company,price,oldprice,barcode,units,description,uses,image,price_source,source,source_date,dwa_url FROM drugs WHERE barcode=? LIMIT 1",
+                        "SELECT id,name,arabic,active,company,price,oldprice,barcode,units,description,uses,image,price_source,source,source_date,dwa_url,price_date,price_candidates,price_disagree,price_confidence,category FROM drugs WHERE barcode=? LIMIT 1",
                         new String[]{tries[i]});
                 if (c.moveToFirst()) { Drug d = read(c); c.close(); return d; }
                 c.close();
@@ -349,7 +411,18 @@ final class DrugDb extends SQLiteOpenHelper {
         d.price = s(c, 5); d.oldprice = s(c, 6); d.barcode = s(c, 7); d.units = s(c, 8);
         d.description = s(c, 9); d.uses = s(c, 10); d.image = s(c, 11); d.priceSource = s(c, 12);
         d.source = s(c, 13); d.sourceDate = s(c, 14); d.dwaUrl = s(c, 15);
+        d.priceDate = s(c, 16); d.priceCandidates = s(c, 17); d.priceDisagree = s(c, 18);
+        d.priceConfidence = s(c, 19); d.category = s(c, 20);
         return d;
+    }
+
+    /** نص السعر الموحّد اللي بيتعرض في كل الشاشات. */
+    static String priceLabel(String price, String date) {
+        String p = price == null ? "" : price.trim();
+        if (p.length() == 0 || p.equals("0") || p.equals("0.0")) return "السعر غير متاح";
+        String d = date == null ? "" : date.trim();
+        if (d.length() == 0) return "سعر غير مؤكد";
+        return p + " ج.م";
     }
 
     private static String s(Cursor c, int i) {

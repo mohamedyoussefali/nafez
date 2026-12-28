@@ -54,6 +54,38 @@ final class Brand {
         return good >= 1 && good * 2 >= digits;
     }
 
+    /**
+     * أكتر من علبة في صورة واحدة: بنجمع البلوكات اللي فوق بعض (نفس الشريط الرأسي)
+     * في مجموعة واحدة، وكل مجموعة = علبة، وبناخد أطول بلوك فيها.
+     */
+    static java.util.List<String> candidates(List<Mlkit.Blk> blocks, int max) {
+        java.util.ArrayList<String> out = new java.util.ArrayList<String>();
+        if (blocks == null || blocks.isEmpty()) return out;
+        java.util.ArrayList<Mlkit.Blk> list = new java.util.ArrayList<Mlkit.Blk>();
+        for (int i = 0; i < blocks.size(); i++) {
+            Mlkit.Blk b = blocks.get(i);
+            if (b.text != null && b.text.trim().length() >= 3 && b.h >= MIN_H) list.add(b);
+        }
+        java.util.Collections.sort(list, new java.util.Comparator<Mlkit.Blk>() {
+            public int compare(Mlkit.Blk a, Mlkit.Blk b) { return a.y - b.y; }
+        });
+        int i = 0;
+        while (i < list.size() && out.size() < max) {
+            Mlkit.Blk top = list.get(i);
+            int bandBottom = top.y + Math.max(top.h * 3, 40);
+            Mlkit.Blk best = top;
+            int j = i + 1;
+            while (j < list.size() && list.get(j).y <= bandBottom) {
+                if (list.get(j).h > best.h && brandish(list.get(j).text)) best = list.get(j);
+                j++;
+            }
+            String k = key(best.text);
+            if (k.length() > 0 && !out.contains(k) && brandish(best.text)) out.add(k);
+            i = Math.max(j, i + 1);
+        }
+        return out;
+    }
+
     /** أول كلمة/كلمتين صالحتين في النص — المفتاح اللي هيتدوّر بيه. */
     static String key(String text) {
         if (text == null) return "";

@@ -156,8 +156,39 @@ public final class GithubRelease {
         String url = "https://github.com/" + OWNER + "/" + REPO + "/releases/download/"
                 + m.tag + "/" + m.apkName;
         File out = new File(dir, "nafez-update.apk");
-        if (out.exists()) out.delete();
+        long want = m.apkSize > 0 ? m.apkSize : 0;
+        // التنزيل بيكمّل من اللي وصل، ويحاول تاني لو الشبكة قطعت.
+        // مفيش تركيب لأي ملف مايعديش التحقق، والنسخة القديمة تفضل شغالة.
+        String lastErr = "";
+        int attempts = 0;
+        while (attempts < 4) {
+            long have = out.exists() ? out.length() : 0;
+            if (want > 0 && have >= want) break;
+            attempts++;
+            try {
+                downloadOnce(url, out, have, want, p);
+            } catch (Throwable e) {
+                lastErr = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            }
+            long now = out.exists() ? out.length() : 0;
+            if (want > 0 && now >= want) break;
+            if (want == 0 && now > 0 && lastErr.length() == 0) break;
+            if (p != null) p.onProgress(want > 0 ? (int) Math.min(100, 100 * now / want) : -1, now, want);
+            if (attempts >= 4) break;
+            try { Thread.sleep(1200); } catch (Throwable ig) { }
+        }
+        long size = out.exists() ? out.length() : 0;
+        if (size == 0) throw new Exception("التنزيل مابدأش" + (lastErr.length() > 0 ? ": " + lastErr : ""));
+        if (want > 0 && size < want) {
+            throw new Exception("التنزيل مكمّلش: وصل " + size + " من " + want + " بايت بعد "
+                    + attempts + " محاولة" + (lastErr.length() > 0 ? " — آخر سبب: " + lastErr : ""));
+        }
+        verifyApk(out, m);
+        return out;
+    }
 
+    /** محاولة تنزيل واحدة، بتكمّل من `from` لو السيرفر قبل المدى. */
+    private static void downloadOnce(String url, File out, long from, long want, Progress p) throws Exception {
         HttpURLConnection conn = null;
         InputStream in = null;
         FileOutputStream fo = null;
@@ -166,12 +197,17 @@ public final class GithubRelease {
             conn.setConnectTimeout(CONNECT_TIMEOUT);
             conn.setReadTimeout(READ_TIMEOUT);
             conn.setRequestProperty("Accept", "application/octet-stream");
+            conn.setRequestProperty("User-Agent", "NAFEZ-app");
+            if (from > 0) conn.setRequestProperty("Range", "bytes=" + from + "-");
             conn.connect();
             int code = conn.getResponseCode();
-            if (code != 200) throw new Exception("GitHub رد " + code + " على طلب الـ APK");
-            long total = conn.getContentLength();
+            boolean append = false;
+            if (from > 0 && code == 206) append = true;
+            else if (code == 200) { append = false; from = 0; }
+            else throw new Exception("GitHub رد " + code + " على طلب الـ APK");
+            long total = want > 0 ? want : (conn.getContentLength() > 0 ? conn.getContentLength() + from : -1);
             in = conn.getInputStream();
-            fo = new FileOutputStream(out);
+            fo = new FileOutputStream(out, append);
             byte[] buf = new byte[65536];
             long done = 0;
             int last = -1;
@@ -180,24 +216,25 @@ public final class GithubRelease {
                 while ((r = in.read(buf)) > 0) {
                     fo.write(buf, 0, r);
                     done += r;
-                    int pct = total > 0 ? (int) Math.min(100, (100 * done) / total) : -1;
-                    if (pct != last) { last = pct; if (p != null) p.onProgress(pct, done, total); }
+                    int pct = total > 0 ? (int) Math.min(100, (100 * (from + done)) / total) : -1;
+                    if (pct != last) { last = pct; if (p != null) p.onProgress(pct, from + done, total); }
                 }
             } catch (java.io.IOException e) {
-                // وقف في النص: لازم نقول كام وصل، مش نسيب الشريط على صفر
-                throw new Exception("التنزيل وقف في النص: وصل " + done
+                throw new Exception("التنزيل وقف في النص: وصل " + (from + done)
                         + (total > 0 ? " من " + total : "") + " بايت (" + e.getClass().getSimpleName() + ")");
+            } finally {
+                try { fo.flush(); } catch (Throwable ig) { }
+                try { fo.close(); } catch (Throwable ig) { }
+                fo = null;
             }
-            fo.flush();
-            if (total > 0 && done == 0) throw new Exception("السيرفر فتح الاتصال بس مابعتش ولا بايت");
+            if (total > 0 && from + done < total) {
+                throw new Exception("الاتصال قفل قبل الآخر: " + (from + done) + " من " + total);
+            }
         } finally {
             try { if (in != null) in.close(); } catch (Throwable ig) { }
             try { if (fo != null) fo.close(); } catch (Throwable ig) { }
             if (conn != null) conn.disconnect();
         }
-
-        verifyApk(out, m);
-        return out;
     }
 
     static void verifyApk(File f, Meta m) throws Exception {

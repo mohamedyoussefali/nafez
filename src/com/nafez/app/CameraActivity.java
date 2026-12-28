@@ -7,8 +7,12 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.Camera;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.SurfaceHolder;
@@ -23,6 +27,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +39,9 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
 
     static final String EXTRA_BARCODE_ONLY = "barcode_only";
     private static final int REQ_CAM = 7101;
+    private static final int REQ_PICK = 7102;
+    // الإطار: نفس النسب بتتطبق على المعاينة وعلى الصورة الملتقطة
+    static final float F_L = 0.07f, F_T = 0.28f, F_R = 0.93f, F_B = 0.70f;
 
     private Camera camera;
     private SurfaceView preview;
@@ -43,6 +51,9 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private ProgressBar busy;
     private Button shoot, close;
     private boolean barcodeOnly = false;
+    private boolean multiMode = false;
+    private FrameView frameView;
+    private java.util.List<Mlkit.Blk> lastBlocks;
     private boolean shooting = false;
     private int cameraId = 0;
     private int orientationDeg = 0;
@@ -57,6 +68,10 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         preview = new SurfaceView(this);
         preview.getHolder().addCallback(this);
         root.addView(preview, new FrameLayout.LayoutParams(-1, -1));
+        frameView = new FrameView(this);
+        frameView.setClickable(false);
+        frameView.setFocusable(false);
+        root.addView(frameView, new FrameLayout.LayoutParams(-1, -1));
 
         // شريط علوي
         LinearLayout top = new LinearLayout(this);
@@ -70,6 +85,23 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         close.setAllCaps(false);
         close.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { finish(); } });
         top.addView(close);
+        Button modeBtn = new Button(this);
+        modeBtn.setText("علبة واحدة");
+        modeBtn.setAllCaps(false);
+        modeBtn.setTextSize(13);
+        final Button mb = modeBtn;
+        modeBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                multiMode = !multiMode;
+                mb.setText(multiMode ? "أكتر من علبة" : "علبة واحدة");
+                if (frameView != null) frameView.multi = multiMode;
+                if (frameView != null) frameView.invalidate();
+                status.setText(multiMode
+                        ? "صوّر كل العلب في إطار واحد — هنقول لقينا إيه وم لقيناش إيه"
+                        : "حط اسم العلبة جوّه الإطار");
+            }
+        });
+        top.addView(modeBtn);
         status = new TextView(this);
         status.setText(barcodeOnly ? "وجّه الكاميرا ناحية الباركود" : "قرّب الكاميرا من اسم الدوا على العلبة");
         status.setTextColor(Color.WHITE);
@@ -95,7 +127,17 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         shoot.setText("صوّر");
         shoot.setAllCaps(false);
         shoot.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { capture(); } });
-        bottom.addView(shoot, new LinearLayout.LayoutParams(-1, dp(52)));
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.addView(shoot, new LinearLayout.LayoutParams(0, dp(52), 2f));
+        Button pick = new Button(this);
+        pick.setText("من المعرض");
+        pick.setAllCaps(false);
+        pick.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { pickFromGallery(); }
+        });
+        btnRow.addView(pick, new LinearLayout.LayoutParams(0, dp(52), 1f));
+        bottom.addView(btnRow, new LinearLayout.LayoutParams(-1, -2));
 
         results = new LinearLayout(this);
         results.setOrientation(LinearLayout.VERTICAL);
@@ -242,7 +284,63 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         }
     }
 
-    private void recognise(final byte[] jpeg) {
+    /** اختيار صورة من المعرض — نفس خط القراية بالظبط، الصورة بس من مكان تاني. */
+    private void pickFromGallery() {
+        try {
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+            i.setType("image/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(Intent.createChooser(i, "اختار صورة العلبة"), REQ_PICK);
+        } catch (Throwable e) {
+            Toast.makeText(this, "مفيش تطبيق معرض على الجهاز", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_PICK || res != RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        status.setText("بنقرا الصورة…");
+        busy.setVisibility(View.VISIBLE);
+        new Thread(new Runnable() {
+            public void run() {
+                Bitmap b = null;
+                try {
+                    b = decodeUri(uri);
+                } catch (Throwable e) {
+                    b = null;
+                }
+                if (b == null) {
+                    busy.setVisibility(View.GONE);
+                    status.setText("الصورة دي مش مقروءة — جرّب صورة تانية");
+                    return;
+                }
+                recognise(null, b);
+            }
+        }).start();
+    }
+
+    /** فك ترميز صورة من المعرض بمقاس معقول (مش الذاكرة كلها). */
+    private Bitmap decodeUri(Uri uri) throws Exception {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        InputStream in = getContentResolver().openInputStream(uri);
+        BitmapFactory.decodeStream(in, null, o);
+        in.close();
+        int sample = 1;
+        int big = Math.max(o.outWidth, o.outHeight);
+        while (big / sample > 2400) sample *= 2;
+        BitmapFactory.Options o2 = new BitmapFactory.Options();
+        o2.inSampleSize = sample;
+        in = getContentResolver().openInputStream(uri);
+        Bitmap b = BitmapFactory.decodeStream(in, null, o2);
+        in.close();
+        return b;
+    }
+
+    private void recognise(final byte[] jpeg) { recognise(jpeg, null); }
+
+    private void recognise(final byte[] jpeg, final Bitmap source) {
         new Thread(new Runnable() {
             public void run() {
                 final ArrayList<DrugDb.Drug> found = new ArrayList<DrugDb.Drug>();
@@ -251,13 +349,23 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 alternatives = false;
                 queryUsed = "";
                 ocrInfo = "";
+                lastBlocks = null;
                 String note = "";
                 String ocrText = "";
                 try {
-                    Bitmap bmp = decodeJpeg(jpeg);
-                    if (bmp == null) throw new IllegalStateException("الصورة مش مقروءة");
-                    bmp = rotate(bmp, displayRotation());
-                    bmp = scale(bmp, 1600);
+                    Bitmap bmp;
+                    if (source != null) {
+                        // صورة من المعرض: مفيش دوران شاشة، ومفيش باركود إجباري
+                        bmp = scale(source, 1600);
+                        if (!multiMode) bmp = cropFrame(bmp);
+                    } else {
+                        bmp = decodeJpeg(jpeg);
+                        if (bmp == null) throw new IllegalStateException("الصورة مش مقروءة");
+                        bmp = rotate(bmp, displayRotation());
+                        bmp = scale(bmp, 1600);
+                        // علبة واحدة: بنقرا الإطار بس — المنطقة اللي المستخدم حط العلبة فيها
+                        if (!multiMode) bmp = cropFrame(bmp);
+                    }
 
                     // 1) الباركود الأول لو موجود
                     String code = Barcode.read(bmp);
@@ -283,6 +391,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             return;
                         }
                         Ocr.Result r = ocr.read(bmp);
+                        lastBlocks = r.blocks;
                         // البراند = أطول بلوك حروف (مش أعلى ثقة)، من بلوكات ML Kit
                         Brand.Pick bp = Brand.pick(r.blocks);
                         String brandLine = bp.text;
@@ -299,6 +408,8 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             ocrText = (ocrText + "\nML Kit: " + ocr.mlkitError()).trim();
                         }
                         DrugIndex ix = Pharmacy.index();
+                        // أكتر من علبة: كل مجموعة بلوكات = علبة، وبنقول لقينا إيه وم لقيناش إيه
+                        java.util.ArrayList<String> missing = new java.util.ArrayList<String>();
                         if (ix == null) {
                             note = "قاعدة الأدوية لسه بتتجهز — جرّب بعد شوية";
                         } else if (brandLine.length() == 0 && !looksReadable(r.text)) {
@@ -327,6 +438,27 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                     }
                 } catch (Throwable e) {
                     note = "حصلت مشكلة: " + e.getClass().getSimpleName();
+                }
+                if (multiMode) {
+                    java.util.List<String> cands = Brand.candidates(lastBlocks, 6);
+                    java.util.ArrayList<String> miss = new java.util.ArrayList<String>();
+                    DrugIndex ix2 = Pharmacy.index();
+                    if (ix2 != null) {
+                        for (int i = 0; i < cands.size(); i++) {
+                            String c = cands.get(i);
+                            int before = found.size();
+                            matchLines(ix2, c, found, why);
+                            if (found.size() == before && c.length() > 1) miss.add(c);
+                        }
+                    }
+                    if (!miss.isEmpty()) {
+                        StringBuilder sb = new StringBuilder("ملقيناش: ");
+                        for (int i = 0; i < miss.size() && i < 4; i++) {
+                            if (i > 0) sb.append("، ");
+                            sb.append(miss.get(i));
+                        }
+                        note = sb.toString();
+                    }
                 }
                 if (found.isEmpty() && note.length() == 0 && looksReadable(ocrText)) {
                     // (2) اتقرا فعلاً ومش موجود: بنقول قرينا إيه بالظبط
@@ -504,7 +636,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                     name.setTextSize(16);
                     row.addView(name);
                     TextView price = new TextView(CameraActivity.this);
-                    price.setText(d.price.length() > 0 ? d.price + " ج.م" : "");
+                    price.setText(d.priceText());
                     price.setTextColor(0xFFFFC857);
                     price.setTextSize(16);
                     row.addView(price);
@@ -552,5 +684,47 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private static String shorten(String s) {
         String t = s.replace("\n", " · ");
         return t.length() > 700 ? t.substring(0, 700) + "…" : t;
+    }
+
+    /** بنقرا الإطار بس: المنطقة اللي المستخدم حط اسم العلبة فيها. */
+    private static Bitmap cropFrame(Bitmap src) {
+        if (src == null) return null;
+        int w = src.getWidth(), h = src.getHeight();
+        int x = (int) (w * F_L), y = (int) (h * F_T);
+        int cw = (int) (w * (F_R - F_L)), ch = (int) (h * (F_B - F_T));
+        if (cw < 40 || ch < 40 || x + cw > w || y + ch > h) return src;
+        Bitmap c = Bitmap.createBitmap(src, x, y, cw, ch);
+        Bitmap out = scale(c, 1600);
+        if (c != out) c.recycle();
+        return out;
+    }
+
+    /** إطار المعاينة: مستطيل بحواف مدوّرة + تلميح عربي. */
+    static final class FrameView extends View {
+        boolean multi = false;
+        FrameView(android.content.Context c) { super(c); }
+
+        protected void onDraw(Canvas cv) {
+            if (multi) return;
+            int w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            float l = w * F_L, t = h * F_T, r = w * F_R, b = h * F_B;
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(4f);
+            p.setColor(0xF2FFFFFF);
+            float rad = Math.min(28f, (b - t) / 4f);
+            cv.drawRoundRect(new RectF(l, t, r, b), rad, rad, p);
+            Paint sh = new Paint(Paint.ANTI_ALIAS_FLAG);
+            sh.setColor(0x33000000);
+            cv.drawRect(0, 0, w, t, sh);
+            cv.drawRect(0, b, w, h, sh);
+            Paint tx = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tx.setColor(0xFFFFFFFF);
+            tx.setTextSize(Math.max(28f, h * 0.030f));
+            tx.setTextAlign(Paint.Align.CENTER);
+            tx.setShadowLayer(6f, 0f, 2f, 0xFF000000);
+            cv.drawText("حط اسم العلبة جوّه الإطار", w / 2f, Math.max(tx.getTextSize(), t - 14f), tx);
+        }
     }
 }
