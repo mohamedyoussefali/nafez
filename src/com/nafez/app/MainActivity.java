@@ -767,6 +767,7 @@ public class MainActivity extends Activity {
         gateBar.setVisibility(View.VISIBLE);
         gateBar.setProgress(0);
         gateStatus.setText("بنحاول نتصل بالسيرفر…");
+        dlLastT = 0; dlLastB = 0;
         gateRetry.setVisibility(View.GONE);
         gateBtn.setEnabled(false);
         new Thread(new Runnable() { public void run() {
@@ -810,14 +811,25 @@ public class MainActivity extends Activity {
         }}).start();
     }
 
+    private long dlLastT = 0, dlLastB = 0;
     private final GithubRelease.Progress progress = new GithubRelease.Progress() {
         public void onProgress(final int percent, final long done, final long total) {
+            long now = System.currentTimeMillis();
+            String speed = "";
+            if (dlLastT > 0 && now - dlLastT >= 500 && done > dlLastB) {
+                double kb = (done - dlLastB) * 1000.0 / (now - dlLastT) / 1024.0;
+                speed = " · " + String.format(java.util.Locale.US, "%.0f", kb) + " ك.ب/ث";
+                dlLastT = now; dlLastB = done;
+            } else if (dlLastT == 0) { dlLastT = now; dlLastB = done; }
+            final String sp = speed;
+            final String mb = String.format(java.util.Locale.US, "%.1f", done / 1048576.0)
+                    + (total > 0 ? " من " + String.format(java.util.Locale.US, "%.1f", total / 1048576.0) : "") + " ميجا";
             runOnUiThread(new Runnable() { public void run() {
                 if (percent >= 0) {
                     gateBar.setProgress(percent);
-                    gateStatus.setText(upDl + " " + percent + " من 100");
+                    gateStatus.setText(upDl + " " + percent + "% · " + mb + sp);
                 } else {
-                    gateStatus.setText(upDl + " " + (done / 1024) + " كيلو بايت");
+                    gateStatus.setText(upDl + " " + mb + sp);
                 }
             }});
         }

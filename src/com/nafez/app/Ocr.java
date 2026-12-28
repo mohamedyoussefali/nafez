@@ -23,8 +23,8 @@ import java.util.List;
  */
 final class Ocr {
 
-    private static final String[] FILES = {"ara.traineddata", "eng.traineddata"};
-    private static final String LANG = "ara+eng";
+    private static final String[] FILES = {"ara.traineddata"};
+    private static final String LANG = "ara";
     private static final String MODELS_MARK = "models-best-v1";
 
     private TessBaseAPI api;      // ara+eng (الافتراضي)
@@ -59,7 +59,10 @@ final class Ocr {
             }
             for (int i = 0; i < FILES.length; i++) {
                 File f = new File(dir, FILES[i]);
-                if (!f.exists() || f.length() < 100000) copy(c, "tessdata/" + FILES[i], f);
+                if (!f.exists() || f.length() < 100000) {
+                    try { copy(c, "tessdata/" + FILES[i], f); }
+                    catch (Throwable missing) { android.util.Log.w("NAFEZ", "model asset missing: " + FILES[i]); }
+                }
             }
             if (!marker.exists()) {
                 FileOutputStream mo = new FileOutputStream(marker);
@@ -78,8 +81,9 @@ final class Ocr {
                 else apiAr.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO);
             } catch (Throwable t) { apiAr = null; }
             try {
-                apiEn = new TessBaseAPI();
-                if (!apiEn.init(root.getAbsolutePath(), "eng", TessBaseAPI.OEM_LSTM_ONLY)) apiEn = null;
+                // موديل الإنجليزي مش مدمج (ML Kit بيعمل اللاتيني)، بنستخدمه بس لو موجود على الجهاز
+                apiEn = new File(dir, "eng.traineddata").exists() ? new TessBaseAPI() : null;
+                if (apiEn != null && !apiEn.init(root.getAbsolutePath(), "eng", TessBaseAPI.OEM_LSTM_ONLY)) apiEn = null;
                 else apiEn.setPageSegMode(TessBaseAPI.PageSegMode.PSM_AUTO);
             } catch (Throwable t) { apiEn = null; }
         } catch (Throwable e) {

@@ -155,18 +155,27 @@ public final class GithubRelease {
         if (!allowedNow(c)) throw new Exception("التحديث بيستنى واي فاي");
         String url = "https://github.com/" + OWNER + "/" + REPO + "/releases/download/"
                 + m.tag + "/" + m.apkName;
+        // مرايات: جيت هاب الأول، وبعده بروكسيات بتوصّل نفس الملف بسرعة من مصر.
+        // كلهم بيتحققوا بنفس البصمة، فأي ملف متلاعب بيه بيترفض.
+        String[] urls = {
+                url,
+                "https://gh-proxy.com/" + url,
+                "https://ghproxy.net/" + url
+        };
         File out = new File(dir, "nafez-update.apk");
         long want = m.apkSize > 0 ? m.apkSize : 0;
         // التنزيل بيكمّل من اللي وصل، ويحاول تاني لو الشبكة قطعت.
         // مفيش تركيب لأي ملف مايعديش التحقق، والنسخة القديمة تفضل شغالة.
         String lastErr = "";
         int attempts = 0;
+        int mirror = 0;
         while (attempts < 4) {
+            String useUrl = urls[Math.min(mirror, urls.length - 1)];
             long have = out.exists() ? out.length() : 0;
             if (want > 0 && have >= want) break;
             attempts++;
             try {
-                downloadOnce(url, out, have, want, p);
+                downloadOnce(useUrl, out, have, want, p);
             } catch (Throwable e) {
                 lastErr = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
             }
@@ -175,6 +184,8 @@ public final class GithubRelease {
             if (want == 0 && now > 0 && lastErr.length() == 0) break;
             if (p != null) p.onProgress(want > 0 ? (int) Math.min(100, 100 * now / want) : -1, now, want);
             if (attempts >= 4) break;
+            // جرّب المراية اللي بعدها: لو الأولى بطيئة أو فشلت من أول مرة
+            if (mirror < urls.length - 1) mirror++;
             try { Thread.sleep(1200); } catch (Throwable ig) { }
         }
         long size = out.exists() ? out.length() : 0;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# يبني assets/nafez-index.bin من assets/nafez-index.tsv (أداة سطح مكتب، مش كود أندرويد)
+# يبني assets/nafez-index.bin من data/nafez-index.tsv (أداة سطح مكتب، مش كود أندرويد)
 set -euo pipefail
 cd "$(dirname "$0")"
 JC=""
@@ -11,5 +11,5 @@ JAVA="$(cd "$(dirname "$JC")" && pwd)/java"
 OUT=build/index-classes
 rm -rf "$OUT"; mkdir -p "$OUT"
 "$JC" -encoding UTF-8 -nowarn -d "$OUT" src/com/nafez/app/BinIndex.java src/com/nafez/app/NafezIndex.java src/com/nafez/app/MakeBin.java
-"$JAVA" -cp "$OUT" nafez.MakeBin assets/nafez-index.tsv assets/nafez-index.bin
+"$JAVA" -cp "$OUT" nafez.MakeBin data/nafez-index.tsv assets/nafez-index.bin
 ls -l assets/nafez-index.bin
