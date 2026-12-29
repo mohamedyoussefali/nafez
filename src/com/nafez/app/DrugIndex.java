@@ -75,6 +75,39 @@ final class DrugIndex {
 
     static boolean isDigitsToken(String t) { return isDigits(t); }
 
+    /** كلمات في أسماء المنتجات بفارق حرف واحد — عشان خطأ OCR مايقفلش الطريق. */
+    String[] nearWords(String tok, int max) {
+        if (tok == null || tok.length() < 4) return new String[0];
+        java.util.ArrayList<String> out = new java.util.ArrayList<String>();
+        java.util.HashMap<String, Integer> df = nameDf();
+        for (java.util.Map.Entry<String, Integer> e : df.entrySet()) {
+            String w = e.getKey();
+            if (w.length() < 4 || Math.abs(w.length() - tok.length()) > 1) continue;
+            if (w.equals(tok)) continue;
+            if (e.getValue() < 1) continue;
+            if (oneEdit(tok, w)) {
+                out.add(w);
+                if (out.size() >= max) break;
+            }
+        }
+        return out.toArray(new String[0]);
+    }
+
+    /** مسافة تعديل واحدة على الأكثر. */
+    static boolean oneEdit(String a, String b) {
+        int la = a.length(), lb = b.length();
+        if (Math.abs(la - lb) > 1) return false;
+        int i = 0, j = 0, diff = 0;
+        while (i < la && j < lb) {
+            if (a.charAt(i) == b.charAt(j)) { i++; j++; continue; }
+            if (++diff > 1) return false;
+            if (la > lb) i++;
+            else if (lb > la) j++;
+            else { i++; j++; }
+        }
+        return diff + (la - i) + (lb - j) <= 1;
+    }
+
     static final class Hit {
         int id;
         float score;

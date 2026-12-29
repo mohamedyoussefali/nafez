@@ -357,17 +357,20 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 lastBlocks = null;
                 String note = "";
                 String ocrText = "";
+                Bitmap fullFrame = null;
                 try {
                     Bitmap bmp;
                     if (source != null) {
                         // صورة من المعرض: مفيش دوران شاشة، ومفيش باركود إجباري
                         bmp = scale(source, 1600);
+                        fullFrame = bmp;
                         if (!multiMode) bmp = cropFrame(bmp);
                     } else {
                         bmp = decodeJpeg(jpeg);
                         if (bmp == null) throw new IllegalStateException("الصورة مش مقروءة");
                         bmp = rotate(bmp, displayRotation());
                         bmp = scale(bmp, 1600);
+                        fullFrame = bmp;
                         // علبة واحدة: بنقرا الإطار بس — المنطقة اللي المستخدم حط العلبة فيها
                         if (!multiMode) bmp = cropFrame(bmp);
                     }
@@ -396,6 +399,15 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             return;
                         }
                         Ocr.Result r = ocr.read(bmp);
+                        // الإطار ماقراش حاجة؟ جرّب الصورة كلها مرة واحدة قبل ما نستسلم
+                        if (!multiMode && fullFrame != null && fullFrame != bmp
+                                && Brand.pick(r.blocks).text.length() == 0 && !looksReadable(r.text)) {
+                            Ocr.Result r2 = ocr.read(fullFrame);
+                            if (Brand.pick(r2.blocks).text.length() > 0 || r2.text.length() > r.text.length()) {
+                                r = r2;
+                                ocrInfo = "قراية على الصورة كلها";
+                            }
+                        }
                         lastBlocks = r.blocks;
                         // البراند = أطول بلوك حروف (مش أعلى ثقة)، من بلوكات ML Kit
                         Brand.Pick bp = Brand.pick(r.blocks);
@@ -418,8 +430,12 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         if (ix == null) {
                             note = "قاعدة الأدوية لسه بتتجهز — جرّب بعد شوية";
                         } else if (brandLine.length() == 0 && !looksReadable(r.text)) {
-                            // (3) الاسم ماتقراش: ممنوع نقول إن الدوا مش في القاعدة
-                            note = "مقدرتش أقرا اسم الدوا — قرّب الكاميرا من الاسم أو صوّر تاني";
+                            // (3) الاسم ماتقراش — بنعرض أقرب حاجة اتقرت ونقترح أقرب أدوية
+                            String read = firstReadableLine(r.text);
+                            note = read.length() > 0
+                                    ? "مقدرتش أتأكد من الاسم. قريت: " + read
+                                    : "مقدرتش أقرا اسم الدوا — قرّب الكاميرا من الاسم أو صوّر تاني";
+                            fuzzySuggest(ix, r.text, found, why);
                         } else {
                             matchLines(ix, readText, found, why);
                             // محاولة تانية: علب كتير مكتوبة أبيض على لون غامق
@@ -616,6 +632,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                     status.setText(note.length() > 0 ? note
                             : "مش عارفين نحدد الدوا — صوّر تاني بحيث اسم العلبة يبان");
                     addAgainButton("جرّب تاني");
+                    fitResults();
                     return;
                 }
                 if (confidentHit && !alternatives) {
@@ -689,6 +706,24 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 }
                 if (note.length() > 0) addText(note, 12, 0xFFFFB4B4);
                 addAgainButton("صوّر تاني");
+                fitResults();
+            }
+        });
+    }
+
+    /** ارتفاع اللوحة على قد المحتوى — مفيش مستطيل أسود فاضي تحت الأزرار. */
+    private void fitResults() {
+        if (resultsScroll == null) return;
+        final int maxH = (int) (getResources().getDisplayMetrics().heightPixels * 0.56f);
+        results.post(new Runnable() {
+            public void run() {
+                int h = results.getHeight();
+                int want = Math.min(h, maxH);
+                ViewGroup.LayoutParams lp = resultsScroll.getLayoutParams();
+                if (lp != null && lp.height != want) {
+                    lp.height = want;
+                    resultsScroll.setLayoutParams(lp);
+                }
             }
         });
     }
@@ -702,6 +737,42 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
         t.setTextSize(sizeSp);
         t.setPadding(dp(4), dp(6), dp(4), 0);
         results.addView(t);
+    }
+
+    /** أقرب أدوية للنص اللي اتقرا — بعتبة أقل، عشان الفشل مايبقاش طريق مسدود. */
+    private void fuzzySuggest(DrugIndex ix, String text, List<DrugDb.Drug> found, java.util.Map<Integer, String> why) {
+        if (ix == null || text == null || text.length() < 4) return;
+        String[] qs = DrugIndex.pickQueries(ix, text);
+        // لو مفيش نتيجة، بنجرّب تصحيح كلمة واحدة (خطأ OCR شائع)
+        java.util.ArrayList<String> alt = new java.util.ArrayList<String>();
+        for (int i = 0; i < qs.length && alt.size() < 6; i++) {
+            String[] toks = Arabic.tokens(Arabic.norm(qs[i]));
+            for (int k = 0; k < toks.length && alt.size() < 6; k++) {
+                if (toks[k].length() < 4 || ix.dfOf(toks[k]) > 0) continue;
+                String[] near = ix.nearWords(toks[k], 2);
+                for (int w = 0; w < near.length && alt.size() < 6; w++) {
+                    alt.add(qs[i].replace(toks[k], near[w]));
+                }
+            }
+        }
+        for (int i = 0; i < alt.size(); i++) qs = append(qs, alt.get(i));
+        for (int i = 0; i < qs.length && found.size() < 3; i++) {
+            if (qs[i].length() < 4) continue;
+            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(qs[i], 0.75f, 3);
+            for (int k = 0; k < hits.size() && found.size() < 3; k++) {
+                DrugDb.Drug d = Pharmacy.db(this).byId(hits.get(k).id);
+                if (d == null || has(found, d.id)) continue;
+                found.add(d);
+                why.put(d.id, qs[i]);
+            }
+        }
+    }
+
+    private static String[] append(String[] a, String v) {
+        String[] b = new String[a.length + 1];
+        System.arraycopy(a, 0, b, 0, a.length);
+        b[a.length] = v;
+        return b;
     }
 
     /** فتح صفحة الدوا نفسها (مصدر وسعر ومشاركة). */

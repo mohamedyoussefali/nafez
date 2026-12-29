@@ -157,25 +157,35 @@ final class Ocr {
         }
         // ML Kit اللاتيني المدمج: بيقرا البراند اللاتيني اللي Tesseract بيضيّعه،
         // وبيعطينا البلوكات بأبعادها عشان نختار البراند بأكبر ارتفاع حروف.
+        // العلبة ممكن تكون نايمة في الإطار، فبنجرّب الأربع اتجاهات لحد ما نلاقي براند.
         try {
-            Bitmap m1 = variant(bmp, "as-is", 1600);
-            if (m1 != null) {
+            int[] degs = {0, 90, 180, 270};
+            java.util.ArrayList<Mlkit.Blk> all = new java.util.ArrayList<Mlkit.Blk>();
+            for (int di = 0; di < degs.length; di++) {
+                Bitmap base = degs[di] == 0 ? bmp : rotate(bmp, degs[di]);
+                Bitmap m1 = variant(base, "as-is", 1600);
+                if (base != bmp) base.recycle();
+                if (m1 == null) continue;
                 List<Mlkit.Blk> bs = Mlkit.blocks(m1);
                 if (m1 != bmp) m1.recycle();
+                boolean got = false;
                 for (int i = 0; i < bs.size(); i++) {
                     Mlkit.Blk k = bs.get(i);
                     String t = k.text == null ? "" : k.text.trim();
                     if (t.length() < 2) continue;
-                    if (scriptPurity(t) < 0.85f) continue;      // لاتيني مخلوط بحروف تانية
+                    if (scriptPurity(t) < 0.85f) continue;
                     if (merged.indexOf(t) < 0) {
                         if (merged.length() > 0) merged.append('\n');
                         merged.append(t);
                     }
+                    if (hasBrandish(t)) got = true;
                 }
-                Result tmp = new Result();
-                tmp.blocks.addAll(bs);
-                mlBlocks = tmp;
+                all.addAll(bs);
+                if (got) break;   // لقينا براند في الاتجاه ده، مفيش داعي نلف الباقي
             }
+            Result tmp = new Result();
+            tmp.blocks.addAll(all);
+            mlBlocks = tmp;
         } catch (Throwable t) {
             mlErr = t.getClass().getSimpleName() + ": " + t.getMessage();
         }
