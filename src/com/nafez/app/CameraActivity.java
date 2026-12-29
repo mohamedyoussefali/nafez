@@ -352,6 +352,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                 final java.util.HashMap<Integer, String> why = new java.util.HashMap<Integer, String>();
                 confidentHit = false;
                 alternatives = false;
+                guessOnly = false;
                 queryUsed = "";
                 ocrInfo = "";
                 lastBlocks = null;
@@ -399,6 +400,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             return;
                         }
                         Ocr.Result r = ocr.read(bmp);
+                        boolean frameEmptyButFullRead = false;
                         // الإطار ماقراش حاجة؟ جرّب الصورة كلها مرة واحدة قبل ما نستسلم
                         if (!multiMode && fullFrame != null && fullFrame != bmp
                                 && Brand.pick(r.blocks).text.length() == 0 && !looksReadable(r.text)) {
@@ -406,6 +408,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                             if (Brand.pick(r2.blocks).text.length() > 0 || r2.text.length() > r.text.length()) {
                                 r = r2;
                                 ocrInfo = "قراية على الصورة كلها";
+                                frameEmptyButFullRead = looksReadable(r2.text);
                             }
                         }
                         lastBlocks = r.blocks;
@@ -429,13 +432,12 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                         java.util.ArrayList<String> missing = new java.util.ArrayList<String>();
                         if (ix == null) {
                             note = "قاعدة الأدوية لسه بتتجهز — جرّب بعد شوية";
-                        } else if (brandLine.length() == 0 && !looksReadable(r.text)) {
+                        } else if (brandLine.length() == 0 && !usableText(r.text)) {
                             // (3) الاسم ماتقراش — بنعرض أقرب حاجة اتقرت ونقترح أقرب أدوية
-                            String read = firstReadableLine(r.text);
-                            note = read.length() > 0
-                                    ? "مقدرتش أتأكد من الاسم. قريت: " + read
-                                    : "مقدرتش أقرا اسم الدوا — قرّب الكاميرا من الاسم أو صوّر تاني";
-                            fuzzySuggest(ix, r.text, found, why);
+                            // ممنوع أي بحث لما مفيش اسم مقروء: مطابقة على لا شيء = أدوية غلط بأسعار
+                            note = frameEmptyButFullRead
+                                    ? "الاسم مش جوّه الإطار — حرّك الكاميرا على الاسم"
+                                    : "مقدرتش أقرا اسم الدوا — حط الاسم جوّه الإطار أو قرّب الكاميرا";
                         } else {
                             matchLines(ix, readText, found, why);
                             // محاولة تانية: علب كتير مكتوبة أبيض على لون غامق
@@ -459,6 +461,18 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                     }
                 } catch (Throwable e) {
                     note = "حصلت مشكلة: " + e.getClass().getSimpleName();
+                }
+                if (found.isEmpty() && !multiMode && usableText(ocrText)) {
+                    // الاسم اتقرا فعلاً ومفيش مطابقة: أقترح واحد أو اتنين بحد أدنى عالي، ومعلّم إنهم تخمين
+                    DrugIndex ixg = Pharmacy.index();
+                    if (ixg != null) {
+                        int before = found.size();
+                        fuzzySuggest(ixg, ocrText, found, why);
+                        if (found.size() > before) {
+                            guessOnly = true;
+                            note = "مش متأكد — دي أقرب حاجة للاسم اللي اتقرا";
+                        }
+                    }
                 }
                 if (multiMode) {
                     java.util.List<String> cands = Brand.candidates(lastBlocks, 6);
@@ -498,6 +512,7 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private boolean confidentHit = false;
     /** النتايج دي بديل بنفس المكونات، مش نفس الدوا */
     private boolean alternatives = false;
+    private boolean guessOnly = false;
     /** الاستعلام اللي اتبحث بيه فعلاً — بيظهر تحت النتيجة */
     private String queryUsed = "";
     /** اتجاه الصورة وثقة القراية — بيظهروا تحت النتيجة */
@@ -513,6 +528,23 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
      * والفئات/المصانع/الأشكال/الأعداد ممنوعة تبقى استعلام في أي لغة.
      */
     private static boolean looksReadable(String text) { return DrugIndex.looksReadable(text); }
+
+    /**
+     * النص يصلح للبحث؟ جملة مقروءة، أو كلمة واحدة طويلة (PANADOL, CONCOR).
+     * الكلمة الواحدة لسه لازم تعدّي عتبة السكور العالية، فـ«clear» مش هتجيب حاجة.
+     */
+    private static boolean usableText(String text) {
+        if (looksReadable(text)) return true;
+        String[] toks = Arabic.tokens(Arabic.norm(text == null ? "" : text));
+        int letters = 0, longest = 0;
+        for (int i = 0; i < toks.length; i++) {
+            letters += toks[i].length();
+            if (toks[i].length() > longest) longest = toks[i].length();
+        }
+        // كلمة واحدة طويلة (PANADOL) أو كلمتين قصيرتين بس مجموعهم معقول (تيرز جار)
+        if (toks.length == 1) return longest >= 5;
+        return toks.length >= 2 && letters >= 6 && longest >= 4;
+    }
 
     /** أول سطر مقروء فعلاً (بنعرضه في رسالة «مش موجود») — أطول 40 حرف. */
     private static String firstReadableLine(String text) {
@@ -531,7 +563,10 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
     private void matchLines(DrugIndex ix, String text, List<DrugDb.Drug> found, java.util.Map<Integer, String> why) {
         String[] queries = DrugIndex.pickQueries(ix, text);
         for (int i = 0; i < queries.length && found.size() < 6; i++) {
-            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(queries[i], 1.6f, 3);
+            // كلمة واحدة عامة («clear») لازم تجيب سكور عالي جدًا، وإلا بتجيب دوا غلط بثقة
+            int toks = Arabic.tokens(Arabic.norm(queries[i])).length;
+            float minAbs = toks < 2 ? 6.0f : 1.6f;
+            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(queries[i], minAbs, 3);
             if (hits.isEmpty()) continue;
             boolean brandQuery = found.isEmpty() && i == 0;
             for (int k = 0; k < hits.size(); k++) {
@@ -635,7 +670,9 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
                     fitResults();
                     return;
                 }
-                if (confidentHit && !alternatives) {
+                if (guessOnly) {
+                    status.setText("مش متأكد — أقرب حاجة للاسم اللي اتقرا");
+                } else if (confidentHit && !alternatives) {
                     status.setText(found.size() == 1 ? "لاقيناه" : "لاقينا " + found.size() + " أدوية");
                 } else {
                     status.setText("منتجات بنفس المكونات — اتأكد من الاسم قبل ما تعتمد عليها");
@@ -756,10 +793,12 @@ public final class CameraActivity extends Activity implements SurfaceHolder.Call
             }
         }
         for (int i = 0; i < alt.size(); i++) qs = append(qs, alt.get(i));
-        for (int i = 0; i < qs.length && found.size() < 3; i++) {
+        for (int i = 0; i < qs.length && found.size() < 2; i++) {
             if (qs[i].length() < 4) continue;
-            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(qs[i], 0.75f, 3);
-            for (int k = 0; k < hits.size() && found.size() < 3; k++) {
+            int toks = Arabic.tokens(Arabic.norm(qs[i])).length;
+            float minAbs = toks < 2 ? 6.0f : 1.6f;
+            java.util.List<DrugIndex.Hit> hits = ix.searchLineList(qs[i], minAbs, 2);
+            for (int k = 0; k < hits.size() && found.size() < 2; k++) {
                 DrugDb.Drug d = Pharmacy.db(this).byId(hits.get(k).id);
                 if (d == null || has(found, d.id)) continue;
                 found.add(d);
